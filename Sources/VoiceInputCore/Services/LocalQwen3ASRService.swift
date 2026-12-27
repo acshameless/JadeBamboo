@@ -153,7 +153,7 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
           UV_BIN="$BIN_DIR/uv"
         fi
 
-        "$UV_BIN" venv --python 3.12 "$VENV_DIR"
+        "$UV_BIN" venv --clear --python 3.12 "$VENV_DIR"
         "$UV_BIN" pip install --python "$VENV_DIR/bin/python" --upgrade "mlx-audio" "onnxruntime" "numpy"
         touch "$VENV_DIR/.qwen3-ready"
         """

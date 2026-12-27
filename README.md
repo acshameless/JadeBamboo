@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# JadeBamboo · 青竹传音笺
+# JadeBamboo · 青竹传音
 
 Ultra-fast, privacy-first push-to-talk voice input for **macOS 14+** (SwiftUI / AppKit) and **Windows 10/11** (.NET 8 WPF).
 

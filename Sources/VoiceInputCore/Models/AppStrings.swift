@@ -42,7 +42,7 @@ public enum L10n {
 
     private static let table: [String: [AppUILanguage: String]] = [
         // Brand & Sidebar
-        "brand_name": [.en: "JadeBamboo", .zhHans: "青竹传音笺", .ja: "青竹伝音箋", .ko: "청죽전음전", .fr: "JadeBamboo"],
+        "brand_name": [.en: "JadeBamboo", .zhHans: "青竹传音", .ja: "青竹伝音", .ko: "청죽전음", .fr: "JadeBamboo"],
         "brand_sub": [.en: "JADE VOICE SLIP", .zhHans: "青竹凝声 · 念起成章", .ja: "JadeBamboo · 伝音アトリエ", .ko: "JadeBamboo · 보이스 아틀리에", .fr: "ATELIER VOCAL"],
         "tab_engine": [.en: "Voice Engine", .zhHans: "传音法阵", .ja: "音声エンジン", .ko: "음성 엔진", .fr: "Moteur Vocal"],
         "tab_ai": [.en: "AI & Commands", .zhHans: "神识润色", .ja: "AI 補正・指令", .ko: "AI 교정·명령", .fr: "IA & Commandes"],
@@ -101,7 +101,7 @@ public enum L10n {
         "menu_open_inbox": [.en: "Open Full Inbox…", .zhHans: "展开完整传音符笺…", .ja: "すべての履歴を開く…", .ko: "전체 기록 열기…", .fr: "Ouvrir tout…"],
         "menu_settings": [.en: "Settings…", .zhHans: "洞府御制…", .ja: "設定…", .ko: "설정…", .fr: "Réglages…"],
         "menu_check_updates": [.en: "Check for Updates…", .zhHans: "查探新版…", .ja: "アップデート確認…", .ko: "업데이트 확인…", .fr: "Mises à jour…"],
-        "menu_about": [.en: "About JadeBamboo", .zhHans: "关于青竹传音笺", .ja: "青竹伝音箋について", .ko: "청죽전음전 정보", .fr: "À propos de JadeBamboo"],
+        "menu_about": [.en: "About JadeBamboo", .zhHans: "关于青竹传音", .ja: "青竹伝音について", .ko: "청죽전음 정보", .fr: "À propos de JadeBamboo"],
         "menu_quit": [.en: "Quit JadeBamboo", .zhHans: "收起退出", .ja: "終了", .ko: "종료", .fr: "Quitter JadeBamboo"],
         "menu_empty": [.en: "No records yet", .zhHans: "尚无传音记录", .ja: "履歴なし", .ko: "기록 없음", .fr: "Aucun enregistrement"],
 

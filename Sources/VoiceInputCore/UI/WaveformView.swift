@@ -44,7 +44,16 @@ public final class WaveformView: NSView {
         case refining
     }
 
-    public static let preferredSize = NSSize(width: 38, height: 26)
+    public static let preferredSize = NSSize(width: 58, height: 28)
+
+    /// 五行灵根（金·木·水·火·土）色阶：温润典雅、与墨玉青竹底色高度契合
+    private static let fiveElementColors: [NSColor] = [
+        NSColor(srgbRed: 231/255, green: 201/255, blue: 131/255, alpha: 1.0), // 金 · Antique Gold
+        NSColor(srgbRed: 52/255,  green: 211/255, blue: 153/255, alpha: 1.0), // 木 · Emerald Jade
+        NSColor(srgbRed: 56/255,  green: 189/255, blue: 248/255, alpha: 1.0), // 水 · Spirit Azure
+        NSColor(srgbRed: 251/255, green: 113/255, blue: 133/255, alpha: 1.0), // 火 · Vermilion Flame
+        NSColor(srgbRed: 245/255, green: 158/255, blue: 11/255,  alpha: 1.0)  // 土 · Amber Ochre
+    ]
 
     private var envelope = WaveformEnvelope()
     private var currentInputRMS: Double = 0.0
@@ -54,10 +63,10 @@ public final class WaveformView: NSView {
     private var refiningPhase: Double = 0.0
 
     private let barCount = 5
-    private let barWidth: CGFloat = 4.5
-    private let barSpacing: CGFloat = 3.5
-    private let minBarHeight: CGFloat = 4.5
-    private let maxBarHeight: CGFloat = 24.0
+    private let barWidth: CGFloat = 5.5
+    private let barSpacing: CGFloat = 6.5
+    private let minBarHeight: CGFloat = 5.5
+    private let maxBarHeight: CGFloat = 26.0
 
     private var currentAlpha: CGFloat = 0.92
 
@@ -120,7 +129,7 @@ public final class WaveformView: NSView {
         displayTimer = nil
         currentInputRMS = 0.0
         envelope.reset()
-        applyBarHeights(Array(repeating: minBarHeight, count: barCount))
+        applyBarHeights(Array(repeating: minBarHeight, count: barCount), levels: Array(repeating: 0.0, count: barCount))
     }
 
     public func setAudioLevel(_ normalizedRMS: Double) {
@@ -131,9 +140,9 @@ public final class WaveformView: NSView {
         mode = newMode
         switch newMode {
         case .recording:
-            updateBarColors(alpha: 0.95)
+            updateBarColors(alpha: 0.96)
         case .refining:
-            updateBarColors(alpha: 0.55)
+            updateBarColors(alpha: 0.90)
         }
     }
 
@@ -145,31 +154,42 @@ public final class WaveformView: NSView {
             let heights = levels.map { level -> CGFloat in
                 minBarHeight + CGFloat(level) * (maxBarHeight - minBarHeight)
             }
-            applyBarHeights(heights)
+            applyBarHeights(heights, levels: levels)
 
         case .refining:
-            // Respect Reduce Motion: hold calm static center-high silhouette when reduced motion is enabled
+            // Respect Reduce Motion: hold calm static Five-Element center-high silhouette
             if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-                let heights = WaveformEnvelope.barWeights.map { minBarHeight + CGFloat($0) * 10.0 }
-                applyBarHeights(heights)
+                let levels = WaveformEnvelope.barWeights.map { $0 * 0.55 }
+                let heights = levels.map { minBarHeight + CGFloat($0) * (maxBarHeight - minBarHeight) }
+                applyBarHeights(heights, levels: levels)
                 return
             }
-            refiningPhase += 0.09
-            let heights: [CGFloat] = (0..<barCount).map { idx in
-                let wave = 0.5 + 0.5 * sin(refiningPhase - Double(idx) * 0.65)
-                return minBarHeight + CGFloat(wave) * 9.0
+            // 五行相生流转（金 → 木 → 水 → 火 → 土 依次亮起起伏）
+            refiningPhase += 0.12
+            let levels: [Double] = (0..<barCount).map { idx in
+                let wave = 0.5 + 0.5 * sin(refiningPhase - Double(idx) * 0.85)
+                return 0.16 + wave * 0.72
             }
-            applyBarHeights(heights)
+            let heights = levels.map { minBarHeight + CGFloat($0) * (maxBarHeight - minBarHeight) }
+            applyBarHeights(heights, levels: levels)
         }
     }
 
-    private func applyBarHeights(_ heights: [CGFloat]) {
+    private func applyBarHeights(_ heights: [CGFloat], levels: [Double]) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for (index, bar) in barLayers.enumerated() where index < heights.count {
             let h = max(minBarHeight, min(maxBarHeight, heights[index]))
             let y = (bounds.height - h) / 2.0
             bar.frame = CGRect(x: bar.frame.origin.x, y: y, width: barWidth, height: h)
+
+            let color = Self.fiveElementColors[index % Self.fiveElementColors.count]
+            let intensity = CGFloat(index < levels.count ? levels[index] : 0.0)
+            bar.backgroundColor = color.withAlphaComponent(0.55 + 0.45 * intensity).cgColor
+            bar.shadowColor = color.cgColor
+            bar.shadowOffset = .zero
+            bar.shadowRadius = 2.0 + intensity * 5.5
+            bar.shadowOpacity = Float(0.22 + intensity * 0.72)
         }
         CATransaction.commit()
     }
@@ -178,10 +198,13 @@ public final class WaveformView: NSView {
         currentAlpha = alpha
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let baseColor = (mode == .recording) ? AtelierTheme.goldBright : AtelierTheme.gold
-        let resolvedColor = baseColor.withAlphaComponent(alpha).cgColor
-        for bar in barLayers {
-            bar.backgroundColor = resolvedColor
+        for (index, bar) in barLayers.enumerated() {
+            let color = Self.fiveElementColors[index % Self.fiveElementColors.count]
+            bar.backgroundColor = color.withAlphaComponent(alpha).cgColor
+            bar.shadowColor = color.cgColor
+            bar.shadowOffset = .zero
+            bar.shadowRadius = 3.5
+            bar.shadowOpacity = 0.45
         }
         CATransaction.commit()
     }
