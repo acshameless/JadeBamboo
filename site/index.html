@@ -513,34 +513,47 @@
       color: var(--ivory);
     }
 
-    .comparison-stack {
+    /* Unified single-card tab panel (fixed height — zero layout jank on tab switch) */
+    .pillar-card {
+      padding: 22px 24px;
+      background-color: var(--parchment-tint);
+      border: 1px solid var(--line-light);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      min-height: 184px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .comparison-row {
-      padding: 18px 20px;
-      background-color: var(--parchment-tint);
-      border-left: 3px solid var(--gold);
-    }
-
-    .comparison-row h3 {
-      font-size: var(--text-sm);
+    .pillar-card-eyebrow {
+      font-size: 0.78rem;
       font-weight: 600;
+      letter-spacing: 0.08em;
       color: var(--gold-ink);
-      margin-bottom: 6px;
     }
 
-    .comparison-row p {
-      font-size: var(--text-body);
+    .pillar-card-body {
+      font-size: 0.89rem;
+      line-height: 1.68;
       color: var(--ink);
     }
 
-    .comparison-note {
-      font-size: var(--text-body);
-      color: var(--ink-muted);
-      margin-top: 6px;
+    .pillar-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .pillar-tag {
+      font-size: 0.75rem;
+      color: var(--emerald);
+      background: rgba(11, 46, 38, 0.07);
+      border: 1px solid rgba(11, 46, 38, 0.14);
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     /* Editorial Feature Folio — subtle mineral-pigment parchment cards */
@@ -955,16 +968,12 @@
       font-size: var(--text-sm);
       color: var(--ivory-muted);
     }
+
     .install-head span {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
-    }
-    .install-head .copy-trigger {
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
     }
 
     .copy-trigger {
@@ -1338,12 +1347,16 @@
             <label for="sc-prefs" data-i18n="sc_prefs_lbl">洞府御制</label>
           </div>
 
-          <div class="comparison-stack">
-            <div class="comparison-row">
-              <h3 data-i18n="sc_raw_hdr">Raw Speech Transcript</h3>
-              <p id="scInput">Let's write a python script to parse the jason payload and push it to get hub.</p>
+          <div class="pillar-card">
+            <div>
+              <div class="pillar-card-eyebrow" id="scEyebrow">三路灵枢 · 离线优先</div>
+              <p class="pillar-card-body" id="scInput">Apple Silicon 一键内置千问 Qwen3-ASR (MLX) 与三款离线 Whisper Q5，断网可识五语混说与 22 种中文方言；加载未毕自动回退备用引擎，绝不中断。</p>
             </div>
-            <p class="comparison-note" id="scNote">Conservative LLM refinement fixes only obvious ASR homophones and tech terms — never rewriting your wording, with instant fallback on errors.</p>
+            <div class="pillar-tags" id="scTags">
+              <span class="pillar-tag">千问 Qwen3-ASR (MLX)</span>
+              <span class="pillar-tag">离线 Metal Whisper</span>
+              <span class="pillar-tag">局域网算力节点</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1419,38 +1432,8 @@
             </div>
           </div>
 
-          <div class="wuxing-center-hub">
-            <svg class="wuxing-vortex-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <!-- Outer antique-gold engraved guide ring -->
-              <circle cx="160" cy="160" r="148" stroke="#C69A4B" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 5"/>
-              <circle cx="160" cy="160" r="134" stroke="#0B2E26" stroke-opacity="0.16" stroke-width="1"/>
-              <!-- Five interconnected Five-Element spirit-qi flow arcs (金·木·水·火·土) spiraling smoothly into the 5 central pillars -->
-              <g class="ward-ring-outer">
-                <!-- 金 (Gold, Top) -->
-                <path d="M 160 22 A 138 138 0 0 1 286 105" stroke="#C69A4B" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
-                <path d="M 160 32 C 185 68 182 95 160 112" stroke="#C69A4B" stroke-width="1.6" stroke-opacity="0.65"/>
-                <circle cx="160" cy="22" r="6" fill="#C69A4B"/>
-                <!-- 木 (Jade, Upper-Right) -->
-                <path d="M 291 118 A 138 138 0 0 1 248 266" stroke="#2E8B63" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
-                <path d="M 284 128 C 248 138 228 148 214 160" stroke="#2E8B63" stroke-width="1.6" stroke-opacity="0.65"/>
-                <circle cx="291" cy="118" r="6" fill="#2E8B63"/>
-                <!-- 水 (Slate-Azure, Lower-Right) -->
-                <path d="M 238 273 A 138 138 0 0 1 82 273" stroke="#2C6E91" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
-                <path d="M 228 265 C 204 236 188 224 176 208" stroke="#2C6E91" stroke-width="1.6" stroke-opacity="0.65"/>
-                <circle cx="238" cy="273" r="6" fill="#2C6E91"/>
-                <!-- 火 (Cinnabar, Lower-Left) -->
-                <path d="M 72 266 A 138 138 0 0 1 29 118" stroke="#C85A3F" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
-                <path d="M 82 256 C 110 230 124 218 140 206" stroke="#C85A3F" stroke-width="1.6" stroke-opacity="0.65"/>
-                <circle cx="72" cy="266" r="6" fill="#C85A3F"/>
-                <!-- 土 (Ochre, Upper-Left) -->
-                <path d="M 34 105 A 138 138 0 0 1 148 23" stroke="#B47B3A" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
-                <path d="M 42 118 C 76 132 92 144 108 158" stroke="#B47B3A" stroke-width="1.6" stroke-opacity="0.65"/>
-                <circle cx="34" cy="105" r="6" fill="#B47B3A"/>
-              </g>
-              <!-- Inner harmonic counter-rotating gold ring -->
-              <circle class="ward-ring-inner" cx="160" cy="160" r="102" stroke="#C69A4B" stroke-width="1.3" stroke-dasharray="10 6" stroke-opacity="0.65"/>
-            </svg>
-            <div class="wuxing-bars-core" aria-label="五柱青竹音律核心">
+          <div class="wuxing-center-hub" style="width:210px; height:210px;">
+            <div class="wuxing-bars-core" style="width:188px; height:188px;" aria-label="五柱青竹音律核心">
               <img src="assets/bars/bar_1.png" alt="金柱音律">
               <img src="assets/bars/bar_2.png" alt="木柱音律">
               <img src="assets/bars/bar_3.png" alt="水柱音律">
@@ -1490,70 +1473,23 @@
       <div class="container">
         <div class="salon-head">
           <h2 data-i18n="priv_title">禁制护持，寸息不泄</h2>
-          <p data-i18n="priv_sub">四象禁制镇守洞府，本机优先、零遥测，私语绝不越界半分。</p>
+          <p data-i18n="priv_sub">四重护府禁制镇守洞府，本机优先、零遥测，私语绝不越界半分。</p>
         </div>
 
-        <div class="ward-radial-grid">
-          <div class="ward-pillar p-tl">
+        <div class="folio-grid" style="max-width:880px; margin:0 auto;">
+          <div class="ward-pillar" style="padding:18px 20px; border-top:1px solid rgba(229,200,129,0.42);">
             <h3 data-i18n="w1_t">玄金锁钥禁</h3>
             <p data-i18n="w1_b">密码框、钥匙串与凭据库自动闭阵，拒录且零缓存。</p>
           </div>
-
-          <div class="ward-center-svg" aria-hidden="true">
-            <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="wardGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#E5C881" stop-opacity="0.34"/>
-                  <stop offset="55%" stop-color="#2E8B63" stop-opacity="0.12"/>
-                  <stop offset="100%" stop-color="#07221C" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <circle cx="160" cy="160" r="150" fill="url(#wardGlow)"/>
-              <!-- 太妙神禁式灵纹脉冲光环 -->
-              <circle class="ward-ripple-1" cx="160" cy="160" r="134" stroke="#E5C881" stroke-width="1.4" stroke-opacity="0.7"/>
-              <circle class="ward-ripple-2" cx="160" cy="160" r="134" stroke="#52D19A" stroke-width="1.2" stroke-opacity="0.55"/>
-              <!-- 辛如音 · 颠倒五行阵外盘（八卦阵纹 + 五色阵旗节点） -->
-              <g class="ward-ring-outer" stroke="#C69A4B" stroke-opacity="0.72">
-                <circle cx="160" cy="160" r="136" stroke-width="1.1" stroke-dasharray="5 5"/>
-                <circle cx="160" cy="160" r="120" stroke-width="1.5"/>
-                <polygon points="160,34 249,71 286,160 249,249 160,286 71,249 34,160 71,71" stroke-width="1.1" stroke-opacity="0.65"/>
-                <!-- 五行阵旗五点：金/木/水/火/土 -->
-                <circle cx="160" cy="40" r="5" fill="#E5C881"/>
-                <circle cx="274" cy="123" r="5" fill="#52D19A"/>
-                <circle cx="230" cy="257" r="5" fill="#6BB6D9"/>
-                <circle cx="90" cy="257" r="5" fill="#E07A5F"/>
-                <circle cx="46" cy="123" r="5" fill="#D4A359"/>
-              </g>
-              <!-- 颠倒五行内盘（逆旋五芒星与灵纹环） -->
-              <g class="ward-ring-inner" stroke="#E5C881" stroke-opacity="0.82">
-                <circle cx="160" cy="160" r="92" stroke-width="1.2" stroke-dasharray="14 6"/>
-                <polygon points="160,68 214,234 73,131 247,131 106,234" stroke-width="1.05" stroke-opacity="0.52"/>
-                <circle cx="160" cy="160" r="64" stroke-width="1.5"/>
-              </g>
-              <!-- 阵心：五柱青竹符箓镇印 -->
-              <g class="ward-core-breath">
-                <circle cx="160" cy="160" r="46" fill="#082720" stroke="#E5C881" stroke-width="1.6"/>
-                <line x1="138" y1="149" x2="138" y2="171" stroke="#C69A4B" stroke-width="3.2" stroke-linecap="round"/>
-                <line x1="149" y1="142" x2="149" y2="178" stroke="#E5C881" stroke-width="3.4" stroke-linecap="round"/>
-                <line x1="160" y1="133" x2="160" y2="187" stroke="#FAF3E0" stroke-width="3.8" stroke-linecap="round"/>
-                <line x1="171" y1="142" x2="171" y2="178" stroke="#E5C881" stroke-width="3.4" stroke-linecap="round"/>
-                <line x1="182" y1="149" x2="182" y2="171" stroke="#C69A4B" stroke-width="3.2" stroke-linecap="round"/>
-              </g>
-            </svg>
-            <div class="ward-caption" data-i18n="ward_caption">辛如音 · 颠倒五行护府大阵</div>
-          </div>
-
-          <div class="ward-pillar p-tr">
+          <div class="ward-pillar" style="padding:18px 20px; border-top:1px solid rgba(229,200,129,0.42);">
             <h3 data-i18n="w2_t">无痕隐息阵</h3>
             <p data-i18n="w2_b">临时粘贴无痕标记，待机 ~35 MB、闲置五分自动归眠。</p>
           </div>
-
-          <div class="ward-pillar p-bl">
+          <div class="ward-pillar" style="padding:18px 20px; border-top:1px solid rgba(229,200,129,0.42);">
             <h3 data-i18n="w3_t">灵识封存阵</h3>
             <p data-i18n="w3_b">18 维声纹、词库与 15 种口音独存本机，绝不上云。</p>
           </div>
-
-          <div class="ward-pillar p-br">
+          <div class="ward-pillar" style="padding:18px 20px; border-top:1px solid rgba(229,200,129,0.42);">
             <h3 data-i18n="w4_t">双印验真诀</h3>
             <p data-i18n="w4_b">密钥深锁系统密匣，更新双核 Git Commit 与 SHA-256。</p>
           </div>
@@ -1591,14 +1527,16 @@
 3. 如果是 Windows：从 `https://github.com/acshameless/JadeBamboo/releases/latest` 下载最新的 Windows x64 `.zip` 安装包并校验 SHA-256，解压到本地应用目录并启动 `JadeBamboo.exe`。
 4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 `JadeBamboo` 权限。</pre>
         </div>
-        <p class="closing-meta">
-          <span data-i18n="meta_platforms">macOS 14.0+ (Apple Silicon) &amp; Windows 10/11</span> ·
-          <a href="https://github.com/acshameless/JadeBamboo" target="_blank" rel="noopener">GitHub</a> ·
-          <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.zh-CN.md" target="_blank" rel="noopener">中文文档</a> ·
-          <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a> ·
-          <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a> ·
-          <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.fr.md" target="_blank" rel="noopener">Français</a>
-        </p>
+        <div class="closing-meta" style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+          <div data-i18n="meta_platforms">macOS 14.0+ (Apple Silicon) &amp; Windows 10/11</div>
+          <div>
+            <a href="https://github.com/acshameless/JadeBamboo" target="_blank" rel="noopener">GitHub</a> ·
+            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.zh-CN.md" target="_blank" rel="noopener">中文文档</a> ·
+            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a> ·
+            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a> ·
+            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.fr.md" target="_blank" rel="noopener">Français</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -1655,24 +1593,24 @@
           sc_raw_hdr: 'Before · Raw Speech / Trigger', sc_final_hdr: 'After · Delivered Result',
           scenarios: {
             mixed: {
-              input: 'Local Qwen3-ASR (MLX) / Offline Metal Whisper / Bonjour LAN Node / Cloud ASR',
-              output: 'Hello! 你好，こんにちは、안녕하세요、Bonjour!',
-              note: 'Three paths at your command: built-in Apple Silicon Qwen3-ASR (400 MB), 3 curated offline Whisper Q5 models, or LAN GPU nodes — fluent across 5 languages and 22 Chinese dialects.'
+              eyebrow: 'THREE-PATH ENGINE · LOCAL FIRST',
+              body: 'Built-in Apple Silicon Qwen3-ASR (MLX 4-bit ~400 MB) and 3 curated offline Whisper Q5 models work completely offline across 5 languages & 22 dialects — with automatic fallback while warming up.',
+              tags: ['Qwen3-ASR (MLX)', 'Metal Whisper Q5', 'Bonjour LAN Node']
             },
             zh: {
-              input: 'Spoken: "Uh, write a python script for jason at 100 megahertz, 2 gigabytes RAM, 5G."',
-              output: 'Write a Python script for JSON at 100 MHz, 2 GB RAM, 5G.',
-              note: 'Deterministic unit formatting + conservative AI Polish removes filler words and fixes homophones while strictly protecting 5G, URLs, paths, and CLI commands. Highlight + Tab rewrites any selection.'
+              eyebrow: 'CONSERVATIVE POLISH · TAB REWRITE',
+              body: 'Deterministic unit formatting (100 MHz / 2 GB) and conservative AI cleanup strip filler words while strictly protecting 5G, URLs, paths, and CLI flags. Highlight any text and tap Tab to rewrite by voice.',
+              tags: ['Unit Normalization', 'Filler Cleanup', 'Tab Voice Rewrite']
             },
             multi: {
-              input: 'Window switched mid-dictation or non-input cursor focused',
-              output: 'Saved to Transcript Inbox (100–500 items) & 40-item Clipboard History — click to copy',
-              note: 'Never loses a single word. Browse Raw vs. Final side-by-side right from the menu bar, and auto-translate into any chosen target output language.'
+              eyebrow: 'TRANSCRIPT INBOX · NEVER LOSE A WORD',
+              body: 'If focus shifts mid-dictation, your speech is automatically preserved in a searchable 100–500 item Transcript Inbox and 40-item Clipboard History right in the menu bar — plus optional target-language auto-translation.',
+              tags: ['100–500 History', '40 Clipboard Items', 'Target Translation']
             },
             prefs: {
-              input: 'Any custom push-to-talk key · Double-tap hands-free · Per-App Auto-Enter',
-              output: 'Auto-Enter fires in Chat & Browsers; safely suppressed in Terminals, IDEs & Docs',
-              note: 'Includes 15 regional accents, 18-D on-device speaker voiceprint filtering, and automatic password-field blocking.'
+              eyebrow: 'PER-APP AWARENESS · ZERO ACCIDENTS',
+              body: 'Bind any custom push-to-talk key or double-tap hands-free lock. Auto-Enter fires in Chat & Browsers while safely suppressing Enter in Terminals, IDEs, and Docs; 18-D local voiceprint filters background speakers.',
+              tags: ['Custom Hotkey', 'Per-App Auto-Enter', '18-D Voiceprint']
             }
           },
           craft_title: 'Restrained, Native Craft Across macOS & Windows',
@@ -1745,24 +1683,24 @@
           sc_raw_hdr: '口述原声 / 触发法诀', sc_final_hdr: '落字成章 / 呈现效果',
           scenarios: {
             mixed: {
-              input: '本机离线（千问 Qwen3-ASR / Metal Whisper）· 局域网算力节点 · 云端接口三路任选',
-              output: 'Hello! 你好，こんにちは、안녕하세요、Bonjour!',
-              note: 'Apple Silicon 一键内置千问 Qwen3-ASR (MLX) 与三款离线 Whisper Q5，断网亦可识五语混说与 22 种中文方言；加载未毕自动切备用阵眼，绝不误事。'
+              eyebrow: '三路灵枢 · 离线优先',
+              body: 'Apple Silicon 一键内置千问 Qwen3-ASR (MLX) 与三款离线 Whisper Q5，断网亦可识五语混说与 22 种中文方言；亦通局域网算力机与云端接口，预热未毕自动回退不断流。',
+              tags: ['千问 Qwen3-ASR', '离线 Metal Whisper', '局域网算力节点']
             },
             zh: {
-              input: '口述：“嗯，那个用配森写个杰森脚本，主频一百兆赫兹、两个G内存，测5G基站。”',
-              output: '用 Python 写个 JSON 脚本，主频 100 MHz、2 GB 内存，测 5G 基站。',
-              note: '神识去芜存菁，自动滤除口语废话、规范 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意处选中文本按 Tab 即可开口灵识改写。'
+              eyebrow: '去芜存菁 · 灵识改写',
+              body: '自动滤除口语废话、规整 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意软件选中文字轻叩 Tab 即可开口改写，并支持默认目标语种自动转译。',
+              tags: ['工程单位规整', '口语去废话', '选中按 Tab 改写']
             },
             multi: {
-              input: '切窗失焦或光标未在输入框时，松手自动封存至「传音符笺」与剪贴板旧录',
-              output: '菜单栏一键展开 100–500 条传音符笺与 40 条剪贴板旧录，点即复制还原',
-              note: '原文与润色稿双轨留存，绝不丢字；亦可指定默认目标输出语种，口说中文即刻落字地道英文或日韩法文。'
+              eyebrow: '双轨存录 · 绝不丢字',
+              body: '切窗失焦或光标不在输入框时自动封存；菜单栏一键展开 100–500 条传音符笺（原文与润色稿双轨留存）及 40 条剪贴板旧录，点即复制还原。',
+              tags: ['100–500 条符笺', '40 条剪贴板旧录', '点即复制还原']
             },
             prefs: {
-              input: '任意自定义热键 · 轻快双击免按连录 · 按应用防误发 · 15 种中外方言口音',
-              output: '聊天与网页松手即发，终端、代码编辑器与文档自动收锋止车，绝不误触',
-              note: '内置 18 维本机声纹滤除旁人杂音，遇密码框与钥匙串自动触发禁制护持，静默退避。'
+              eyebrow: '灵犀识景 · 谨守分寸',
+              body: '任意自定义热键与轻快双击免按连录；聊天与网页松手即发，终端、代码编辑器与文档自动止车防误；内置 15 种中外口音与 18 维本机声纹净音。',
+              tags: ['任意自定义热键', '按应用防误发', '18 维本机声纹']
             }
           },
           craft_title: '器不在繁，贵在称手',
@@ -2027,12 +1965,17 @@
         return checked ? checked.value : 'mixed';
       }
 
+      const scEyebrow = document.getElementById('scEyebrow');
+      const scTags = document.getElementById('scTags');
+
       function renderScenario() {
         const t = i18n[currentLang];
         const d = t.scenarios[activeScenarioKey()] || t.scenarios.mixed;
-        if (scInput) scInput.textContent = d.input;
-        if (scOutput) scOutput.textContent = d.output;
-        if (scNote) scNote.textContent = d.note;
+        if (scEyebrow) scEyebrow.textContent = d.eyebrow || '';
+        if (scInput) scInput.textContent = d.body || d.note || d.input || '';
+        if (scTags) {
+          scTags.innerHTML = (d.tags || []).map((tag) => `<span class="pillar-tag">${tag}</span>`).join('');
+        }
       }
 
       function applyLanguage(lang) {
