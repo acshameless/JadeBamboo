@@ -295,7 +295,7 @@ public struct AtelierSettingsRootView: View {
                     let isSelected = (vm.selectedEngineCategory == category)
                     let isCategoryActive: Bool = {
                         switch category {
-                        case .onDevice: return vm.activeEngine == .localWhisper || vm.activeEngine == .appleSpeech
+                        case .onDevice: return vm.activeEngine == .localWhisper || vm.activeEngine == .localQwen3 || vm.activeEngine == .appleSpeech
                         case .cloudAPI: return vm.isCloudAPIActive
                         case .lanNode: return vm.isLANNodeActive
                         }
@@ -358,7 +358,7 @@ public struct AtelierSettingsRootView: View {
             if !vm.asrStatusMessage.isEmpty {
                 statusBanner(
                     text: vm.asrStatusMessage,
-                    isLoading: vm.isTestingASR || vm.isInstallingRuntime,
+                    isLoading: vm.isTestingASR || vm.isInstallingRuntime || vm.isInstallingQwen3,
                     isSuccess: vm.asrStatusIsSuccess,
                     isError: vm.asrStatusIsError
                 )
@@ -368,6 +368,36 @@ public struct AtelierSettingsRootView: View {
 
     private var onDeviceEnginesView: some View {
         VStack(spacing: 12) {
+            if LocalQwen3ASRService.isAppleSilicon {
+                atelierCard(highlighted: vm.isLocalQwen3Active) {
+                    HStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 8) {
+                                Text(t("qwen3_local_title"))
+                                    .font(.system(size: 15, weight: .semibold, design: .serif))
+                                tagPill("MLX · 400 MB")
+                            }
+                            Text(t("qwen3_local_sub"))
+                                .font(.system(size: 11.5))
+                                .foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        if vm.isLocalQwen3Active {
+                            activeBadge
+                        } else if vm.qwen3RuntimeInstalled {
+                            primaryButton(t("btn_activate")) { vm.activateLocalQwen3() }
+                        } else {
+                            primaryButton(
+                                vm.isInstallingQwen3 ? t("qwen3_local_installing") : t("qwen3_local_install"),
+                                disabled: vm.isInstallingQwen3
+                            ) {
+                                vm.installLocalQwen3Runtime()
+                            }
+                        }
+                    }
+                }
+            }
+
             atelierCard(highlighted: vm.isLocalWhisperActive) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .top) {

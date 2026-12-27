@@ -279,6 +279,8 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         switch settings.asrEngine {
         case .localWhisper where settings.isLocalWhisperReady:
             engineLabel = L10n.t("eng_whisper", lang: lang)
+        case .localQwen3 where LocalQwen3ASRService.isRuntimeInstalled:
+            engineLabel = L10n.t("eng_local_qwen3", lang: lang)
         case .whisperAPI where settings.isWhisperASRConfigured:
             let preset = ASRProviderPreset.detect(from: settings.asrBaseURL)
             switch preset {

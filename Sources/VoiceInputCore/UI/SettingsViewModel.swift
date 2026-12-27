@@ -65,6 +65,8 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var selectedLocalModelID: String = AppSettings.defaultLocalWhisperModelID
     @Published public var runtimeAvailable: Bool = LocalASRModelManager.isRuntimeAvailable
     @Published public var isInstallingRuntime: Bool = false
+    @Published public var qwen3RuntimeInstalled: Bool = LocalQwen3ASRService.isRuntimeInstalled
+    @Published public var isInstallingQwen3: Bool = false
     @Published public var installedLocalModelIDs: Set<String> = []
     @Published public var downloadingLocalModelID: String? = nil
     @Published public var downloadProgress: Double = 0
@@ -260,11 +262,12 @@ public final class SettingsViewModel: ObservableObject {
 
         // Default engine category reflects currently active engine
         switch activeEngine {
-        case .localWhisper, .appleSpeech:
+        case .localWhisper, .localQwen3, .appleSpeech:
             selectedEngineCategory = .onDevice
         case .whisperAPI:
             selectedEngineCategory = (savedPreset == .localWhisper) ? .lanNode : .cloudAPI
         }
+        qwen3RuntimeInstalled = LocalQwen3ASRService.isRuntimeInstalled
 
         // LLM & General
         targetOutputLanguage = settings.targetOutputLanguage
@@ -290,6 +293,47 @@ public final class SettingsViewModel: ObservableObject {
         voiceprintSamplesCount = PersonalVoiceProfileStore.shared.voiceprintSamplesCount
         historyRecords = historyStore.records
         clipboardRecords = clipboardStore.records
+    }
+
+    public var isLocalQwen3Active: Bool {
+        activeEngine == .localQwen3 && qwen3RuntimeInstalled
+    }
+
+    public func activateLocalQwen3() {
+        guard LocalQwen3ASRService.isRuntimeInstalled else {
+            installLocalQwen3Runtime()
+            return
+        }
+        qwen3RuntimeInstalled = true
+        activeEngine = .localQwen3
+        settings.asrEngine = .localQwen3
+        setASRStatus("Switched to Local Qwen3-ASR (Apple Silicon MLX).", isSuccess: true)
+    }
+
+    public func installLocalQwen3Runtime() {
+        guard !isInstallingQwen3 else { return }
+        isInstallingQwen3 = true
+        let source = downloadSource
+        setASRStatus("Installing isolated Apple Silicon MLX runtime for Qwen3-ASR…")
+        Task {
+            do {
+                try await LocalQwen3ASRService.installRuntime(source: source) { [weak self] msg in
+                    Task { @MainActor [weak self] in
+                        self?.setASRStatus(msg)
+                    }
+                }
+                isInstallingQwen3 = false
+                qwen3RuntimeInstalled = LocalQwen3ASRService.isRuntimeInstalled
+                if qwen3RuntimeInstalled {
+                    activeEngine = .localQwen3
+                    settings.asrEngine = .localQwen3
+                    setASRStatus("Local Qwen3-ASR (MLX) installed and activated!", isSuccess: true)
+                }
+            } catch {
+                isInstallingQwen3 = false
+                setASRStatus(error.localizedDescription, isError: true)
+            }
+        }
     }
 
     public func selectAccentProfile(_ accent: AccentProfile) {
@@ -496,6 +540,10 @@ public final class SettingsViewModel: ObservableObject {
         switch activeEngine {
         case .appleSpeech:
             return L10n.t("eng_apple", lang: uiLanguage)
+        case .localQwen3:
+            return qwen3RuntimeInstalled
+                ? L10n.t("eng_local_qwen3", lang: uiLanguage)
+                : L10n.t("eng_apple", lang: uiLanguage)
         case .localWhisper:
             return isLocalWhisperActive
                 ? L10n.t("eng_whisper", lang: uiLanguage)

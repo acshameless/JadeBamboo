@@ -8,6 +8,7 @@ public protocol HUDPresenting: AnyObject {
     func showRecording(placeholder: String)
     func updateAudioLevel(_ normalizedRMS: Double)
     func updateTranscript(_ text: String)
+    func updateStreamingTranscript(stablePrefix: String, partialTail: String)
     func showCommandMode(selectedCharCount: Int)
     func showRefining()
     func showTemporarySuccess(_ message: String)
@@ -16,6 +17,9 @@ public protocol HUDPresenting: AnyObject {
 }
 
 public extension HUDPresenting {
+    func updateStreamingTranscript(stablePrefix: String, partialTail: String) {
+        updateTranscript(stablePrefix + partialTail)
+    }
     func showCommandMode(selectedCharCount: Int) {}
 }
 
@@ -321,6 +325,7 @@ public final class DictationSessionController {
     private var activeRecordingID: UInt64?
     private var inFlightSessions: [UInt64: TrackedSession] = [:]
     private var isInjecting = false
+    private let transcriptState = TranscriptStateManager()
 
     public init(
         settings: AppSettings,
@@ -358,6 +363,8 @@ public final class DictationSessionController {
                 if self.inFlightSessions[sessionID]?.isCommandMode == true {
                     guard !trimmed.isEmpty else { return }
                     self.hud.updateTranscript("✦ \(trimmed)")
+                } else if let snap = self.transcriptState.acceptPartial(sessionId: sessionID, hypothesis: trimmed) {
+                    self.hud.updateStreamingTranscript(stablePrefix: snap.stablePrefix, partialTail: snap.partialTail)
                 } else {
                     self.hud.updateTranscript(text)
                 }
@@ -468,6 +475,7 @@ public final class DictationSessionController {
                 stage: .recording
             )
             activeRecordingID = sessionID
+            transcriptState.startSession(sessionID)
             onStatusMessage?(nil)
             refreshDerivedState()
             let placeholder: String
@@ -606,14 +614,17 @@ public final class DictationSessionController {
             let capturedTargetPID = self.inFlightSessions[sessionID]?.targetAppPID
             let targetAppInfo = AppProfileRuleEngine.appInfo(forPID: capturedTargetPID)
 
-            // Apply zero-latency local phonetic term fixer; only apply SmartPunctuator when
-            // LLM didn't already punctuate, punctuation is enabled, and target is not a Terminal/IDE.
+            // Apply zero-latency local phonetic term fixer + deterministic technical unit normalizer;
+            // only apply SmartPunctuator when LLM didn't already punctuate, punctuation is enabled,
+            // and target is not a Terminal/IDE.
             if !isCommandMode {
                 finalText = LLMRefiner.applyInstantTermCorrections(finalText)
+                finalText = UnitNormalizer.normalize(finalText)
                 if !llmSucceeded && self.settings.smartPunctuationEnabled && targetAppInfo.category != .terminalOrIDE {
                     finalText = SmartPunctuator.punctuate(finalText)
                 }
             }
+            _ = self.transcriptState.commitFinal(sessionId: sessionID, text: finalText)
             let peakRMS = self.inFlightSessions[sessionID]?.peakRMS ?? 0.0
             let sessionLang = self.inFlightSessions[sessionID]?.language ?? self.settings.language
             let tone = DetectedTone.infer(text: finalText, peakRMS: peakRMS)

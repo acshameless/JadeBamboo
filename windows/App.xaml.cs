@@ -171,12 +171,13 @@ public partial class App : System.Windows.Application
                 catch { finalText = transcript; }
             }
 
-            if (!llmSucceeded)
+            finalText = UnitNormalizer.Normalize(finalText);
+            if (!llmSucceeded && !AppProfileGuard.IsTerminalOrIde(targetHwnd))
             {
                 finalText = SmartPunctuator.Punctuate(finalText);
             }
             bool isOwnWindow = TextInjector.IsOwnProcessWindow(targetHwnd);
-            bool shouldAutoEnter = _settings.AutoPressEnter;
+            bool shouldAutoEnter = AppProfileGuard.ShouldAutoPressEnter(_settings.AutoPressEnter, targetHwnd);
 
             bool injected = !isOwnWindow && await _injector.InjectAsync(finalText, targetHwnd, pressEnterAfterPaste: shouldAutoEnter);
             sw.Stop();

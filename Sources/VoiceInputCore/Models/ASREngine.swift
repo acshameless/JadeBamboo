@@ -3,6 +3,7 @@ import Foundation
 public enum ASREngine: String, CaseIterable, Codable, Sendable {
     case appleSpeech = "appleSpeech"
     case localWhisper = "localWhisper"
+    case localQwen3 = "localQwen3"
     case whisperAPI = "whisperAPI"
 
     public static let defaultEngine: ASREngine = .appleSpeech
@@ -11,6 +12,7 @@ public enum ASREngine: String, CaseIterable, Codable, Sendable {
         switch self {
         case .appleSpeech: return "Apple Speech (Built-in)"
         case .localWhisper: return "Local Offline Whisper (On-Device)"
+        case .localQwen3: return "Local Qwen3-ASR (Apple Silicon MLX)"
         case .whisperAPI: return "Cloud Multilingual ASR (API)"
         }
     }
@@ -19,6 +21,7 @@ public enum ASREngine: String, CaseIterable, Codable, Sendable {
         switch self {
         case .appleSpeech: return "Apple Speech"
         case .localWhisper: return "Local Whisper"
+        case .localQwen3: return "Qwen3 MLX"
         case .whisperAPI: return "Cloud ASR"
         }
     }

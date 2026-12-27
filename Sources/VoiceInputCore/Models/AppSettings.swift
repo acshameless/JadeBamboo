@@ -320,8 +320,13 @@ public final class AppSettings {
         LocalASRModelManager.shared.installedModelURL(id: localWhisperModelID) != nil
     }
 
+    public var isLocalQwen3Ready: Bool {
+        LocalQwen3ASRService.isRuntimeInstalled
+    }
+
     public var isUsingNonAppleASR: Bool {
         (asrEngine == .localWhisper && isLocalWhisperReady) ||
+        (asrEngine == .localQwen3 && isLocalQwen3Ready) ||
         (asrEngine == .whisperAPI && isWhisperASRConfigured)
     }
 

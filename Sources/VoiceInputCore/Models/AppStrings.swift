@@ -53,6 +53,11 @@ public enum L10n {
 
         // Localized Engine Badges
         "eng_whisper": [.en: "Whisper", .zhHans: "离线 Whisper", .ja: "ローカル Whisper", .ko: "로컬 Whisper", .fr: "Whisper Local"],
+        "eng_local_qwen3": [.en: "Qwen3 MLX", .zhHans: "离线千问 MLX", .ja: "Qwen3 MLX", .ko: "Qwen3 MLX", .fr: "Qwen3 MLX"],
+        "qwen3_local_title": [.en: "Local Qwen3-ASR (Apple Silicon MLX)", .zhHans: "本机千问 Qwen3-ASR（Apple Silicon 流式）", .ja: "ローカル Qwen3-ASR (MLX)", .ko: "로컬 Qwen3-ASR (MLX)", .fr: "Qwen3-ASR Local (MLX)"],
+        "qwen3_local_sub": [.en: "Top-ranked Chinese, dialects & mixed-language streaming on Apple Silicon (~400 MB 4-bit, zero API cost).", .zhHans: "中文、22 种方言与中英混说榜首；Apple Silicon 本地实时流式，4-bit 约 400 MB，免手动配 Python。", .ja: "Apple Silicon で動作する高精度多言語ストリーミング (~400 MB)。", .ko: "Apple Silicon 로컬 실시간 스트리밍 (~400 MB).", .fr: "Streaming multilingue natif sur Apple Silicon (~400 Mo)."],
+        "qwen3_local_install": [.en: "One-Click Setup", .zhHans: "一键内置安装", .ja: "ワンクリック導入", .ko: "원클릭 설치", .fr: "Installer"],
+        "qwen3_local_installing": [.en: "Installing…", .zhHans: "安装中…", .ja: "導入中…", .ko: "설치 중…", .fr: "Installation…"],
         "eng_apple": [.en: "Apple Speech", .zhHans: "系统语音", .ja: "Apple 音声", .ko: "Apple 음성", .fr: "Dictée Apple"],
         "eng_qwen": [.en: "Qwen3-ASR", .zhHans: "千问 ASR", .ja: "Qwen3-ASR", .ko: "Qwen3-ASR", .fr: "Qwen3-ASR"],
         "eng_sensevoice": [.en: "SenseVoice", .zhHans: "SenseVoice", .ja: "SenseVoice", .ko: "SenseVoice", .fr: "SenseVoice"],

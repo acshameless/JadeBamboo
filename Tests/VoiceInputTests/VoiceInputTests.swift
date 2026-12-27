@@ -1263,4 +1263,61 @@ final class VoiceInputTests: XCTestCase {
         XCTAssertEqual(sm.handleKeyUp(keyCode: Int64(kVK_F5), timestamp: 1.6), .fnUp(suppressEvent: true))
         XCTAssertFalse(sm.isFnDown)
     }
+
+    func testUnitNormalizerEngineeringUnitsAndLiteralProtection() {
+        XCTAssertEqual(UnitNormalizer.normalize("主频一百兆赫兹"), "主频100 MHz")
+        XCTAssertEqual(UnitNormalizer.normalize("延迟十到二十毫秒"), "延迟10–20 ms")
+        XCTAssertEqual(UnitNormalizer.normalize("需要两个G内存"), "需要2 GB内存")
+        XCTAssertEqual(UnitNormalizer.normalize("升级到三点五版本"), "升级到3.5 版本")
+        XCTAssertEqual(UnitNormalizer.normalize("准确率百分之九十九点五"), "准确率99.5%")
+
+        // Radio 5G / 5G-A must NEVER be converted to 5 GB
+        XCTAssertEqual(UnitNormalizer.normalize("测试5G基站和5G-A网络"), "测试5G基站和5G-A网络")
+
+        // CLI commands, URLs, and quoted literals are strictly protected
+        let cli = "执行 git commit -m \"一百兆赫兹\" 然后看 https://example.com/100"
+        XCTAssertEqual(UnitNormalizer.normalize(cli), cli)
+    }
+
+    func testTranscriptStateManagerLocalAgreementAndSessionIsolation() {
+        let mgr = TranscriptStateManager()
+        mgr.startSession(42)
+
+        // First partial has no prior hypothesis, so stablePrefix starts empty
+        let s1 = mgr.acceptPartial(sessionId: 42, hypothesis: "今天下午三点")
+        XCTAssertEqual(s1?.stablePrefix, "")
+        XCTAssertEqual(s1?.partialTail, "今天下午三点")
+
+        // Second partial agrees on "今天下午三点" -> promoted to stablePrefix
+        let s2 = mgr.acceptPartial(sessionId: 42, hypothesis: "今天下午三点开会")
+        XCTAssertEqual(s2?.stablePrefix, "今天下午三点")
+        XCTAssertEqual(s2?.partialTail, "开会")
+
+        // Stale session ID is strictly rejected
+        XCTAssertNil(mgr.acceptPartial(sessionId: 41, hypothesis: "旧会话污染"))
+
+        // Final commit seals transcript
+        let fin = mgr.commitFinal(sessionId: 42, text: "今天下午三点开会。")
+        XCTAssertEqual(fin?.finalText, "今天下午三点开会。")
+        XCTAssertNil(mgr.acceptPartial(sessionId: 42, hypothesis: "晚到的partial"))
+    }
+
+    func testSchmittHysteresisVADPreservesQuietEnding() {
+        let vad = SchmittHysteresisVAD(enterRMS: 200.0, exitRMS: 80.0, hangoverFrames: 2)
+        let quietNoise = [Int16](repeating: 100, count: 320)
+        let loudSpeech = [Int16](repeating: 500, count: 320)
+        let softTail = [Int16](repeating: 100, count: 320)
+        let silence = [Int16](repeating: 10, count: 320)
+
+        // 100 RMS is below enterRMS(200) -> stays non-speech
+        XCTAssertFalse(quietNoise.withUnsafeBufferPointer { vad.processFrame(samples16k: $0).isSpeech })
+        // 500 RMS exceeds enterRMS(200) -> enters speech
+        XCTAssertTrue(loudSpeech.withUnsafeBufferPointer { vad.processFrame(samples16k: $0).isSpeech })
+        // 100 RMS is above exitRMS(80) -> stays speech (hysteresis preserves quiet ending!)
+        XCTAssertTrue(softTail.withUnsafeBufferPointer { vad.processFrame(samples16k: $0).isSpeech })
+        // Hangover absorbs 2 brief silent frames before dropping out of speech
+        XCTAssertTrue(silence.withUnsafeBufferPointer { vad.processFrame(samples16k: $0).isSpeech })
+        XCTAssertTrue(silence.withUnsafeBufferPointer { vad.processFrame(samples16k: $0).isSpeech })
+        XCTAssertFalse(silence.withUnsafeBufferPointer { vad.processFrame(samples16k: $0).isSpeech })
+    }
 }

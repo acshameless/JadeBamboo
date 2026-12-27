@@ -17,6 +17,7 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
     private let settings: AppSettings
     private let appleSpeech: SpeechRecognizerService
     private let localWhisper: LocalWhisperService
+    private let localQwen3: LocalQwen3ASRService
     private let whisperASR: WhisperTranscriptionService
 
     private let lock = NSLock()
@@ -27,12 +28,14 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
         settings: AppSettings = .shared,
         appleSpeech: SpeechRecognizerService = SpeechRecognizerService(),
         localWhisper: LocalWhisperService? = nil,
+        localQwen3: LocalQwen3ASRService? = nil,
         whisperASR: WhisperTranscriptionService? = nil
     ) {
         self.settings = settings
         self.appleSpeech = appleSpeech
         let sharedRecorder = FastPCMAudioRecorder()
         self.localWhisper = localWhisper ?? LocalWhisperService(settings: settings, recorder: sharedRecorder)
+        self.localQwen3 = localQwen3 ?? LocalQwen3ASRService(settings: settings, recorder: sharedRecorder)
         self.whisperASR = whisperASR ?? WhisperTranscriptionService(settings: settings, recorder: sharedRecorder)
         bindInnerCallbacks()
     }
@@ -42,22 +45,31 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
         case .appleSpeech:
             appleSpeech.prewarm(language: language)
             localWhisper.shutdownServer()
+            localQwen3.shutdownDaemon()
         case .localWhisper:
             localWhisper.prewarm()
+            localQwen3.shutdownDaemon()
+        case .localQwen3:
+            localQwen3.prewarm()
+            localWhisper.shutdownServer()
         case .whisperAPI:
             whisperASR.prewarm()
             localWhisper.shutdownServer()
+            localQwen3.shutdownDaemon()
         }
     }
 
     public func shutdown() {
         localWhisper.shutdownServer()
+        localQwen3.shutdownDaemon()
     }
 
     private func resolvedEngine() -> ASREngine {
         switch settings.asrEngine {
         case .localWhisper:
             return settings.isLocalWhisperReady ? .localWhisper : .appleSpeech
+        case .localQwen3:
+            return LocalQwen3ASRService.isRuntimeInstalled ? .localQwen3 : .appleSpeech
         case .whisperAPI:
             return settings.isWhisperASRConfigured ? .whisperAPI : .appleSpeech
         case .appleSpeech:
@@ -89,6 +101,7 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
 
         bind(appleSpeech, engine: .appleSpeech)
         bind(localWhisper, engine: .localWhisper)
+        bind(localQwen3, engine: .localQwen3)
         bind(whisperASR, engine: .whisperAPI)
     }
 
@@ -100,6 +113,8 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
             nativeID = try appleSpeech.startRecording(language: language)
         case .localWhisper:
             nativeID = try localWhisper.startRecording(language: language)
+        case .localQwen3:
+            nativeID = try localQwen3.startRecording(language: language)
         case .whisperAPI:
             nativeID = try whisperASR.startRecording(language: language)
         }
@@ -128,6 +143,8 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
             return await appleSpeech.stopRecording(sessionID: entry.nativeID)
         case .localWhisper:
             return await localWhisper.stopRecording(sessionID: entry.nativeID)
+        case .localQwen3:
+            return await localQwen3.stopRecording(sessionID: entry.nativeID)
         case .whisperAPI:
             return await whisperASR.stopRecording(sessionID: entry.nativeID)
         }
@@ -146,6 +163,8 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
                     appleSpeech.cancelRecording(sessionID: entry.nativeID)
                 case .localWhisper:
                     localWhisper.cancelRecording(sessionID: entry.nativeID)
+                case .localQwen3:
+                    localQwen3.cancelRecording(sessionID: entry.nativeID)
                 case .whisperAPI:
                     whisperASR.cancelRecording(sessionID: entry.nativeID)
                 }
@@ -156,6 +175,7 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
             lock.unlock()
             appleSpeech.cancelRecording(sessionID: nil)
             localWhisper.cancelRecording(sessionID: nil)
+            localQwen3.cancelRecording(sessionID: nil)
             whisperASR.cancelRecording(sessionID: nil)
         }
     }

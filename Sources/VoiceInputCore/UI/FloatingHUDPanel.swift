@@ -274,6 +274,34 @@ public final class FloatingHUDPanel: HUDPresenting {
         }
     }
 
+    /// Dual-tone streaming caption rendering: confirmed `stablePrefix` in crisp Ivory,
+    /// live unconfirmed `partialTail` in soft Jade-Ivory so the user sees live convergence with zero jitter.
+    public func updateStreamingTranscript(stablePrefix: String, partialTail: String) {
+        recordingTimerTask?.cancel()
+        recordingTimerTask = nil
+        let combined = stablePrefix + partialTail
+        guard !combined.isEmpty else {
+            updateTranscript("")
+            return
+        }
+        let font = textLabel.font ?? NSFont.systemFont(ofSize: 14, weight: .medium)
+        let attr = NSMutableAttributedString()
+        if !stablePrefix.isEmpty {
+            attr.append(NSAttributedString(string: stablePrefix, attributes: [
+                .font: font,
+                .foregroundColor: AtelierTheme.ivory
+            ]))
+        }
+        if !partialTail.isEmpty {
+            attr.append(NSAttributedString(string: partialTail, attributes: [
+                .font: font,
+                .foregroundColor: AtelierTheme.ivoryMuted
+            ]))
+        }
+        textLabel.attributedStringValue = attr
+        animateWidthIfNeeded(for: combined)
+    }
+
     public func showCommandMode(selectedCharCount: Int) {
         recordingTimerTask?.cancel()
         recordingTimerTask = nil
