@@ -271,19 +271,23 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      padding: 18px 22px;
+      gap: 16px;
+      padding: 14px 20px;
       border-top: 1px solid var(--line-dark);
       background-color: rgba(8, 36, 31, 0.96);
       text-align: left;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .stage-preview-text {
-      flex: 1 1 320px;
-      font-size: var(--text-body);
+      flex: 1 1 0;
+      min-width: 0;
+      font-size: 0.84rem;
+      line-height: 1.4;
       color: var(--ivory);
-      min-height: 28px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .stage-preview-text.muted {
@@ -641,28 +645,43 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      width: 310px;
+      height: 310px;
+      margin: 0 auto;
     }
-    .wuxing-center-hub::before {
-      content: "";
+    .wuxing-vortex-svg {
       position: absolute;
-      width: 332px;
-      height: 332px;
-      border-radius: 50%;
-      border: 1px dashed rgba(198, 154, 75, 0.52);
-      animation: wardSpinSlow 60s linear infinite;
-      pointer-events: none;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
     }
-    .wuxing-center-hub img {
-      width: 296px;
-      height: 296px;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 2px solid rgba(198, 154, 75, 0.55);
-      box-shadow: 0 22px 54px rgba(11, 46, 38, 0.16);
+    .wuxing-bars-core {
       position: relative;
-      z-index: 1;
+      z-index: 2;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #114338 0%, #07221C 76%, #051814 100%);
+      border: 1.8px solid rgba(229, 200, 129, 0.85);
+      box-shadow: 0 0 36px rgba(198, 154, 75, 0.28), inset 0 0 22px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 18px;
     }
+    .wuxing-bars-core img {
+      width: 14px;
+      border-radius: 2px;
+      object-fit: fill;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+    }
+    .wuxing-bars-core img:nth-child(1) { height: 42px; }
+    .wuxing-bars-core img:nth-child(2) { height: 64px; }
+    .wuxing-bars-core img:nth-child(3) { height: 88px; }
+    .wuxing-bars-core img:nth-child(4) { height: 64px; }
+    .wuxing-bars-core img:nth-child(5) { height: 42px; }
     .wuxing-node {
       display: flex;
       align-items: flex-start;
@@ -744,13 +763,15 @@
       text-shadow: 0 2px 10px rgba(4, 18, 15, 0.72);
     }
 
-    /* Protective Formation Ward Section — 四象镇守 · 图文合一 */
+    /* Protective Formation Ward Section — 辛如音·颠倒五行阵 × 太妙神禁动效 · 灵动图文合一 */
     .ward-sanctuary {
-      background: radial-gradient(circle at 50% 52%, #103F35 0%, #07221C 68%, #041612 100%);
+      background: radial-gradient(circle at 50% 52%, #114338 0%, #07221C 66%, #041410 100%);
       border-top: 1px solid rgba(223, 186, 114, 0.35);
       border-bottom: 1px solid rgba(223, 186, 114, 0.35);
       padding: 88px 0;
       color: var(--ivory);
+      position: relative;
+      overflow: hidden;
     }
     .ward-sanctuary .salon-head {
       text-align: center;
@@ -764,11 +785,11 @@
     }
     .ward-radial-grid {
       display: grid;
-      grid-template-columns: 1fr 310px 1fr;
+      grid-template-columns: 1fr 340px 1fr;
       grid-template-rows: auto auto;
-      gap: 28px 34px;
+      gap: 36px 26px;
       align-items: center;
-      max-width: 980px;
+      max-width: 1000px;
       margin: 0 auto;
     }
     .ward-center-svg {
@@ -781,30 +802,49 @@
     }
     .ward-center-svg svg {
       width: 100%;
-      max-width: 296px;
+      max-width: 336px;
       height: auto;
+      overflow: visible;
     }
+    /* Organic, borderless floating ward nodes connected to the central formation via spirit veins */
     .ward-pillar {
-      padding: 18px 20px;
-      border: 1px solid rgba(223, 186, 114, 0.28);
-      border-radius: 10px;
-      background: rgba(6, 26, 22, 0.62);
+      position: relative;
+      padding: 12px 18px;
+      border: none;
+      background: transparent;
+      transition: transform 240ms var(--ease-out);
     }
-    .ward-pillar.p-tl { grid-column: 1; grid-row: 1; text-align: right; }
-    .ward-pillar.p-tr { grid-column: 3; grid-row: 1; text-align: left; }
-    .ward-pillar.p-bl { grid-column: 1; grid-row: 2; text-align: right; }
-    .ward-pillar.p-br { grid-column: 3; grid-row: 2; text-align: left; }
+    .ward-pillar:hover {
+      transform: translateY(-2px);
+    }
+    .ward-pillar::after {
+      content: "";
+      position: absolute;
+      top: 22px;
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(229, 200, 129, 0.12), rgba(229, 200, 129, 0.72));
+    }
+    .ward-pillar.p-tl { grid-column: 1; grid-row: 1; text-align: right; padding-right: 36px; align-self: end; }
+    .ward-pillar.p-tl::after { right: 0; }
+    .ward-pillar.p-tr { grid-column: 3; grid-row: 1; text-align: left; padding-left: 36px; align-self: end; }
+    .ward-pillar.p-tr::after { left: 0; background: linear-gradient(270deg, rgba(229, 200, 129, 0.12), rgba(229, 200, 129, 0.72)); }
+    .ward-pillar.p-bl { grid-column: 1; grid-row: 2; text-align: right; padding-right: 36px; align-self: start; }
+    .ward-pillar.p-bl::after { right: 0; }
+    .ward-pillar.p-br { grid-column: 3; grid-row: 2; text-align: left; padding-left: 36px; align-self: start; }
+    .ward-pillar.p-br::after { left: 0; background: linear-gradient(270deg, rgba(229, 200, 129, 0.12), rgba(229, 200, 129, 0.72)); }
     .ward-pillar h3 {
       font-family: var(--font-display);
-      font-size: 1.05rem;
-      letter-spacing: 0.06em;
+      font-size: 1.08rem;
+      letter-spacing: 0.1em;
       color: var(--gold-bright);
       margin-bottom: 6px;
+      text-shadow: 0 0 18px rgba(229, 200, 129, 0.28);
     }
     .ward-pillar p {
       font-size: 0.86rem;
-      color: var(--ivory-muted);
-      line-height: 1.55;
+      color: rgba(242, 235, 220, 0.78);
+      line-height: 1.6;
     }
     @keyframes wardSpinSlow {
       from { transform: rotate(0deg); }
@@ -814,18 +854,31 @@
       from { transform: rotate(360deg); }
       to { transform: rotate(0deg); }
     }
-    .ward-ring-outer { transform-origin: 160px 160px; animation: wardSpinSlow 48s linear infinite; }
-    .ward-ring-inner { transform-origin: 160px 160px; animation: wardSpinReverse 32s linear infinite; }
+    @keyframes taimiaoRipple {
+      0% { transform: scale(0.82); opacity: 0.72; }
+      70% { opacity: 0.18; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    @keyframes taimiaoBreath {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .ward-ring-outer { transform-origin: 160px 160px; animation: wardSpinSlow 46s linear infinite; }
+    .ward-ring-inner { transform-origin: 160px 160px; animation: wardSpinReverse 28s linear infinite; }
+    .ward-ripple-1 { transform-origin: 160px 160px; animation: taimiaoRipple 4.2s ease-out infinite; }
+    .ward-ripple-2 { transform-origin: 160px 160px; animation: taimiaoRipple 4.2s ease-out 2.1s infinite; }
+    .ward-core-breath { animation: taimiaoBreath 3.2s ease-in-out infinite; }
     .ward-caption {
       margin-top: 10px;
       font-family: var(--font-display);
-      font-size: 0.82rem;
-      letter-spacing: 0.24em;
+      font-size: 0.84rem;
+      letter-spacing: 0.26em;
       color: var(--gold-bright);
-      opacity: 0.86;
+      opacity: 0.88;
     }
 
     @media (max-width: 880px) {
+      .hero-stage-bar { flex-wrap: wrap; }
       .wuxing-radial-stage, .ward-radial-grid {
         grid-template-columns: 1fr;
         grid-template-rows: auto;
@@ -846,7 +899,9 @@
         grid-column: 1;
         grid-row: auto;
         text-align: left;
+        padding: 10px 14px;
       }
+      .ward-pillar::after { display: none; }
     }
     @media (max-width: 620px) {
       .hero-tri-overlay { display: none; }
@@ -894,10 +949,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 12px 18px;
       border-bottom: 1px solid var(--line-dark);
       font-size: var(--text-sm);
       color: var(--ivory-muted);
+    }
+    .install-head span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .install-head .copy-trigger {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
     }
 
     .copy-trigger {
@@ -1276,9 +1343,6 @@
               <h3 data-i18n="sc_raw_hdr">Raw Speech Transcript</h3>
               <p id="scInput">Let's write a python script to parse the jason payload and push it to get hub.</p>
             </div>
-            <div class="comparison-row">
-              <p id="scOutput">Let's write a Python script to parse the JSON payload and push it to GitHub.</p>
-            </div>
             <p class="comparison-note" id="scNote">Conservative LLM refinement fixes only obvious ASR homophones and tech terms — never rewriting your wording, with instant fallback on errors.</p>
           </div>
         </div>
@@ -1356,7 +1420,43 @@
           </div>
 
           <div class="wuxing-center-hub">
-            <img src="assets/wuxing-array.jpg" alt="五行流转圆形阵图" loading="lazy">
+            <svg class="wuxing-vortex-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Outer antique-gold engraved guide ring -->
+              <circle cx="160" cy="160" r="148" stroke="#C69A4B" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 5"/>
+              <circle cx="160" cy="160" r="134" stroke="#0B2E26" stroke-opacity="0.16" stroke-width="1"/>
+              <!-- Five interconnected Five-Element spirit-qi flow arcs (金·木·水·火·土) spiraling smoothly into the 5 central pillars -->
+              <g class="ward-ring-outer">
+                <!-- 金 (Gold, Top) -->
+                <path d="M 160 22 A 138 138 0 0 1 286 105" stroke="#C69A4B" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+                <path d="M 160 32 C 185 68 182 95 160 112" stroke="#C69A4B" stroke-width="1.6" stroke-opacity="0.65"/>
+                <circle cx="160" cy="22" r="6" fill="#C69A4B"/>
+                <!-- 木 (Jade, Upper-Right) -->
+                <path d="M 291 118 A 138 138 0 0 1 248 266" stroke="#2E8B63" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+                <path d="M 284 128 C 248 138 228 148 214 160" stroke="#2E8B63" stroke-width="1.6" stroke-opacity="0.65"/>
+                <circle cx="291" cy="118" r="6" fill="#2E8B63"/>
+                <!-- 水 (Slate-Azure, Lower-Right) -->
+                <path d="M 238 273 A 138 138 0 0 1 82 273" stroke="#2C6E91" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+                <path d="M 228 265 C 204 236 188 224 176 208" stroke="#2C6E91" stroke-width="1.6" stroke-opacity="0.65"/>
+                <circle cx="238" cy="273" r="6" fill="#2C6E91"/>
+                <!-- 火 (Cinnabar, Lower-Left) -->
+                <path d="M 72 266 A 138 138 0 0 1 29 118" stroke="#C85A3F" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+                <path d="M 82 256 C 110 230 124 218 140 206" stroke="#C85A3F" stroke-width="1.6" stroke-opacity="0.65"/>
+                <circle cx="72" cy="266" r="6" fill="#C85A3F"/>
+                <!-- 土 (Ochre, Upper-Left) -->
+                <path d="M 34 105 A 138 138 0 0 1 148 23" stroke="#B47B3A" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+                <path d="M 42 118 C 76 132 92 144 108 158" stroke="#B47B3A" stroke-width="1.6" stroke-opacity="0.65"/>
+                <circle cx="34" cy="105" r="6" fill="#B47B3A"/>
+              </g>
+              <!-- Inner harmonic counter-rotating gold ring -->
+              <circle class="ward-ring-inner" cx="160" cy="160" r="102" stroke="#C69A4B" stroke-width="1.3" stroke-dasharray="10 6" stroke-opacity="0.65"/>
+            </svg>
+            <div class="wuxing-bars-core" aria-label="五柱青竹音律核心">
+              <img src="assets/bars/bar_1.png" alt="金柱音律">
+              <img src="assets/bars/bar_2.png" alt="木柱音律">
+              <img src="assets/bars/bar_3.png" alt="水柱音律">
+              <img src="assets/bars/bar_4.png" alt="火柱音律">
+              <img src="assets/bars/bar_5.png" alt="土柱音律">
+            </div>
           </div>
 
           <div class="wuxing-node pos-tr">
@@ -1403,39 +1503,44 @@
             <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <radialGradient id="wardGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#E5C881" stop-opacity="0.28"/>
-                  <stop offset="65%" stop-color="#C69A4B" stop-opacity="0.06"/>
+                  <stop offset="0%" stop-color="#E5C881" stop-opacity="0.34"/>
+                  <stop offset="55%" stop-color="#2E8B63" stop-opacity="0.12"/>
                   <stop offset="100%" stop-color="#07221C" stop-opacity="0"/>
                 </radialGradient>
               </defs>
-              <circle cx="160" cy="160" r="144" fill="url(#wardGlow)"/>
-              <g class="ward-ring-outer" stroke="#C69A4B" stroke-opacity="0.65">
-                <circle cx="160" cy="160" r="136" stroke-width="1.2" stroke-dasharray="6 5"/>
-                <circle cx="160" cy="160" r="122" stroke-width="1.5"/>
-                <polygon points="160,28 253,67 292,160 253,253 160,292 67,253 28,160 67,67" stroke-width="1.2" stroke-opacity="0.72"/>
-                <circle cx="160" cy="28" r="4.5" fill="#E5C881"/>
-                <circle cx="253" cy="67" r="4.5" fill="#E5C881"/>
-                <circle cx="292" cy="160" r="4.5" fill="#E5C881"/>
-                <circle cx="253" cy="253" r="4.5" fill="#E5C881"/>
-                <circle cx="160" cy="292" r="4.5" fill="#E5C881"/>
-                <circle cx="67" cy="253" r="4.5" fill="#E5C881"/>
-                <circle cx="28" cy="160" r="4.5" fill="#E5C881"/>
-                <circle cx="67" cy="67" r="4.5" fill="#E5C881"/>
+              <circle cx="160" cy="160" r="150" fill="url(#wardGlow)"/>
+              <!-- 太妙神禁式灵纹脉冲光环 -->
+              <circle class="ward-ripple-1" cx="160" cy="160" r="134" stroke="#E5C881" stroke-width="1.4" stroke-opacity="0.7"/>
+              <circle class="ward-ripple-2" cx="160" cy="160" r="134" stroke="#52D19A" stroke-width="1.2" stroke-opacity="0.55"/>
+              <!-- 辛如音 · 颠倒五行阵外盘（八卦阵纹 + 五色阵旗节点） -->
+              <g class="ward-ring-outer" stroke="#C69A4B" stroke-opacity="0.72">
+                <circle cx="160" cy="160" r="136" stroke-width="1.1" stroke-dasharray="5 5"/>
+                <circle cx="160" cy="160" r="120" stroke-width="1.5"/>
+                <polygon points="160,34 249,71 286,160 249,249 160,286 71,249 34,160 71,71" stroke-width="1.1" stroke-opacity="0.65"/>
+                <!-- 五行阵旗五点：金/木/水/火/土 -->
+                <circle cx="160" cy="40" r="5" fill="#E5C881"/>
+                <circle cx="274" cy="123" r="5" fill="#52D19A"/>
+                <circle cx="230" cy="257" r="5" fill="#6BB6D9"/>
+                <circle cx="90" cy="257" r="5" fill="#E07A5F"/>
+                <circle cx="46" cy="123" r="5" fill="#D4A359"/>
               </g>
-              <g class="ward-ring-inner" stroke="#E5C881" stroke-opacity="0.8">
-                <circle cx="160" cy="160" r="94" stroke-width="1.3" stroke-dasharray="14 6"/>
-                <polygon points="160,68 240,114 240,206 160,252 80,206 80,114" stroke-width="1.2" stroke-opacity="0.65"/>
-                <circle cx="160" cy="160" r="68" stroke-width="1.6"/>
+              <!-- 颠倒五行内盘（逆旋五芒星与灵纹环） -->
+              <g class="ward-ring-inner" stroke="#E5C881" stroke-opacity="0.82">
+                <circle cx="160" cy="160" r="92" stroke-width="1.2" stroke-dasharray="14 6"/>
+                <polygon points="160,68 214,234 73,131 247,131 106,234" stroke-width="1.05" stroke-opacity="0.52"/>
+                <circle cx="160" cy="160" r="64" stroke-width="1.5"/>
               </g>
-              <rect x="134" y="114" width="52" height="92" rx="6" fill="#0B2E26" stroke="#E5C881" stroke-width="2"/>
-              <rect x="140" y="120" width="40" height="80" rx="3" stroke="#C69A4B" stroke-width="1" stroke-opacity="0.6"/>
-              <line x1="160" y1="132" x2="160" y2="188" stroke="#FAF3E0" stroke-width="2.5" stroke-linecap="round"/>
-              <line x1="148" y1="144" x2="148" y2="176" stroke="#E5C881" stroke-width="2" stroke-linecap="round"/>
-              <line x1="172" y1="144" x2="172" y2="176" stroke="#E5C881" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="160" cy="160" r="10" fill="#0B2E26" stroke="#FAF3E0" stroke-width="1.5"/>
-              <circle cx="160" cy="160" r="3.5" fill="#E5C881"/>
+              <!-- 阵心：五柱青竹符箓镇印 -->
+              <g class="ward-core-breath">
+                <circle cx="160" cy="160" r="46" fill="#082720" stroke="#E5C881" stroke-width="1.6"/>
+                <line x1="138" y1="149" x2="138" y2="171" stroke="#C69A4B" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="149" y1="142" x2="149" y2="178" stroke="#E5C881" stroke-width="3.4" stroke-linecap="round"/>
+                <line x1="160" y1="133" x2="160" y2="187" stroke="#FAF3E0" stroke-width="3.8" stroke-linecap="round"/>
+                <line x1="171" y1="142" x2="171" y2="178" stroke="#E5C881" stroke-width="3.4" stroke-linecap="round"/>
+                <line x1="182" y1="149" x2="182" y2="171" stroke="#C69A4B" stroke-width="3.2" stroke-linecap="round"/>
+              </g>
             </svg>
-            <div class="ward-caption" data-i18n="ward_caption">颠倒五行 · 护府禁制大阵</div>
+            <div class="ward-caption" data-i18n="ward_caption">辛如音 · 颠倒五行护府大阵</div>
           </div>
 
           <div class="ward-pillar p-tr">
@@ -1530,9 +1635,9 @@
           sk_listen: '◇ Voice Array', sk_decode: '◇ Condense', sk_polish: '◇ AI Polish', sk_edit: '◇ Tab Rewrite',
           inscr_r_hdr: 'STATES · FLOW',
           inscr_r1: 'Speak at Will ◇', inscr_r2: 'Instant Text ◇', inscr_r3: 'Ward Sealed ◇', inscr_r4: 'Zero Leak ◇',
-          ward_caption: 'FIVE-ELEMENT SANCTUARY WARD',
-          agent_lbl: 'Auto-Install via AI Agent (paste into Antigravity / Claude Code / Cursor)',
-          agent_copy_btn: 'Copy for Agent',
+          ward_caption: 'REVERSED FIVE-ELEMENT SANCTUARY ARRAY',
+          agent_lbl: 'AI Agent Auto-Install (Antigravity / Claude Code / Cursor)',
+          agent_copy_btn: 'Copy Command',
           agent_prompt: `Install JadeBamboo automatically for my machine:\n1. Detect OS (macOS or Windows).\n2. On macOS: run \`curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh\` to download the latest GitHub Release, verify SHA-256, install /Applications/JadeBamboo.app, and launch it.\n3. On Windows: download the latest Windows x64 .zip from https://github.com/acshameless/JadeBamboo/releases/latest, verify SHA-256, extract to a local app folder, and launch JadeBamboo.exe.\n4. After launching, remind me to enable JadeBamboo in macOS System Settings -> Privacy & Security -> Accessibility.`,
           stage_prompt: 'Hold the button on the right to preview the Five-Element waveform and instant text delivery.',
           status_idle: 'Standby',
@@ -1620,11 +1725,11 @@
           sk_listen: '◇ 传音法阵', sk_decode: '◇ 凝声成字', sk_polish: '◇ 神识润色', sk_edit: '◇ 灵识改写',
           inscr_r_hdr: '灵态 · 落字',
           inscr_r1: '念起即应 ◇', inscr_r2: '瞬息落字 ◇', inscr_r3: '禁制护持 ◇', inscr_r4: '寸息不泄 ◇',
-          ward_caption: '颠倒五行 · 护府禁制大阵',
-          agent_lbl: '给 AI Agent 的自动安装指令（复制到 Antigravity / Claude Code / Cursor 即可自动完成安装）',
-          agent_copy_btn: '复制给 Agent',
+          ward_caption: '辛如音 · 颠倒五行护府大阵',
+          agent_lbl: 'AI Agent 自动安装灵诀（支持 Antigravity / Claude Code / Cursor）',
+          agent_copy_btn: '复制灵诀',
           agent_prompt: `请帮我自动安装「传音符箓 (JadeBamboo)」：\n1. 检测当前操作系统（macOS 或 Windows）。\n2. 如果是 macOS：在终端执行 \`curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh\`（自动下载最新版、校验 SHA-256、安装到 /Applications/JadeBamboo.app 并启动）。\n3. 如果是 Windows：从 https://github.com/acshameless/JadeBamboo/releases/latest 下载最新 Windows x64 .zip 并校验 SHA-256，解压到本地目录并启动 JadeBamboo.exe。\n4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 JadeBamboo。`,
-          stage_prompt: '长按右侧「御诀试音」，现场观摩五行灵根律动与瞬息落字。',
+          stage_prompt: '长按「御诀试音」，体验三段式墨玉胶囊与瞬息落字。',
           status_idle: '法阵待命',
           status_rec: '传音法阵',
           status_ref: '神识润色',
@@ -1671,9 +1776,9 @@
           f4_title: '符笺存录 · 温故知新',
           f4_body: '传音符笺与剪贴板旧录皆纳于顶栏一指之间，百条记录点即复取；选中文字轻叩 Tab 即可凭言改写，省却繁复。',
           pipe_title: '五行流转，瞬息落字',
-          pipe_sub: '从按诀启阵到落字成章，五道工序环环相扣，疾如电光而稳如磐石。',
+          pipe_sub: '中置五柱青竹音律，金木水火土五气相生流转，从按诀启阵到无痕落字一气呵成。',
           interlude_tag: '青竹蜂云 · 灵台传音',
-          interlude_verse: '七十二柄青竹剑，化作灵台一缕音',
+          interlude_verse: '青竹凝灵成剑意，一念生风字自来',
           interlude_sub: '以声代笔，念起成章；虽凡人之器，自有洞府之妙。',
           w1_t: '玄金锁钥禁', w1_b: '密码框、钥匙串与凭据库自动闭阵，拒录且零缓存。',
           w2_t: '无痕隐息阵', w2_b: '临时粘贴无痕标记，待机 ~35 MB、闲置五分自动归眠。',
@@ -1925,9 +2030,9 @@
       function renderScenario() {
         const t = i18n[currentLang];
         const d = t.scenarios[activeScenarioKey()] || t.scenarios.mixed;
-        scInput.textContent = d.input;
-        scOutput.textContent = d.output;
-        scNote.textContent = d.note;
+        if (scInput) scInput.textContent = d.input;
+        if (scOutput) scOutput.textContent = d.output;
+        if (scNote) scNote.textContent = d.note;
       }
 
       function applyLanguage(lang) {

@@ -43,7 +43,7 @@ public enum L10n {
     private static let table: [String: [AppUILanguage: String]] = [
         // Brand & Sidebar
         "brand_name": [.en: "JadeBamboo", .zhHans: "传音符箓", .ja: "伝音符籙", .ko: "전음부록", .fr: "JadeBamboo"],
-        "brand_sub": [.en: "JADE VOICE SLIP", .zhHans: "青竹凝声 · 念起成章", .ja: "JadeBamboo · 伝音アトリエ", .ko: "JadeBamboo · 보이스 아틀리에", .fr: "ATELIER VOCAL"],
+        "brand_sub": [.en: "FIVE-PILLAR JADE VOICE", .zhHans: "五柱音律 · 念起成章", .ja: "JadeBamboo · 五柱音律", .ko: "JadeBamboo · 오주음률", .fr: "VOIX DE BAMBOU"],
         "tab_engine": [.en: "Voice Engine", .zhHans: "传音法阵", .ja: "音声エンジン", .ko: "음성 엔진", .fr: "Moteur Vocal"],
         "tab_ai": [.en: "AI & Commands", .zhHans: "神识润色", .ja: "AI 補正・指令", .ko: "AI 교정·명령", .fr: "IA & Commandes"],
         "tab_inbox": [.en: "Inbox", .zhHans: "传音符笺", .ja: "受信箱", .ko: "인박스", .fr: "Boîte Vocale"],
