@@ -265,13 +265,13 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         let activeHotkey = settings.pushToTalkKey
         switch currentStatus {
         case .idle:
-            statusMenuItem.title = "Hold \(activeHotkey.shortLabel) · \(engineLabel) (\(activeLang.shortLabel))"
-        case .recording(let sessionLang):
-            statusMenuItem.title = "Listening… (\(sessionLang.shortLabel))"
+            statusMenuItem.title = "\(L10n.t("menu_hold", lang: lang)) \(activeHotkey.shortLabel) · \(engineLabel) (\(activeLang == .auto ? L10n.t("lang_auto", lang: lang) : activeLang.shortLabel))"
+        case .recording:
+            statusMenuItem.title = L10n.t("hud_listening", lang: lang)
         case .stopping:
-            statusMenuItem.title = "Transcribing…"
+            statusMenuItem.title = L10n.t("hud_transcribing", lang: lang)
         case .refining:
-            statusMenuItem.title = "Refining with AI…"
+            statusMenuItem.title = L10n.t("hud_refining", lang: lang)
         case .missingPermission(let detail):
             statusMenuItem.title = detail
         }

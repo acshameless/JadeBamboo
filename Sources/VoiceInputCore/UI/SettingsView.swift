@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// MARK: - Root SwiftUI Atelier Settings View (Vienna Secession Emerald & Gold Design System)
+// MARK: - Root SwiftUI Atelier Settings View (Vienna Secession Emerald & Gold · Pure L10n)
 
 public struct AtelierSettingsRootView: View {
     @ObservedObject public var vm: SettingsViewModel
@@ -9,6 +9,10 @@ public struct AtelierSettingsRootView: View {
 
     public init(vm: SettingsViewModel) {
         self.vm = vm
+    }
+
+    private func t(_ key: String) -> String {
+        L10n.t(key, lang: vm.uiLanguage)
     }
 
     // Palette harmonized directly with https://voice.shameless.top
@@ -61,11 +65,10 @@ public struct AtelierSettingsRootView: View {
         .background(canvasBackground)
     }
 
-    // MARK: - Sidebar (Venetian Emerald)
+    // MARK: - Sidebar
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Brand Lockup below macOS traffic lights
             HStack(spacing: 11) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -85,12 +88,12 @@ public struct AtelierSettingsRootView: View {
                 .frame(width: 34, height: 34)
 
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("VoiceInput")
+                    Text(t("brand_name"))
                         .font(.system(size: 16.5, weight: .bold, design: .serif))
                         .foregroundColor(ivory)
-                    Text(L10n.t("brand_sub", lang: vm.uiLanguage))
-                        .font(.system(size: 10, weight: .medium))
-                        .tracking(1.6)
+                    Text(t("brand_sub"))
+                        .font(.system(size: 9.5, weight: .medium))
+                        .tracking(1.2)
                         .foregroundColor(goldBright.opacity(0.85))
                 }
             }
@@ -98,7 +101,6 @@ public struct AtelierSettingsRootView: View {
             .padding(.horizontal, 18)
             .padding(.bottom, 26)
 
-            // 4 Clear Top-Level Tabs
             VStack(spacing: 5) {
                 ForEach(SettingsViewModel.SidebarTab.allCases) { tab in
                     sidebarButton(for: tab)
@@ -108,7 +110,6 @@ public struct AtelierSettingsRootView: View {
 
             Spacer()
 
-            // Active Runtime Summary Footer
             VStack(alignment: .leading, spacing: 7) {
                 Rectangle()
                     .fill(gold.opacity(0.28))
@@ -132,9 +133,9 @@ public struct AtelierSettingsRootView: View {
                         .overlay(RoundedRectangle(cornerRadius: 4).stroke(gold.opacity(0.45), lineWidth: 0.75))
                 }
 
-                Text("Lang: \(vm.language.shortLabel)  ·  \(vm.llmEnabled ? "AI On" : "Direct")")
+                Text("\(vm.language == .auto ? t("lang_auto") : vm.language.shortLabel)  ·  \(vm.llmEnabled ? t("sidebar_ai_on") : t("sidebar_direct"))")
                     .font(.system(size: 10.5))
-                    .foregroundColor(ivory.opacity(0.60))
+                    .foregroundColor(ivory.opacity(0.62))
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 18)
@@ -145,6 +146,14 @@ public struct AtelierSettingsRootView: View {
 
     private func sidebarButton(for tab: SettingsViewModel.SidebarTab) -> some View {
         let isSelected = (vm.selectedTab == tab)
+        let title: String = {
+            switch tab {
+            case .speech: return t("tab_engine")
+            case .llm: return t("tab_ai")
+            case .history: return t("tab_inbox")
+            case .general: return t("tab_prefs")
+            }
+        }()
         return Button {
             withAnimation(.easeInOut(duration: 0.16)) {
                 vm.selectedTab = tab
@@ -155,15 +164,7 @@ public struct AtelierSettingsRootView: View {
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(isSelected ? emeraldDeep : goldBright.opacity(0.9))
                     .frame(width: 18)
-                let tabTitle: String = {
-                    switch tab {
-                    case .speech: return L10n.t("tab_engine", lang: vm.uiLanguage)
-                    case .llm: return L10n.t("tab_ai", lang: vm.uiLanguage)
-                    case .history: return L10n.t("tab_inbox", lang: vm.uiLanguage)
-                    case .general: return L10n.t("tab_prefs", lang: vm.uiLanguage)
-                    }
-                }()
-                Text(tabTitle)
+                Text(title)
                     .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
                     .foregroundColor(isSelected ? emeraldDeep : ivory.opacity(0.92))
                 Spacer()
@@ -208,26 +209,25 @@ public struct AtelierSettingsRootView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Tab 1: Voice Engine (Clean 3-Category Architecture)
+    // MARK: - Tab 1: Voice Engine
 
     private var voiceEngineView: some View {
         VStack(alignment: .leading, spacing: 18) {
             sectionHeader(
-                eyebrow: L10n.t("engine_eyebrow", lang: vm.uiLanguage),
-                title: L10n.t("engine_title", lang: vm.uiLanguage),
-                subtitle: L10n.t("engine_sub", lang: vm.uiLanguage)
+                eyebrow: t("engine_eyebrow"),
+                title: t("engine_title"),
+                subtitle: t("engine_sub")
             )
 
-            // Recognition Language Strip
             VStack(alignment: .leading, spacing: 8) {
-                eyebrowLabel(L10n.t("rec_lang_eyebrow", lang: vm.uiLanguage))
+                eyebrowLabel(t("rec_lang_eyebrow"))
                 HStack(spacing: 6) {
                     ForEach(RecognitionLanguage.allCases, id: \.rawValue) { lang in
                         let selected = (vm.language == lang)
                         Button {
                             vm.selectLanguage(lang)
                         } label: {
-                            Text(lang == .auto ? "Auto-Detect" : lang.shortLabel)
+                            Text(lang == .auto ? t("lang_auto") : lang.shortLabel)
                                 .font(.system(size: 12, weight: selected ? .semibold : .regular))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
@@ -240,7 +240,6 @@ public struct AtelierSettingsRootView: View {
                 }
             }
 
-            // 3-Way Category Switcher (On-Device | Cloud API | LAN Node)
             HStack(spacing: 8) {
                 ForEach(SettingsViewModel.EngineCategory.allCases) { category in
                     let isSelected = (vm.selectedEngineCategory == category)
@@ -251,26 +250,26 @@ public struct AtelierSettingsRootView: View {
                         case .lanNode: return vm.isLANNodeActive
                         }
                     }()
+                    let catTitle: String = {
+                        switch category {
+                        case .onDevice: return t("cat_ondevice")
+                        case .cloudAPI: return t("cat_cloud")
+                        case .lanNode: return t("cat_lan")
+                        }
+                    }()
+                    let catSub: String = {
+                        switch category {
+                        case .onDevice: return t("cat_ondevice_sub")
+                        case .cloudAPI: return t("cat_cloud_sub")
+                        case .lanNode: return t("cat_lan_sub")
+                        }
+                    }()
                     Button {
                         withAnimation(.easeInOut(duration: 0.16)) {
                             vm.selectedEngineCategory = category
                         }
                     } label: {
                         HStack {
-                            let catTitle: String = {
-                                switch category {
-                                case .onDevice: return L10n.t("cat_ondevice", lang: vm.uiLanguage)
-                                case .cloudAPI: return L10n.t("cat_cloud", lang: vm.uiLanguage)
-                                case .lanNode: return L10n.t("cat_lan", lang: vm.uiLanguage)
-                                }
-                            }()
-                            let catSub: String = {
-                                switch category {
-                                case .onDevice: return L10n.t("cat_ondevice_sub", lang: vm.uiLanguage)
-                                case .cloudAPI: return L10n.t("cat_cloud_sub", lang: vm.uiLanguage)
-                                case .lanNode: return L10n.t("cat_lan_sub", lang: vm.uiLanguage)
-                                }
-                            }()
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(catTitle)
                                     .font(.system(size: 13, weight: .semibold))
@@ -281,9 +280,7 @@ public struct AtelierSettingsRootView: View {
                             }
                             Spacer()
                             if isCategoryActive {
-                                Circle()
-                                    .fill(statusGreen)
-                                    .frame(width: 7, height: 7)
+                                Circle().fill(statusGreen).frame(width: 7, height: 7)
                             }
                         }
                         .padding(.horizontal, 14)
@@ -299,7 +296,6 @@ public struct AtelierSettingsRootView: View {
                 }
             }
 
-            // Category Content
             switch vm.selectedEngineCategory {
             case .onDevice:
                 onDeviceEnginesView
@@ -322,24 +318,21 @@ public struct AtelierSettingsRootView: View {
 
     private var onDeviceEnginesView: some View {
         VStack(spacing: 12) {
-            // Option 1: Local Whisper Metal (3 Curated Models)
             atelierCard(highlighted: vm.isLocalWhisperActive) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 8) {
-                                Text("Local Whisper (Metal GPU)")
+                                Text(t("local_whisper_title"))
                                     .font(.system(size: 15, weight: .semibold, design: .serif))
-                                tagPill("3 Offline Models")
+                                tagPill(t("local_whisper_tag"))
                             }
-                            Text("100% offline multilingual ASR (ZH/EN/JA/KO/FR). Auto-sleeps after 5 min idle to reclaim RAM.")
+                            Text(t("local_whisper_sub"))
                                 .font(.system(size: 11.5))
                                 .foregroundColor(.secondary)
                         }
                         Spacer()
-                        if vm.isLocalWhisperActive {
-                            activeBadge
-                        }
+                        if vm.isLocalWhisperActive { activeBadge }
                     }
 
                     Divider()
@@ -347,11 +340,11 @@ public struct AtelierSettingsRootView: View {
                     HStack {
                         Image(systemName: vm.runtimeAvailable ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                             .foregroundColor(vm.runtimeAvailable ? statusGreen : .orange)
-                        Text(vm.runtimeAvailable ? "whisper.cpp Metal runtime ready" : "whisper.cpp runtime required")
+                        Text(vm.runtimeAvailable ? t("runtime_ready") : t("runtime_missing"))
                             .font(.system(size: 12, weight: .medium))
                         Spacer()
                         if !vm.runtimeAvailable {
-                            Button(vm.isInstallingRuntime ? "Installing…" : "Install via Homebrew") {
+                            Button(vm.isInstallingRuntime ? "…" : t("runtime_install")) {
                                 vm.installLocalRuntime()
                             }
                             .controlSize(.small)
@@ -360,7 +353,7 @@ public struct AtelierSettingsRootView: View {
                     }
 
                     HStack(spacing: 10) {
-                        Text("Mirror")
+                        Text(t("lbl_mirror"))
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                             .frame(width: 56, alignment: .leading)
@@ -368,7 +361,7 @@ public struct AtelierSettingsRootView: View {
                             get: { vm.downloadSource },
                             set: { vm.selectDownloadSource($0) }
                         )) {
-                            Text("魔搭 ModelScope").tag(ModelDownloadSource.modelScope)
+                            Text("ModelScope").tag(ModelDownloadSource.modelScope)
                             Text("HF-Mirror").tag(ModelDownloadSource.hfMirror)
                             Text("Hugging Face").tag(ModelDownloadSource.huggingFace)
                         }
@@ -376,7 +369,6 @@ public struct AtelierSettingsRootView: View {
                         .labelsHidden()
                     }
 
-                    // 3 Curated On-Device Model Rows
                     VStack(spacing: 8) {
                         ForEach(vm.localModelCatalog) { model in
                             let installed = vm.isLocalModelInstalled(model)
@@ -391,24 +383,24 @@ public struct AtelierSettingsRootView: View {
                                                 .font(.system(size: 12.5, weight: .semibold))
                                             tagPill(model.sizeDescription)
                                         }
-                                        Text(model.detailDescription)
+                                        Text(localizedModelDesc(model))
                                             .font(.system(size: 11))
                                             .foregroundColor(.secondary)
                                     }
                                     Spacer()
                                     if downloading {
-                                        Button("Cancel") { vm.downloadOrCancelLocalModel(model) }
+                                        Button(t("btn_cancel")) { vm.downloadOrCancelLocalModel(model) }
                                             .controlSize(.small)
                                     } else if installed {
                                         Button(role: .destructive) { vm.deleteLocalModel(model) } label: {
                                             Image(systemName: "trash")
                                         }
                                         .controlSize(.small)
-                                        primaryButton(active ? "Active ✓" : "Activate", disabled: active) {
+                                        primaryButton(active ? t("btn_active") : t("btn_activate"), disabled: active) {
                                             vm.activateLocalWhisper(model: model)
                                         }
                                     } else {
-                                        Button("Download") { vm.downloadOrCancelLocalModel(model) }
+                                        Button(t("btn_download")) { vm.downloadOrCancelLocalModel(model) }
                                             .controlSize(.small)
                                     }
                                 }
@@ -430,16 +422,15 @@ public struct AtelierSettingsRootView: View {
                 }
             }
 
-            // Option 2: Apple Speech Built-in
             atelierCard(highlighted: vm.activeEngine == .appleSpeech) {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) {
-                            Text("Apple Speech (macOS Native)")
+                            Text(t("apple_title"))
                                 .font(.system(size: 15, weight: .semibold, design: .serif))
-                            tagPill("Zero Setup")
+                            tagPill(t("apple_tag"))
                         }
-                        Text("Instant single-language streaming directly from macOS Speech framework.")
+                        Text(t("apple_sub"))
                             .font(.system(size: 11.5))
                             .foregroundColor(.secondary)
                     }
@@ -447,11 +438,21 @@ public struct AtelierSettingsRootView: View {
                     if vm.activeEngine == .appleSpeech {
                         activeBadge
                     } else {
-                        Button("Use Apple Speech") { vm.switchToAppleSpeech() }
+                        Button(t("btn_activate")) { vm.switchToAppleSpeech() }
                             .controlSize(.small)
                     }
                 }
             }
+        }
+    }
+
+    private func localizedModelDesc(_ model: LocalWhisperModel) -> String {
+        guard vm.uiLanguage == .zhHans else { return model.detailDescription }
+        switch model.id {
+        case "large-v3-turbo-q5_0": return "推荐 · 速度与精准兼得（中/英/日/韩/法）"
+        case "small-q5_1": return "轻巧极速 · 内存占用低，老机型流畅"
+        case "large-v3-q5_0": return "最高精度 · 重口音与复杂术语表现最佳"
+        default: return model.detailDescription
         }
     }
 
@@ -460,9 +461,9 @@ public struct AtelierSettingsRootView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Cloud Multilingual API")
+                        Text(t("cloud_title"))
                             .font(.system(size: 15, weight: .semibold, design: .serif))
-                        Text("Highest mixed-language accuracy (~0.25s–0.35s). API key encrypted in macOS Keychain.")
+                        Text(t("cloud_sub"))
                             .font(.system(size: 11.5))
                             .foregroundColor(.secondary)
                     }
@@ -472,9 +473,8 @@ public struct AtelierSettingsRootView: View {
 
                 Divider()
 
-                // Provider Chips
                 HStack(spacing: 6) {
-                    Text("Provider")
+                    Text(t("lbl_provider"))
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
                         .frame(width: 64, alignment: .leading)
@@ -485,7 +485,7 @@ public struct AtelierSettingsRootView: View {
                             case .siliconFlow: return "SenseVoice"
                             case .groq: return "Groq"
                             case .openAI: return "OpenAI"
-                            default: return "Custom"
+                            default: return vm.uiLanguage == .zhHans ? "自定义" : "Custom"
                             }
                         }()
                         chipButton(title: label, selected: vm.cloudPreset == preset) {
@@ -496,7 +496,7 @@ public struct AtelierSettingsRootView: View {
 
                 if vm.cloudPreset == .custom {
                     HStack(spacing: 8) {
-                        Text("Base URL")
+                        Text(t("lbl_base_url"))
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                             .frame(width: 64, alignment: .leading)
@@ -507,7 +507,7 @@ public struct AtelierSettingsRootView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
-                        Text("Model")
+                        Text(t("lbl_model"))
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                             .frame(width: 64, alignment: .leading)
@@ -525,8 +525,8 @@ public struct AtelierSettingsRootView: View {
                 }
 
                 secretKeyRow(
-                    label: "API Key",
-                    placeholder: "Paste provider API Key (stored in Keychain)",
+                    label: t("lbl_api_key"),
+                    placeholder: "sk-…",
                     text: $vm.cloudAPIKey,
                     revealed: $vm.showCloudKey,
                     labelWidth: 64
@@ -534,9 +534,9 @@ public struct AtelierSettingsRootView: View {
 
                 HStack {
                     Spacer()
-                    Button("Test Connection") { vm.testCloudASR() }
+                    Button(t("btn_test")) { vm.testCloudASR() }
                         .disabled(vm.isTestingASR)
-                    primaryButton(vm.isCloudAPIActive ? "Save Changes" : "Save & Activate") {
+                    primaryButton(vm.isCloudAPIActive ? t("btn_save") : t("btn_save_activate")) {
                         vm.saveAndActivateCloudASR()
                     }
                 }
@@ -551,11 +551,11 @@ public struct AtelierSettingsRootView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) {
-                            Text(L10n.t("lan_title", lang: vm.uiLanguage))
+                            Text(t("lan_title"))
                                 .font(.system(size: 15, weight: .semibold, design: .serif))
                             tagPill("LAN · Bonjour")
                         }
-                        Text(L10n.t("lan_sub", lang: vm.uiLanguage))
+                        Text(t("lan_sub"))
                             .font(.system(size: 11.5))
                             .foregroundColor(.secondary)
                     }
@@ -566,13 +566,13 @@ public struct AtelierSettingsRootView: View {
                 Divider()
 
                 HStack(spacing: 8) {
-                    Text("Node URL")
+                    Text(t("lbl_base_url"))
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
                         .frame(width: 64, alignment: .leading)
                     TextField("http://192.168.1.50:8080/v1", text: $vm.lanBaseURL)
                         .textFieldStyle(.roundedBorder)
-                    Button(vm.isScanningLAN ? "Scanning…" : "Scan LAN") {
+                    Button(vm.isScanningLAN ? t("scanning_lan") : t("scan_lan")) {
                         vm.scanLANNodes()
                     }
                     .controlSize(.small)
@@ -591,7 +591,7 @@ public struct AtelierSettingsRootView: View {
                 }
 
                 HStack(spacing: 8) {
-                    Text("Model")
+                    Text(t("lbl_model"))
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
                         .frame(width: 64, alignment: .leading)
@@ -600,8 +600,8 @@ public struct AtelierSettingsRootView: View {
                 }
 
                 secretKeyRow(
-                    label: "Token",
-                    placeholder: "Optional LAN auth token (defaults to 'lan')",
+                    label: t("lbl_token"),
+                    placeholder: "lan",
                     text: $vm.lanAPIKey,
                     revealed: $vm.showLANKey,
                     labelWidth: 64
@@ -609,9 +609,9 @@ public struct AtelierSettingsRootView: View {
 
                 HStack {
                     Spacer()
-                    Button("Test Node") { vm.testLANASR() }
+                    Button(t("btn_test")) { vm.testLANASR() }
                         .disabled(vm.isTestingASR)
-                    primaryButton(vm.isLANNodeActive ? "Save Changes" : "Save & Activate LAN") {
+                    primaryButton(vm.isLANNodeActive ? t("btn_save") : t("btn_save_activate")) {
                         vm.saveAndActivateLANASR()
                     }
                 }
@@ -625,38 +625,31 @@ public struct AtelierSettingsRootView: View {
     private var aiAndCommandsView: some View {
         VStack(alignment: .leading, spacing: 18) {
             sectionHeader(
-                eyebrow: L10n.t("ai_eyebrow", lang: vm.uiLanguage),
-                title: L10n.t("ai_title", lang: vm.uiLanguage),
-                subtitle: L10n.t("ai_sub", lang: vm.uiLanguage)
+                eyebrow: t("ai_eyebrow"),
+                title: t("ai_title"),
+                subtitle: t("ai_sub")
             )
 
-            // Master Toggle Card
             atelierCard(highlighted: vm.llmEnabled) {
-                Toggle(isOn: Binding(
-                    get: { vm.llmEnabled },
-                    set: { vm.toggleLLMEnabled($0) }
-                )) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Conservative AI Refinement (保守纠错)")
-                            .font(.system(size: 14, weight: .semibold))
-                        Text("Fixes only obvious homophones & tech terms (e.g. 配森 → Python) — never rewrites your wording.")
-                            .font(.system(size: 11.5))
-                            .foregroundColor(.secondary)
-                    }
-                }
-                .toggleStyle(.switch)
+                prefToggle(
+                    title: t("ai_toggle_title"),
+                    subtitle: t("ai_toggle_sub"),
+                    isOn: Binding(get: { vm.llmEnabled }, set: { vm.toggleLLMEnabled($0) })
+                )
             }
 
-            // Provider Configuration Card
             atelierCard(highlighted: false) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 6) {
-                        Text("Provider")
+                        Text(t("lbl_provider"))
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                             .frame(width: 68, alignment: .leading)
                         ForEach(LLMProviderPreset.allCases, id: \.rawValue) { preset in
-                            chipButton(title: preset.title.components(separatedBy: " ").first ?? preset.title, selected: vm.llmPreset == preset) {
+                            let label = (preset == .custom && vm.uiLanguage == .zhHans)
+                                ? "自定义"
+                                : (preset.title.components(separatedBy: " ").first ?? preset.title)
+                            chipButton(title: label, selected: vm.llmPreset == preset) {
                                 vm.selectLLMPreset(preset)
                             }
                         }
@@ -665,7 +658,7 @@ public struct AtelierSettingsRootView: View {
                     Divider()
 
                     HStack(spacing: 8) {
-                        Text("Base URL")
+                        Text(t("lbl_base_url"))
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                             .frame(width: 68, alignment: .leading)
@@ -674,8 +667,8 @@ public struct AtelierSettingsRootView: View {
                     }
 
                     secretKeyRow(
-                        label: "API Key",
-                        placeholder: "Paste API Key (stored in macOS Keychain)",
+                        label: t("lbl_api_key"),
+                        placeholder: "sk-…",
                         text: $vm.llmAPIKey,
                         revealed: $vm.showLLMKey,
                         labelWidth: 68
@@ -683,7 +676,7 @@ public struct AtelierSettingsRootView: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
-                            Text("Model")
+                            Text(t("lbl_model"))
                                 .font(.system(size: 12))
                                 .foregroundColor(.secondary)
                                 .frame(width: 68, alignment: .leading)
@@ -702,31 +695,22 @@ public struct AtelierSettingsRootView: View {
 
                     HStack {
                         Spacer()
-                        Button("Test Connection") { vm.testLLMConnection() }
+                        Button(t("btn_test")) { vm.testLLMConnection() }
                             .disabled(vm.isTestingLLM)
-                        primaryButton("Save") { vm.saveLLMSettings() }
+                        primaryButton(t("btn_save")) { vm.saveLLMSettings() }
                     }
                     .padding(.top, 2)
 
                     Divider()
 
-                    Toggle(isOn: Binding(
-                        get: { vm.sendVoiceProfileToLLM },
-                        set: { vm.setSendVoiceProfileToLLM($0) }
-                    )) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Send Local Vocabulary & Accent Context to LLM (隐私开关)")
-                                .font(.system(size: 12, weight: .medium))
-                            Text("Off by default. Only when enabled are your custom terms, learned vocabulary, and accent hints sent to your LLM endpoint.")
-                                .font(.system(size: 11))
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .toggleStyle(.switch)
+                    prefToggle(
+                        title: t("ai_privacy_title"),
+                        subtitle: t("ai_privacy_sub"),
+                        isOn: Binding(get: { vm.sendVoiceProfileToLLM }, set: { vm.setSendVoiceProfileToLLM($0) })
+                    )
                 }
             }
 
-            // Voice Command Mode Guide Card
             atelierCard(highlighted: false) {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "wand.and.stars")
@@ -735,11 +719,11 @@ public struct AtelierSettingsRootView: View {
                         .padding(.top, 2)
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 8) {
-                            Text("Voice Command Mode · 语音指令改写")
+                            Text(t("cmd_title"))
                                 .font(.system(size: 13.5, weight: .semibold))
-                            tagPill("✦ AI Rewrite")
+                            tagPill(t("cmd_tag"))
                         }
-                        Text("Highlight any text in any app → hold \(vm.hotkey.shortLabel) → tap Tab to switch the capsule to purple ✦ Command Mode → speak an instruction (e.g. \"Translate to natural English\", \"Summarize in 3 bullets\", \"Make it more polite\"). Release to replace the selection in place without pressing Enter.")
+                        Text(t("cmd_desc"))
                             .font(.system(size: 11.5))
                             .foregroundColor(.secondary)
                     }
@@ -757,52 +741,52 @@ public struct AtelierSettingsRootView: View {
         }
     }
 
-    // MARK: - Tab 3: 青竹传音箱 (Transcript Inbox & Clipboard History)
+    // MARK: - Tab 3: Inbox & Clipboard
 
     private var inboxView: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .bottom) {
                 sectionHeader(
-                    eyebrow: L10n.t("inbox_eyebrow", lang: vm.uiLanguage),
-                    title: L10n.t("inbox_title", lang: vm.uiLanguage),
-                    subtitle: L10n.t("inbox_sub", lang: vm.uiLanguage)
+                    eyebrow: t("inbox_eyebrow"),
+                    title: t("inbox_title"),
+                    subtitle: t("inbox_sub")
                 )
                 Spacer()
                 if vm.inboxSegment == 0 {
                     HStack(spacing: 8) {
-                        Picker("Max", selection: Binding(
+                        Picker("", selection: Binding(
                             get: { vm.historyLimit },
                             set: { vm.setHistoryLimit($0) }
                         )) {
-                            Text("50 条").tag(50)
-                            Text("100 条").tag(100)
-                            Text("200 条").tag(200)
-                            Text("500 条").tag(500)
+                            Text("50").tag(50)
+                            Text("100").tag(100)
+                            Text("200").tag(200)
+                            Text("500").tag(500)
                         }
                         .labelsHidden()
-                        .frame(width: 82)
+                        .frame(width: 72)
                         .controlSize(.small)
 
                         if !vm.historyRecords.isEmpty {
-                            Button("Clear", role: .destructive) { vm.clearHistory() }
+                            Button(t("btn_clear"), role: .destructive) { vm.clearHistory() }
                                 .controlSize(.small)
                         }
                     }
                 } else if vm.inboxSegment == 1 && !vm.clipboardRecords.isEmpty {
-                    Button("Clear Clipboard", role: .destructive) { vm.clearClipboardHistory() }
+                    Button(t("btn_clear"), role: .destructive) { vm.clearClipboardHistory() }
                         .controlSize(.small)
                 }
             }
 
             Picker("", selection: $vm.inboxSegment) {
-                Text("Transcripts (\(vm.historyRecords.count))").tag(0)
-                Text("Clipboard History (\(vm.clipboardRecords.count))").tag(1)
+                Text("\(t("inbox_seg_tx")) (\(vm.historyRecords.count))").tag(0)
+                Text("\(t("inbox_seg_clip")) (\(vm.clipboardRecords.count))").tag(1)
             }
             .pickerStyle(.segmented)
 
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundColor(.secondary)
-                TextField(vm.inboxSegment == 0 ? "Search transcripts…" : "Search clipboard history…", text: $vm.historySearch)
+                TextField(vm.inboxSegment == 0 ? t("inbox_search_tx") : t("inbox_search_clip"), text: $vm.historySearch)
                     .textFieldStyle(.plain)
                 if !vm.historySearch.isEmpty {
                     Button { vm.historySearch = "" } label: {
@@ -818,11 +802,7 @@ public struct AtelierSettingsRootView: View {
 
             if vm.inboxSegment == 0 {
                 if vm.filteredHistory.isEmpty {
-                    emptyStateCard(
-                        icon: "waveform.and.mic",
-                        title: vm.historyRecords.isEmpty ? "No dictations yet" : "No matching transcripts",
-                        subtitle: "Hold \(vm.hotkey.shortLabel) anywhere to dictate, or double-tap for hands-free mode."
-                    )
+                    emptyStateCard(icon: "waveform.and.mic", title: t("inbox_empty_tx"), subtitle: t("hotkey_tip"))
                 } else {
                     LazyVStack(spacing: 9) {
                         ForEach(vm.filteredHistory) { record in
@@ -833,7 +813,7 @@ public struct AtelierSettingsRootView: View {
                                             .font(.system(size: 13))
                                             .textSelection(.enabled)
                                         if record.hasDistinctRawText, let raw = record.rawText {
-                                            Text("Raw: \(raw)")
+                                            Text("\(t("btn_raw")): \(raw)")
                                                 .font(.system(size: 11))
                                                 .foregroundColor(.secondary)
                                                 .lineLimit(2)
@@ -847,8 +827,6 @@ public struct AtelierSettingsRootView: View {
                                             Text("•")
                                             Text(record.engineLabel)
                                             Text("•")
-                                            Text(record.languageLabel)
-                                            Text("•")
                                             Text("\(record.latencyMs) ms").foregroundColor(goldAccent)
                                         }
                                         .font(.system(size: 10.5))
@@ -857,7 +835,7 @@ public struct AtelierSettingsRootView: View {
                                     Spacer()
                                     HStack(spacing: 4) {
                                         if record.hasDistinctRawText {
-                                            Button("Raw") { vm.copyRawHistoryRecord(record) }
+                                            Button(t("btn_raw")) { vm.copyRawHistoryRecord(record) }
                                                 .controlSize(.small)
                                         }
                                         Button { vm.copyHistoryRecord(record) } label: {
@@ -877,11 +855,7 @@ public struct AtelierSettingsRootView: View {
                 }
             } else {
                 if vm.filteredClipboardHistory.isEmpty {
-                    emptyStateCard(
-                        icon: "doc.on.clipboard",
-                        title: "No clipboard history yet",
-                        subtitle: "Your previous clipboard entries are safely archived here before every dictation paste."
-                    )
+                    emptyStateCard(icon: "doc.on.clipboard", title: t("inbox_empty_clip"), subtitle: t("inbox_sub"))
                 } else {
                     LazyVStack(spacing: 9) {
                         ForEach(vm.filteredClipboardHistory) { item in
@@ -907,7 +881,6 @@ public struct AtelierSettingsRootView: View {
                                                 .foregroundColor(vm.copiedClipboardID == item.id ? statusGreen : .primary)
                                         }
                                         .controlSize(.small)
-                                        .help("Restore to system clipboard")
                                         Button { vm.deleteClipboardRecord(item.id) } label: {
                                             Image(systemName: "trash")
                                         }
@@ -922,20 +895,20 @@ public struct AtelierSettingsRootView: View {
         }
     }
 
-    // MARK: - Tab 4: Preferences (3 Clean Sub-Views: Trigger & Audio | Voice Profile | Permissions)
+    // MARK: - Tab 4: Preferences
 
     private var preferencesView: some View {
         VStack(alignment: .leading, spacing: 18) {
             sectionHeader(
-                eyebrow: L10n.t("prefs_eyebrow", lang: vm.uiLanguage),
-                title: L10n.t("prefs_title", lang: vm.uiLanguage),
-                subtitle: L10n.t("prefs_sub", lang: vm.uiLanguage)
+                eyebrow: t("prefs_eyebrow"),
+                title: t("prefs_title"),
+                subtitle: t("prefs_sub")
             )
 
             Picker("", selection: $vm.preferencesSegment) {
-                Text(L10n.t("seg_trigger", lang: vm.uiLanguage)).tag(0)
-                Text(L10n.t("seg_profile", lang: vm.uiLanguage)).tag(1)
-                Text(L10n.t("seg_perms", lang: vm.uiLanguage)).tag(2)
+                Text(t("seg_trigger")).tag(0)
+                Text(t("seg_profile")).tag(1)
+                Text(t("seg_perms")).tag(2)
             }
             .pickerStyle(.segmented)
 
@@ -952,10 +925,9 @@ public struct AtelierSettingsRootView: View {
 
     private var triggerAndAudioPrefsView: some View {
         VStack(spacing: 14) {
-            // Unified App Interface Language
             atelierCard(highlighted: false) {
                 HStack(spacing: 10) {
-                    Text(L10n.t("ui_lang_label", lang: vm.uiLanguage))
+                    Text(t("ui_lang_label"))
                         .font(.system(size: 13, weight: .semibold))
                     Spacer()
                     Picker("", selection: Binding(
@@ -973,14 +945,14 @@ public struct AtelierSettingsRootView: View {
 
             atelierCard(highlighted: false) {
                 VStack(alignment: .leading, spacing: 10) {
-                    eyebrowLabel("PUSH-TO-TALK HOTKEY")
+                    eyebrowLabel(t("hotkey_eyebrow"))
                     HStack(spacing: 8) {
                         ForEach(PushToTalkKey.allCases, id: \.rawValue) { key in
                             let selected = (vm.hotkey == key)
                             Button { vm.selectHotkey(key) } label: {
                                 VStack(spacing: 4) {
                                     Text(key.shortLabel).font(.system(size: 14, weight: .bold))
-                                    Text(key == .fn ? "Globe" : "Hold").font(.system(size: 10)).opacity(0.75)
+                                    Text(key == .fn ? "Globe" : t("menu_hold")).font(.system(size: 10)).opacity(0.75)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
@@ -991,7 +963,7 @@ public struct AtelierSettingsRootView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    Text("Hold for Push-to-Talk, double-tap to lock hands-free continuous dictation, or press Tab with text selected for ✦ Command Mode.")
+                    Text(t("hotkey_tip"))
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                 }
@@ -999,29 +971,28 @@ public struct AtelierSettingsRootView: View {
 
             atelierCard(highlighted: false) {
                 VStack(alignment: .leading, spacing: 12) {
-                    eyebrowLabel("DELIVERY & ACOUSTIC PIPELINE")
-
+                    eyebrowLabel(t("delivery_eyebrow"))
                     prefToggle(
-                        title: "Auto-Press Enter after Insert (松手自动回车)",
-                        subtitle: "Automatically presses Return after pasting into external input fields.",
+                        title: t("pref_auto_enter_t"),
+                        subtitle: t("pref_auto_enter_s"),
                         isOn: Binding(get: { vm.autoPressEnter }, set: { vm.setAutoPressEnter($0) })
                     )
                     Divider()
                     prefToggle(
-                        title: "Smart Per-App Profiles",
-                        subtitle: "Suppresses accidental Enter in Terminals, IDEs (VS Code / Cursor / Xcode), and Docs/Mail while keeping instant send in Chat apps.",
+                        title: t("pref_smart_app_t"),
+                        subtitle: t("pref_smart_app_s"),
                         isOn: Binding(get: { vm.smartAppProfilesEnabled }, set: { vm.setSmartAppProfiles($0) })
                     )
                     Divider()
                     prefToggle(
-                        title: "Dual-Stage Live Preview",
-                        subtitle: "Streams provisional text in the capsule while recording with Whisper / Cloud / LAN, then commits the final transcript.",
+                        title: t("pref_preview_t"),
+                        subtitle: t("pref_preview_s"),
                         isOn: Binding(get: { vm.provisionalPreviewEnabled }, set: { vm.setProvisionalPreview($0) })
                     )
                     Divider()
                     prefToggle(
-                        title: "Subtle Tactile Sound Feedback",
-                        subtitle: "Plays a soft cue on start and completion.",
+                        title: t("pref_sound_t"),
+                        subtitle: t("pref_sound_s"),
                         isOn: Binding(get: { vm.soundFeedbackEnabled }, set: { vm.setSoundFeedback($0) })
                     )
                 }
@@ -1033,18 +1004,18 @@ public struct AtelierSettingsRootView: View {
         atelierCard(highlighted: false) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    eyebrowLabel("100% ON-DEVICE VOICE PROFILE")
+                    eyebrowLabel(t("profile_eyebrow"))
                     Spacer()
                     if vm.learnedDictationCount > 0 || vm.voiceprintSamplesCount > 0 || vm.accentProfile != .standard {
-                        Button("Reset Profile") { vm.resetLocalVoiceProfile() }
+                        Button(t("btn_reset")) { vm.resetLocalVoiceProfile() }
                             .controlSize(.small)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Custom Vocabulary (comma-separated names, brands, or tech terms)")
+                    Text(t("vocab_label"))
                         .font(.system(size: 12, weight: .medium))
-                    TextField("e.g. VoiceInput, Cloudflare, Qwen3-ASR, DeepSeek", text: Binding(
+                    TextField("VoiceInput, Cloudflare, Qwen3-ASR, DeepSeek", text: Binding(
                         get: { vm.customVocabulary },
                         set: { vm.saveCustomVocabulary($0) }
                     ))
@@ -1052,9 +1023,9 @@ public struct AtelierSettingsRootView: View {
                 }
 
                 HStack(spacing: 8) {
-                    Text("Accent / Dialect")
+                    Text(t("accent_label"))
                         .font(.system(size: 12, weight: .medium))
-                        .frame(width: 104, alignment: .leading)
+                        .frame(width: 96, alignment: .leading)
                     Picker("", selection: Binding(
                         get: { vm.accentProfile },
                         set: { vm.selectAccentProfile($0) }
@@ -1066,12 +1037,6 @@ public struct AtelierSettingsRootView: View {
                     .labelsHidden()
                 }
 
-                Text(vm.learnedTerms.isEmpty
-                     ? "Auto-learned locally (\(vm.learnedDictationCount) dictations): recurring tech terms & names are stored strictly on this Mac."
-                     : "Auto-learned locally (\(vm.learnedDictationCount) dictations): " + vm.learnedTerms.joined(separator: ", "))
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-
                 Divider()
 
                 Toggle(isOn: Binding(
@@ -1080,18 +1045,17 @@ public struct AtelierSettingsRootView: View {
                 )) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
-                            Text("Speaker Voiceprint Filter (本机声纹过滤旁人语音)")
-                                .font(.system(size: 12.5, weight: .medium))
+                            Text(t("vp_title")).font(.system(size: 12.5, weight: .medium))
                             Text(vm.voiceprintSamplesCount >= 3
-                                 ? "Active · \(vm.voiceprintSamplesCount) samples"
-                                 : "Calibrating \(vm.voiceprintSamplesCount)/3")
+                                 ? "\(t("btn_active")) (\(vm.voiceprintSamplesCount))"
+                                 : "\(vm.voiceprintSamplesCount)/3")
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundColor(vm.voiceprintSamplesCount >= 3 ? statusGreen : goldAccent)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill((vm.voiceprintSamplesCount >= 3 ? statusGreen : goldAccent).opacity(0.14)))
                         }
-                        Text("Learns your 18-D vocal fingerprint locally via Apple Accelerate and filters interrupting background speakers.")
+                        Text(t("vp_sub"))
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
@@ -1106,29 +1070,29 @@ public struct AtelierSettingsRootView: View {
             atelierCard(highlighted: false) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
-                        eyebrowLabel("MACOS PRIVACY PERMISSIONS")
+                        eyebrowLabel(t("perms_eyebrow"))
                         Spacer()
-                        Button("Refresh") { vm.refreshPermissions() }.controlSize(.small)
+                        Button(t("btn_refresh")) { vm.refreshPermissions() }.controlSize(.small)
                     }
                     permissionRow(
-                        title: "Accessibility",
-                        subtitle: "Required for global Push-to-Talk hotkey, Cmd+V paste, and Command Mode selection reading.",
+                        title: t("perm_ax_t"),
+                        subtitle: t("perm_ax_s"),
                         granted: vm.axGranted,
                         anchor: "Privacy_Accessibility",
                         promptAX: true
                     )
                     Divider()
                     permissionRow(
-                        title: "Microphone",
-                        subtitle: "Required to capture your voice while holding the hotkey.",
+                        title: t("perm_mic_t"),
+                        subtitle: t("perm_mic_s"),
                         granted: vm.micGranted,
                         anchor: "Privacy_Microphone",
                         promptAX: false
                     )
                     Divider()
                     permissionRow(
-                        title: "Speech Recognition",
-                        subtitle: "Used for Apple Speech and Dual-Stage Live Provisional Preview.",
+                        title: t("perm_sr_t"),
+                        subtitle: t("perm_sr_s"),
                         granted: vm.speechGranted,
                         anchor: "Privacy_SpeechRecognition",
                         promptAX: false
@@ -1136,59 +1100,47 @@ public struct AtelierSettingsRootView: View {
                 }
             }
 
-            // Software Update Checker Card
             atelierCard(highlighted: false) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) {
-                            Text("VoiceInput v\(UpdateChecker.currentVersion)")
+                            Text("\(t("brand_name")) v\(UpdateChecker.currentVersion)")
                                 .font(.system(size: 13.5, weight: .semibold))
                             tagPill("GitHub Releases")
                         }
                         switch vm.updateStatus {
                         case .idle:
-                            Text("Check GitHub Releases for the latest macOS & Windows updates.")
-                                .font(.system(size: 11)).foregroundColor(.secondary)
+                            Text(t("update_sub")).font(.system(size: 11)).foregroundColor(.secondary)
                         case .checking:
-                            Text(L10n.t("checking_updates", lang: vm.uiLanguage))
-                                .font(.system(size: 11)).foregroundColor(.secondary)
+                            Text(t("checking_updates")).font(.system(size: 11)).foregroundColor(.secondary)
                         case .upToDate(let v):
-                            Text("\(L10n.t("up_to_date", lang: vm.uiLanguage)) (v\(v))")
-                                .font(.system(size: 11)).foregroundColor(statusGreen)
+                            Text("\(t("up_to_date")) (v\(v))").font(.system(size: 11)).foregroundColor(statusGreen)
                         case .updateAvailable(let latest, _, _):
-                            Text("New version v\(latest) available!")
-                                .font(.system(size: 11, weight: .medium)).foregroundColor(goldAccent)
+                            Text("v\(latest)").font(.system(size: 11, weight: .semibold)).foregroundColor(goldAccent)
                         case .failed(let msg):
                             Text(msg).font(.system(size: 11)).foregroundColor(.red)
                         }
                     }
                     Spacer()
                     if case .updateAvailable(_, let url, _) = vm.updateStatus {
-                        primaryButton(L10n.t("open_release", lang: vm.uiLanguage)) {
-                            vm.openUpdateRelease(url)
-                        }
+                        primaryButton(t("open_release")) { vm.openUpdateRelease(url) }
                     } else {
-                        Button(L10n.t("check_updates_btn", lang: vm.uiLanguage)) {
-                            vm.checkForUpdates()
-                        }
-                        .controlSize(.small)
-                        .disabled(vm.updateStatus == .checking)
+                        Button(t("check_updates_btn")) { vm.checkForUpdates() }
+                            .controlSize(.small)
+                            .disabled(vm.updateStatus == .checking)
                     }
                 }
             }
         }
     }
 
-    // MARK: - Reusable Vienna Secession Atelier Components
+    // MARK: - Reusable Atelier Components
 
     private func sectionHeader(eyebrow: String, title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             eyebrowLabel(eyebrow)
-            Text(title)
-                .font(.system(size: 24, weight: .bold, design: .serif))
-            Text(subtitle)
-                .font(.system(size: 12.5))
-                .foregroundColor(.secondary)
+            Text(title).font(.system(size: 24, weight: .bold, design: .serif))
+            Text(subtitle).font(.system(size: 12.5)).foregroundColor(.secondary)
         }
     }
 
@@ -1202,12 +1154,9 @@ public struct AtelierSettingsRootView: View {
     private func atelierCard<Content: View>(highlighted: Bool, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if highlighted {
-                Rectangle()
-                    .fill(gold)
-                    .frame(height: 2)
+                Rectangle().fill(gold).frame(height: 2)
             }
-            content()
-                .padding(16)
+            content().padding(16)
         }
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(cardSurface))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -1218,7 +1167,7 @@ public struct AtelierSettingsRootView: View {
     }
 
     private var activeBadge: some View {
-        Text("Active ✓")
+        Text(t("btn_active"))
             .font(.system(size: 11, weight: .semibold))
             .foregroundColor(statusGreen)
             .padding(.horizontal, 9)
@@ -1339,9 +1288,9 @@ public struct AtelierSettingsRootView: View {
             }
             Spacer()
             if granted {
-                Text("Granted").font(.system(size: 11, weight: .medium)).foregroundColor(statusGreen)
+                Text(t("lbl_granted")).font(.system(size: 11, weight: .medium)).foregroundColor(statusGreen)
             } else {
-                Button("Open Settings") { vm.onOpenPrivacy?(anchor, promptAX) }
+                Button(t("btn_open_settings")) { vm.onOpenPrivacy?(anchor, promptAX) }
                     .controlSize(.small)
             }
         }

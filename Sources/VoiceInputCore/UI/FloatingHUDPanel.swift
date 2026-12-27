@@ -196,7 +196,7 @@ public final class FloatingHUDPanel: HUDPresenting {
         recordingTimerTask = nil
         setStatusDot(color: NSColor.systemPurple, pulsing: true)
         waveformView.setMode(.recording)
-        let label = "✦ 指令模式 (已选 \(selectedCharCount) 字) · 请说出改写指令"
+        let label = "\(L10n.t("hud_cmd_mode")) (\(selectedCharCount))"
         textLabel.stringValue = label
         textLabel.textColor = AtelierTheme.goldBright
         animateWidthIfNeeded(for: label)
@@ -209,9 +209,10 @@ public final class FloatingHUDPanel: HUDPresenting {
         recordingTimerTask = nil
         setStatusDot(color: AtelierTheme.goldBright, pulsing: true)
         waveformView.setMode(.refining)
-        textLabel.stringValue = "Refining…"
+        let label = L10n.t("hud_refining")
+        textLabel.stringValue = label
         textLabel.textColor = AtelierTheme.goldBright
-        animateWidthIfNeeded(for: "Refining…")
+        animateWidthIfNeeded(for: label)
     }
 
     public func showTemporarySuccess(_ message: String) {

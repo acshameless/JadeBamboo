@@ -18,17 +18,43 @@ public extension HUDPresenting {
     func showCommandMode(selectedCharCount: Int) {}
 }
 
+/// Snapshot of the focused window (AXUIElement + title) to detect window, browser-tab,
+/// or chat-channel switches within the same application PID.
+public struct WindowFocusSignature {
+    public let windowElement: AXUIElement?
+    public let windowTitle: String?
+
+    public init(windowElement: AXUIElement?, windowTitle: String?) {
+        self.windowElement = windowElement
+        self.windowTitle = windowTitle
+    }
+
+    public func matches(_ other: WindowFocusSignature) -> Bool {
+        if let a = windowElement, let b = other.windowElement, !CFEqual(a, b) {
+            return false
+        }
+        if let t1 = windowTitle, !t1.isEmpty,
+           let t2 = other.windowTitle, !t2.isEmpty,
+           t1 != t2 {
+            return false
+        }
+        return true
+    }
+}
+
 @MainActor
 public protocol FocusTracking: AnyObject {
     var onFrontmostAppChanged: ((pid_t?) -> Void)? { get set }
     func currentFrontmostAppPID() -> pid_t?
     func hasEditableTextInputFocus() -> Bool
     func readSelectedText() -> String?
+    func currentWindowFocusSignature(forPID pid: pid_t) -> WindowFocusSignature?
 }
 
 public extension FocusTracking {
     func hasEditableTextInputFocus() -> Bool { true }
     func readSelectedText() -> String? { nil }
+    func currentWindowFocusSignature(forPID pid: pid_t) -> WindowFocusSignature? { nil }
 }
 
 @MainActor
@@ -127,6 +153,25 @@ public final class WorkspaceFocusTracker: FocusTracking {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.count >= 2 ? trimmed : nil
     }
+
+    /// Captures the focused AX window element and title for the given app PID so switching
+    /// windows, browser tabs, or chat channels inside the same app is detected before pasting.
+    public func currentWindowFocusSignature(forPID pid: pid_t) -> WindowFocusSignature? {
+        let appElement = AXUIElementCreateApplication(pid)
+        var winRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &winRef) == .success,
+              let winRef = winRef else {
+            return nil
+        }
+        let windowElement = winRef as! AXUIElement
+        var titleRef: CFTypeRef?
+        var title: String?
+        if AXUIElementCopyAttributeValue(windowElement, kAXTitleAttribute as CFString, &titleRef) == .success,
+           let str = titleRef as? String {
+            title = str
+        }
+        return WindowFocusSignature(windowElement: windowElement, windowTitle: title)
+    }
 }
 
 /// Coordinates concurrent dictation sessions with strict per-session focus binding (including A->B->A),
@@ -149,6 +194,7 @@ public final class DictationSessionController {
     private struct TrackedSession {
         let sessionID: UInt64
         let targetAppPID: pid_t
+        let targetWindowSignature: WindowFocusSignature?
         let language: RecognitionLanguage
         var selectedText: String? = nil
         var isCommandMode: Bool = false
@@ -289,12 +335,14 @@ public final class DictationSessionController {
 
         let language = settings.language
         let selectedText = focusTracker.readSelectedText()
+        let windowSignature = focusTracker.currentWindowFocusSignature(forPID: frontmostPID)
 
         do {
             let sessionID = try speechService.startRecording(language: language)
             inFlightSessions[sessionID] = TrackedSession(
                 sessionID: sessionID,
                 targetAppPID: frontmostPID,
+                targetWindowSignature: windowSignature,
                 language: language,
                 selectedText: selectedText,
                 stage: .recording
@@ -304,15 +352,13 @@ public final class DictationSessionController {
             refreshDerivedState()
             let placeholder: String
             if handsFreeLocked {
-                placeholder = selectedText != nil
-                    ? "🔒 连续口述 · 按 Tab 切指令改写"
-                    : "🔒 连续口述中 · 再按一次结束"
+                placeholder = L10n.t("hud_locked")
             } else if selectedText != nil {
-                placeholder = "Listening… · 按 Tab 切为指令改写"
+                placeholder = L10n.t("hud_tab_hint")
             } else if inFlightSessions.count > 1 {
-                placeholder = "Listening… (并行 \(inFlightSessions.count - 1))"
+                placeholder = "\(L10n.t("hud_listening")) (×\(inFlightSessions.count))"
             } else {
-                placeholder = "Listening…"
+                placeholder = L10n.t("hud_listening")
             }
             if settings.soundFeedbackEnabled, let sound = NSSound(named: NSSound.Name("Pop")) {
                 sound.volume = 0.12
@@ -341,7 +387,7 @@ public final class DictationSessionController {
         refreshDerivedState()
 
         if settings.isUsingNonAppleASR {
-            hud.updateTranscript("Transcribing…")
+            hud.updateTranscript(L10n.t("hud_transcribing"))
         }
 
         let task = Task { @MainActor [weak self] in
@@ -367,6 +413,7 @@ public final class DictationSessionController {
             }
 
             var finalText = rawText
+            var llmSucceeded = false
             let isCommandMode = self.inFlightSessions[sessionID]?.isCommandMode ?? false
             let selectedForCommand = self.inFlightSessions[sessionID]?.selectedText
 
@@ -391,6 +438,7 @@ public final class DictationSessionController {
                         selectedText: selected,
                         configuration: config
                     )
+                    llmSucceeded = true
                 } catch {
                     guard !Task.isCancelled, self.inFlightSessions[sessionID] != nil else { return }
                     NSLog("VoiceInput Voice Command failed: \(error.localizedDescription)")
@@ -412,6 +460,7 @@ public final class DictationSessionController {
                 let config = self.settings.llmConfiguration
                 do {
                     finalText = try await self.llmRefiner.refine(text: rawText, configuration: config)
+                    llmSucceeded = true
                 } catch {
                     // Check cancellation & session identity FIRST so stale cancelled LLM errors
                     // never pollute a newer session's menu notice
@@ -429,10 +478,16 @@ public final class DictationSessionController {
                 }
             }
 
-            // Apply zero-latency local phonetic term fixer + smart punctuation for normal dictation
+            let capturedTargetPID = self.inFlightSessions[sessionID]?.targetAppPID
+            let targetAppInfo = AppProfileRuleEngine.appInfo(forPID: capturedTargetPID)
+
+            // Apply zero-latency local phonetic term fixer; only apply SmartPunctuator when
+            // LLM didn't already punctuate, punctuation is enabled, and target is not a Terminal/IDE.
             if !isCommandMode {
                 finalText = LLMRefiner.applyInstantTermCorrections(finalText)
-                finalText = SmartPunctuator.punctuate(finalText)
+                if !llmSucceeded && self.settings.smartPunctuationEnabled && targetAppInfo.category != .terminalOrIDE {
+                    finalText = SmartPunctuator.punctuate(finalText)
+                }
             }
             let peakRMS = self.inFlightSessions[sessionID]?.peakRMS ?? 0.0
             let sessionLang = self.inFlightSessions[sessionID]?.language ?? self.settings.language
@@ -441,18 +496,22 @@ public final class DictationSessionController {
 
             let latencyMs = Int((CFAbsoluteTimeGetCurrent() - stopStartTime) * 1000)
             let langWithTone = "\(sessionLang.shortLabel) · \(tone.rawValue)"
-            let capturedTargetPID = self.inFlightSessions[sessionID]?.targetAppPID
-            let targetAppInfo = AppProfileRuleEngine.appInfo(forPID: capturedTargetPID)
 
-            // Focus validator (fail-closed, includes per-session A->B->A latch, re-checked right before Cmd+V)
+            // Focus validator (fail-closed: checks PID, A->B->A latch, AND focused AX window/title)
             let validateFocus: @MainActor () -> Bool = { [weak self] in
                 guard let self = self,
                       let current = self.inFlightSessions[sessionID],
                       !current.focusChanged,
-                      let activePID = self.focusTracker.currentFrontmostAppPID() else {
+                      let activePID = self.focusTracker.currentFrontmostAppPID(),
+                      activePID == current.targetAppPID else {
                     return false
                 }
-                return activePID == current.targetAppPID
+                if let expectedWin = current.targetWindowSignature,
+                   let currentWin = self.focusTracker.currentWindowFocusSignature(forPID: activePID),
+                   !expectedWin.matches(currentWin) {
+                    return false
+                }
+                return true
             }
 
             guard validateFocus() else {
@@ -465,7 +524,9 @@ public final class DictationSessionController {
                     languageLabel: langWithTone,
                     latencyMs: latencyMs
                 )
-                ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: "Previous Clipboard")
+                if self.settings.captureSystemClipboardHistory {
+                    ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: "Previous Clipboard")
+                }
                 ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "VoiceInput")
                 if !self.isInjecting {
                     NSPasteboard.general.clearContents()
@@ -491,7 +552,9 @@ public final class DictationSessionController {
                     languageLabel: langWithTone,
                     latencyMs: latencyMs
                 )
-                ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: "Previous Clipboard")
+                if self.settings.captureSystemClipboardHistory {
+                    ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: "Previous Clipboard")
+                }
                 ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "VoiceInput")
                 if !self.isInjecting {
                     NSPasteboard.general.clearContents()
@@ -518,8 +581,10 @@ public final class DictationSessionController {
             self.isInjecting = true
             defer { self.isInjecting = false }
 
-            // Preserve prior clipboard into Clipboard History before paste, then let TextInjector restore it cleanly!
-            ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: "Previous Clipboard")
+            // Optionally snapshot prior non-concealed clipboard into Clipboard History before paste
+            if self.settings.captureSystemClipboardHistory {
+                ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: "Previous Clipboard")
+            }
             ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "VoiceInput")
 
             if self.activeRecordingID == nil {
@@ -554,8 +619,8 @@ public final class DictationSessionController {
                 }
                 if self.activeRecordingID == nil {
                     let toast = shouldAutoEnter
-                        ? "✓ 已插入并回车 (\(latencyMs)ms) · 原剪贴板已保留"
-                        : "✓ 已插入 (\(latencyMs)ms) · 原剪贴板已保留"
+                        ? "\(L10n.t("hud_sent")) (\(latencyMs)ms)"
+                        : "\(L10n.t("hud_inserted")) (\(latencyMs)ms)"
                     self.hud.showTemporarySuccess(toast)
                 }
                 let hint = shouldAutoEnter
@@ -605,10 +670,12 @@ public final class DictationSessionController {
     }
 
     public func handleUserEscapeCancel() {
-        guard !inFlightSessions.isEmpty else { return }
+        // Only cancel an actively recording session; never abort background transcriptions
+        // when the user presses Esc in another app (e.g. closing a dialog or exiting vim insert mode).
+        guard activeRecordingID != nil else { return }
         handleFnCancel()
-        onStatusMessage?("已取消转录")
-        hud.showTemporaryNotice("已取消转录")
+        onStatusMessage?("已取消录音")
+        hud.showTemporaryNotice("已取消录音")
     }
 
     public func handleFnCancel() {
