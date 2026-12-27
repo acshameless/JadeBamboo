@@ -42,10 +42,10 @@ jobs:
 
       - name: Package ZIP
         run: |
-          Compress-Archive -Path build-win/VoiceInput.exe -DestinationPath VoiceInput-Windows-x64.zip -Force
+          Compress-Archive -Path build-win/JadeBamboo.exe -DestinationPath JadeBamboo-Windows-x64.zip -Force
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: VoiceInput-Windows-x64
-          path: VoiceInput-Windows-x64.zip
+          name: JadeBamboo-Windows-x64
+          path: JadeBamboo-Windows-x64.zip
