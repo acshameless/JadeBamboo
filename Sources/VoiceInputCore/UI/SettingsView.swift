@@ -70,22 +70,31 @@ public struct AtelierSettingsRootView: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 11) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(emeraldDeep)
-                        .overlay(
+                Group {
+                    if let appIcon = NSApp.applicationIconImage {
+                        Image(nsImage: appIcon)
+                            .resizable()
+                            .interpolation(.high)
+                            .aspectRatio(contentMode: .fit)
+                    } else {
+                        ZStack {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(goldBright.opacity(0.70), lineWidth: 1)
-                        )
-                    HStack(spacing: 2.5) {
-                        ForEach([7.0, 13.0, 18.0, 12.0, 8.0], id: \.self) { h in
-                            Capsule()
-                                .fill(goldBright)
-                                .frame(width: 2.4, height: h)
+                                .fill(emeraldDeep)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .stroke(goldBright.opacity(0.70), lineWidth: 1)
+                                )
+                            HStack(spacing: 2.5) {
+                                ForEach([7.0, 13.0, 18.0, 12.0, 8.0], id: \.self) { h in
+                                    Capsule()
+                                        .fill(goldBright)
+                                        .frame(width: 2.4, height: h)
+                                }
+                            }
                         }
                     }
                 }
-                .frame(width: 34, height: 34)
+                .frame(width: 38, height: 38)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(t("brand_name"))
