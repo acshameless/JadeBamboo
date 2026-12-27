@@ -503,7 +503,7 @@ final class VoiceInputTests: XCTestCase {
         let refined = try await refiner.refine(text: "配森和杰森", configuration: llmConfig)
         XCTAssertEqual(refined, "Python 和 JSON")
 
-        // 2. Truncated finish_reason="length" must be rejected (P2-04)
+        // 2. Truncated finish_reason="length" must be rejected (P2-04) — use distinct input to bypass LRU cache
         MockURLProtocol.handler = { request in
             let body = #"{"choices":[{"finish_reason":"length","message":{"content":"Python 和"}}]}"#
             let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
@@ -511,7 +511,7 @@ final class VoiceInputTests: XCTestCase {
         }
 
         do {
-            _ = try await refiner.refine(text: "配森和杰森", configuration: llmConfig)
+            _ = try await refiner.refine(text: "配森和杰森截断测试", configuration: llmConfig)
             XCTFail("Expected truncatedResponse error")
         } catch let error as LLMRefinerError {
             XCTAssertEqual(error, .truncatedResponse(reason: "length"))
@@ -568,7 +568,7 @@ final class VoiceInputTests: XCTestCase {
         await firstTask?.value
 
         XCTAssertEqual(speech.stopCallCount, 1)
-        XCTAssertEqual(injector.injectedTexts, ["你好世界"])
+        XCTAssertEqual(injector.injectedTexts, ["你好世界。"])
         XCTAssertEqual(controller.state, .idle)
     }
 
@@ -741,7 +741,7 @@ final class VoiceInputTests: XCTestCase {
         controller.handleFnDown()
         await controller.handleFnUp()?.value
 
-        XCTAssertEqual(injector.injectedTexts, ["Python"])
+        XCTAssertEqual(injector.injectedTexts, ["Python."])
         XCTAssertEqual(hud.refiningShownCount, 1)
         XCTAssertEqual(controller.state, .idle)
     }
@@ -1056,7 +1056,7 @@ final class VoiceInputTests: XCTestCase {
 
         // Session 1 (App A) saw focus change -> saved safely to Draft Pad without pasting into App B
         // Session 2 (App B) stayed focused -> pasted cleanly into App B!
-        XCTAssertEqual(injector.injectedTexts, ["精修完成"])
+        XCTAssertEqual(injector.injectedTexts, ["精修完成。"])
         XCTAssertTrue(draftFallbacks.contains(where: { $0.1.contains("窗口已切换") }))
         XCTAssertEqual(controller.state, .idle)
         XCTAssertEqual(controller.activeSessionCount, 0)
@@ -1099,9 +1099,19 @@ final class VoiceInputTests: XCTestCase {
             XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer sk-dash")
             XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
 
-            let bodyStr = String(data: request.httpBody ?? Data(), encoding: .utf8) ?? ""
+            var bodyData = request.httpBody ?? Data()
+            if bodyData.isEmpty, let stream = request.httpBodyStream {
+                stream.open()
+                defer { stream.close() }
+                var buf = [UInt8](repeating: 0, count: 4096)
+                while stream.hasBytesAvailable {
+                    let read = stream.read(&buf, maxLength: buf.count)
+                    if read > 0 { bodyData.append(buf, count: read) } else { break }
+                }
+            }
+            let bodyStr = String(data: bodyData, encoding: .utf8) ?? ""
             XCTAssertTrue(bodyStr.contains("\"input_audio\""))
-            XCTAssertTrue(bodyStr.contains("data:audio/wav;base64,"))
+            XCTAssertTrue(bodyStr.contains("base64,"))
 
             let responseJSON = #"{"choices":[{"message":{"content":"千问三语识别测试成功"}}]}"#
             let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!

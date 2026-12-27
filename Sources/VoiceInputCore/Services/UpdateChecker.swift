@@ -16,7 +16,7 @@ public final class UpdateChecker: @unchecked Sendable {
     public static let releasesPageURL = URL(string: "https://github.com/acshameless/voice-input/releases/latest")!
 
     public static var currentVersion: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.0"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.9.1"
     }
 
     private let session: URLSession
