@@ -101,7 +101,14 @@ public enum L10n {
         "menu_empty": [.en: "No records yet", .zhHans: "尚无传音记录", .ja: "履歴なし", .ko: "기록 없음", .fr: "Aucun enregistrement"],
 
         // HUD & Live Status
-        "hud_listening": [.en: "Listening…", .zhHans: "聆听中…", .ja: "聞き取り中…", .ko: "듣는 중…", .fr: "Écoute…"],
+        "hud_listening": [.en: "Listening…", .zhHans: "请说话…", .ja: "話してください…", .ko: "말씀하세요…", .fr: "Parlez…"],
+        "hud_badge_listen": [.en: "LISTEN", .zhHans: "聆听", .ja: "聴取", .ko: "듣기", .fr: "ÉCOUTE"],
+        "hud_badge_transcribe": [.en: "ASR", .zhHans: "转写", .ja: "変換", .ko: "변환", .fr: "ASR"],
+        "hud_badge_refine": [.en: "POLISH", .zhHans: "润色", .ja: "補正", .ko: "교정", .fr: "IA"],
+        "hud_badge_cmd": [.en: "EDIT", .zhHans: "指令", .ja: "指令", .ko: "명령", .fr: "ÉDIT"],
+        "hud_badge_done": [.en: "DONE", .zhHans: "完成", .ja: "完了", .ko: "완료", .fr: "FAIT"],
+        "hud_badge_notice": [.en: "INFO", .zhHans: "提示", .ja: "通知", .ko: "알림", .fr: "INFO"],
+        "hud_secure_blocked": [.en: "🔒 Password field protected", .zhHans: "🔒 安全输入框已保护，禁止传音", .ja: "🔒 パスワード欄を保護中", .ko: "🔒 비밀번호 입력창 보호됨", .fr: "🔒 Champ mot de passe protégé"],
         "hud_transcribing": [.en: "Transcribing…", .zhHans: "转写中…", .ja: "文字起こし中…", .ko: "변환 중…", .fr: "Transcription…"],
         "hud_refining": [.en: "Refining…", .zhHans: "神识润色中…", .ja: "AI 補正中…", .ko: "AI 교정 중…", .fr: "Affinage…"],
         "hud_locked": [.en: "🔒 Hands-Free · Tap key to finish", .zhHans: "🔒 免按连录 · 再按一次落字", .ja: "🔒 連続録音 · もう一度押して完了", .ko: "🔒 연속 녹음 · 다시 눌러 완료", .fr: "🔒 Continu · Appuyez pour finir"],

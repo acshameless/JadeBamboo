@@ -53,10 +53,31 @@ public sealed class TextInjector
         public IntPtr dwExtraInfo;
     }
 
+    private static readonly HashSet<string> BlockedCredentialProcesses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "1password", "bitwarden", "keepassxc", "keepass", "lastpass", "dashlane", "enpass"
+    };
+
+    public static bool IsCredentialManagerWindow(IntPtr hWnd)
+    {
+        if (hWnd == IntPtr.Zero) return false;
+        try
+        {
+            GetWindowThreadProcessId(hWnd, out uint pid);
+            using var proc = System.Diagnostics.Process.GetProcessById((int)pid);
+            return BlockedCredentialProcesses.Contains(proc.ProcessName);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public async Task<bool> InjectAsync(string text, IntPtr expectedTargetWindow, bool pressEnterAfterPaste = false)
     {
         if (string.IsNullOrWhiteSpace(text)) return false;
-        if (expectedTargetWindow == IntPtr.Zero || IsOwnProcessWindow(expectedTargetWindow) || GetForegroundWindow() != expectedTargetWindow)
+        if (expectedTargetWindow == IntPtr.Zero || IsOwnProcessWindow(expectedTargetWindow) ||
+            IsCredentialManagerWindow(expectedTargetWindow) || GetForegroundWindow() != expectedTargetWindow)
             return false;
 
         string? previousClipboardText = null;
@@ -72,7 +93,11 @@ public sealed class TextInjector
                 }
             }
             catch { }
-            System.Windows.Clipboard.SetText(text);
+            // Tag clipboard data so Windows 10/11 Win+V Clipboard History ignores transient dictation pastes
+            var dataObj = new System.Windows.DataObject();
+            dataObj.SetData(System.Windows.DataFormats.UnicodeText, text);
+            dataObj.SetData("ExcludeClipboardContentFromMonitorProcessing", 0);
+            System.Windows.Clipboard.SetDataObject(dataObj, false);
         });
 
         await Task.Delay(25);

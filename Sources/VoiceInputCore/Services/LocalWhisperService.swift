@@ -41,6 +41,8 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
 
     private var currentSessionID: UInt64 = 0
     private var sessionLanguages: [UInt64: RecognitionLanguage] = [:]
+    private var livePreviewTasks: [UInt64: Task<Void, Never>] = [:]
+    private var receivedProvisionalSessions: Set<UInt64> = []
     private var serverProcess: Process?
     private var serverModelPath: String?
     private var serverPort: Int = 18181
@@ -115,7 +117,9 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
             sessionID: sessionID,
             provisionalLanguage: language,
             onProvisionalText: { [weak self] text in
-                self?.onPartialResult?(sessionID, text)
+                guard let self = self else { return }
+                self.stateQueue.sync { _ = self.receivedProvisionalSessions.insert(sessionID) }
+                self.onPartialResult?(sessionID, text)
             },
             onAudioLevel: { [weak self] level in
                 self?.onAudioLevel?(sessionID, level)
@@ -125,10 +129,55 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
             }
         )
 
+        // Fallback live preview via warm resident whisper-server when Apple Speech provisional
+        // preview is unavailable or hasn't emitted yet — guarantees real-time text in the HUD capsule.
+        if settings.provisionalPreviewEnabled {
+            let langCode = language.whisperLanguageCode ?? "auto"
+            let previewTask = Task.detached(priority: .utility) { [weak self] in
+                try? await Task.sleep(nanoseconds: 1_050_000_000)
+                var lastSampleCount = 0
+                while !Task.isCancelled {
+                    guard let self = self else { return }
+                    let (stillActive, hasApplePreview): (Bool, Bool) = self.stateQueue.sync {
+                        (self.sessionLanguages[sessionID] != nil, self.receivedProvisionalSessions.contains(sessionID))
+                    }
+                    guard stillActive, !hasApplePreview else { return }
+
+                    let snap = self.recorder.snapshotSamples(sessionID: sessionID, maxSeconds: 10.0)
+                    if snap.count >= Int(FastPCMAudioRecorder.targetSampleRate * 0.45),
+                       snap.count - lastSampleCount >= Int(FastPCMAudioRecorder.targetSampleRate * 0.35) {
+                        lastSampleCount = snap.count
+                        let trimmed = FastPCMAudioRecorder.trimSilence(samples: snap)
+                        if trimmed.count >= Int(FastPCMAudioRecorder.targetSampleRate * 0.30) {
+                            let wav = FastPCMAudioRecorder.encodeWAV(samples: trimmed, sampleRate: Int(FastPCMAudioRecorder.targetSampleRate))
+                            if let text = try? await self.transcribeViaResidentServer(wavData: wav, languageCode: langCode, isNearSilent: false) {
+                                let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                                let activeNow = self.stateQueue.sync { self.sessionLanguages[sessionID] != nil && !self.receivedProvisionalSessions.contains(sessionID) }
+                                if activeNow, !clean.isEmpty {
+                                    DispatchQueue.main.async { [weak self] in
+                                        self?.onPartialResult?(sessionID, clean)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    try? await Task.sleep(nanoseconds: 950_000_000)
+                }
+            }
+            stateQueue.sync {
+                livePreviewTasks[sessionID]?.cancel()
+                livePreviewTasks[sessionID] = previewTask
+            }
+        }
+
         return sessionID
     }
 
     public func stopRecording(sessionID: UInt64) async -> SpeechRecognitionOutcome {
+        stateQueue.sync {
+            livePreviewTasks.removeValue(forKey: sessionID)?.cancel()
+            receivedProvisionalSessions.remove(sessionID)
+        }
         let rawSamples = await recorder.stop(sessionID: sessionID)
         let trimmedSamples = FastPCMAudioRecorder.trimSilence(samples: rawSamples)
         guard trimmedSamples.count >= Int(FastPCMAudioRecorder.targetSampleRate * 0.12) else {
@@ -220,9 +269,14 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
         stateQueue.sync {
             if let expected = sessionID {
                 sessionLanguages.removeValue(forKey: expected)
+                livePreviewTasks.removeValue(forKey: expected)?.cancel()
+                receivedProvisionalSessions.remove(expected)
                 if currentSessionID != expected { return }
             } else {
                 sessionLanguages.removeAll()
+                for (_, t) in livePreviewTasks { t.cancel() }
+                livePreviewTasks.removeAll()
+                receivedProvisionalSessions.removeAll()
             }
             currentSessionID &+= 1
             if currentSessionID == 0 { currentSessionID = 1 }

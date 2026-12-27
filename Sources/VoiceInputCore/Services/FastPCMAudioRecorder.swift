@@ -131,7 +131,11 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                recognizer.isAvailable {
                 let req = SFSpeechAudioBufferRecognitionRequest()
                 req.shouldReportPartialResults = true
+                req.addsPunctuation = true
                 req.taskHint = .dictation
+                if recognizer.supportsOnDeviceRecognition {
+                    req.requiresOnDeviceRecognition = true
+                }
                 let task = recognizer.recognitionTask(with: req) { [weak self] result, _ in
                     guard let self = self, let text = result?.bestTranscription.formattedString, !text.isEmpty else { return }
                     DispatchQueue.main.async {
@@ -272,6 +276,19 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
 
                 continuation.resume(returning: captured)
             }
+        }
+    }
+
+    /// Returns a thread-safe snapshot of the active session's buffered 16kHz PCM samples
+    /// (capped to the last `maxSeconds`) for periodic live-preview fallback while recording.
+    public func snapshotSamples(sessionID: UInt64, maxSeconds: Double = 12.0) -> [Int16] {
+        stateQueue.sync {
+            guard activeSessionID == sessionID, isRecording, !pcmSamples.isEmpty else { return [] }
+            let maxCount = Int(Self.targetSampleRate * maxSeconds)
+            if pcmSamples.count <= maxCount {
+                return pcmSamples
+            }
+            return Array(pcmSamples.suffix(maxCount))
         }
     }
 

@@ -48,6 +48,7 @@ public protocol FocusTracking: AnyObject {
     var onFrontmostAppChanged: ((pid_t?) -> Void)? { get set }
     func currentFrontmostAppPID() -> pid_t?
     func hasEditableTextInputFocus() -> Bool
+    func isSecureOrBlockedInputContext() -> Bool
     func readSelectedText() -> String?
     func captureSelectedTextViaCopy() async -> String?
     func currentWindowFocusSignature(forPID pid: pid_t) -> WindowFocusSignature?
@@ -55,6 +56,7 @@ public protocol FocusTracking: AnyObject {
 
 public extension FocusTracking {
     func hasEditableTextInputFocus() -> Bool { true }
+    func isSecureOrBlockedInputContext() -> Bool { false }
     func readSelectedText() -> String? { nil }
     func captureSelectedTextViaCopy() async -> String? { readSelectedText() }
     func currentWindowFocusSignature(forPID pid: pid_t) -> WindowFocusSignature? { nil }
@@ -87,6 +89,43 @@ public final class WorkspaceFocusTracker: FocusTracking {
 
     public func currentFrontmostAppPID() -> pid_t? {
         NSWorkspace.shared.frontmostApplication?.processIdentifier
+    }
+
+    private static let blockedCredentialBundleIDs: Set<String> = [
+        "com.apple.keychainaccess",
+        "com.apple.Passwords",
+        "com.1password.1password",
+        "com.agilebits.onepassword7",
+        "com.bitwarden.desktop",
+        "org.keepassxc.keepassxc",
+        "com.dashlane.Dashlane",
+        "com.lastpass.LastPass",
+        "in.sinew.Enpass-Desktop"
+    ]
+
+    /// Hard privacy guard: blocks dictation & injection inside macOS Secure Event Input,
+    /// AXSecureTextField password boxes, and known credential manager apps.
+    public func isSecureOrBlockedInputContext() -> Bool {
+        if IsSecureEventInputEnabled() {
+            return true
+        }
+        if let bundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+           Self.blockedCredentialBundleIDs.contains(bundleID) {
+            return true
+        }
+        let systemWide = AXUIElementCreateSystemWide()
+        var focusedRef: CFTypeRef?
+        if AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focusedRef) == .success,
+           let focusedRef = focusedRef {
+            let element = focusedRef as! AXUIElement
+            var subroleRef: CFTypeRef?
+            if AXUIElementCopyAttributeValue(element, kAXSubroleAttribute as CFString, &subroleRef) == .success,
+               let subrole = subroleRef as? String,
+               subrole == (kAXSecureTextFieldSubrole as String) {
+                return true
+            }
+        }
+        return false
     }
 
     /// Only returns `false` when macOS Accessibility explicitly reports a focused non-text control
@@ -398,6 +437,14 @@ public final class DictationSessionController {
     private func startNewSession(handsFreeLocked: Bool) {
         // Allow starting a brand-new recording even while prior session(s) are still transcribing or refining!
         guard activeRecordingID == nil else { return }
+
+        // P0 Privacy Guard: refuse recording in password fields or credential managers with zero caching
+        if focusTracker.isSecureOrBlockedInputContext() {
+            let msg = L10n.t("hud_secure_blocked")
+            onStatusMessage?(msg)
+            hud.showTemporaryNotice(msg)
+            return
+        }
 
         // Fail-closed: require a known frontmost application PID to bind focus
         guard let frontmostPID = focusTracker.currentFrontmostAppPID() else {
