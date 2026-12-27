@@ -488,16 +488,18 @@ public final class SettingsViewModel: ObservableObject {
     public var activeEngineBadgeText: String {
         switch activeEngine {
         case .appleSpeech:
-            return "Apple"
+            return L10n.t("eng_apple", lang: uiLanguage)
         case .localWhisper:
-            return isLocalWhisperActive ? "Whisper" : "Apple"
+            return isLocalWhisperActive
+                ? L10n.t("eng_whisper", lang: uiLanguage)
+                : L10n.t("eng_apple", lang: uiLanguage)
         case .whisperAPI:
             let preset = ASRProviderPreset.detect(from: settings.asrBaseURL)
-            if preset == .dashScope { return "Qwen3" }
-            if preset == .siliconFlow { return "SenseVoice" }
-            if preset == .groq { return "Groq" }
-            if preset == .localWhisper { return "LAN Node" }
-            return "Cloud"
+            if preset == .dashScope { return L10n.t("eng_qwen", lang: uiLanguage) }
+            if preset == .siliconFlow { return L10n.t("eng_sensevoice", lang: uiLanguage) }
+            if preset == .groq { return L10n.t("eng_groq", lang: uiLanguage) }
+            if preset == .localWhisper { return L10n.t("eng_lan", lang: uiLanguage) }
+            return L10n.t("eng_cloud", lang: uiLanguage)
         }
     }
 

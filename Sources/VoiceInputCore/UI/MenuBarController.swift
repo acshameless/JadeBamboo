@@ -17,6 +17,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     public var onToggleLLM: ((Bool) -> Void)?
     public var onOpenLLMSettings: (() -> Void)?
     public var onOpenASRSettings: (() -> Void)?
+    public var onOpenPreferences: (() -> Void)?
     public var onOpenInbox: (() -> Void)?
     public var onCheckForUpdates: (() -> Void)?
     public var onOpenAccessibilitySettings: (() -> Void)?
@@ -41,7 +42,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     private let llmEnableItem = NSMenuItem(title: "", action: #selector(handleToggleLLM), keyEquivalent: "")
     private let inboxParent = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let recentSubmenu = NSMenu(title: "Inbox")
-    private let settingsItem = NSMenuItem(title: "", action: #selector(handleOpenASRSettings), keyEquivalent: ",")
+    private let settingsItem = NSMenuItem(title: "", action: #selector(handleOpenPreferences), keyEquivalent: ",")
     private let checkUpdatesItem = NSMenuItem(title: "", action: #selector(handleCheckForUpdates), keyEquivalent: "")
     private let aboutItem = NSMenuItem(title: "", action: #selector(handleOpenAbout), keyEquivalent: "")
     private let quitItem = NSMenuItem(title: "", action: #selector(handleQuit), keyEquivalent: "q")
@@ -223,6 +224,9 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         }
 
         let lang = settings.uiLanguage
+        accessibilityItem.title = L10n.t("perm_ax_grant", lang: lang)
+        microphoneItem.title = L10n.t("perm_mic_grant", lang: lang)
+        speechItem.title = L10n.t("perm_sr_grant", lang: lang)
         languageParent.title = L10n.t("menu_rec_lang", lang: lang)
         inboxParent.title = L10n.t("menu_inbox", lang: lang)
         settingsItem.title = L10n.t("menu_settings", lang: lang)
@@ -248,18 +252,18 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         let engineLabel: String
         switch settings.asrEngine {
         case .localWhisper where settings.isLocalWhisperReady:
-            engineLabel = "Whisper Metal"
+            engineLabel = L10n.t("eng_whisper", lang: lang)
         case .whisperAPI where settings.isWhisperASRConfigured:
             let preset = ASRProviderPreset.detect(from: settings.asrBaseURL)
             switch preset {
-            case .dashScope: engineLabel = "Qwen3-ASR"
-            case .siliconFlow: engineLabel = "SenseVoice"
-            case .groq: engineLabel = "Groq"
-            case .localWhisper: engineLabel = "LAN Node"
-            default: engineLabel = "Cloud ASR"
+            case .dashScope: engineLabel = L10n.t("eng_qwen", lang: lang)
+            case .siliconFlow: engineLabel = L10n.t("eng_sensevoice", lang: lang)
+            case .groq: engineLabel = L10n.t("eng_groq", lang: lang)
+            case .localWhisper: engineLabel = L10n.t("eng_lan", lang: lang)
+            default: engineLabel = L10n.t("eng_cloud", lang: lang)
             }
         default:
-            engineLabel = "Apple Speech"
+            engineLabel = L10n.t("eng_apple", lang: lang)
         }
 
         let activeHotkey = settings.pushToTalkKey
@@ -326,6 +330,10 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc private func handleOpenASRSettings() {
         onOpenASRSettings?()
+    }
+
+    @objc private func handleOpenPreferences() {
+        onOpenPreferences?()
     }
 
     @objc private func handleOpenInbox() {

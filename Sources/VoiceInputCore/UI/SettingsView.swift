@@ -133,7 +133,7 @@ public struct AtelierSettingsRootView: View {
                         .overlay(RoundedRectangle(cornerRadius: 4).stroke(gold.opacity(0.45), lineWidth: 0.75))
                 }
 
-                Text("\(vm.language == .auto ? t("lang_auto") : vm.language.shortLabel)  ·  \(vm.llmEnabled ? t("sidebar_ai_on") : t("sidebar_direct"))")
+                Text("\(localizedLangLabel(vm.language))  ·  \(vm.llmEnabled ? t("sidebar_ai_on") : t("sidebar_direct"))")
                     .font(.system(size: 10.5))
                     .foregroundColor(ivory.opacity(0.62))
             }
@@ -227,7 +227,7 @@ public struct AtelierSettingsRootView: View {
                         Button {
                             vm.selectLanguage(lang)
                         } label: {
-                            Text(lang == .auto ? t("lang_auto") : lang.shortLabel)
+                            Text(localizedLangLabel(lang))
                                 .font(.system(size: 12, weight: selected ? .semibold : .regular))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
@@ -443,6 +443,17 @@ public struct AtelierSettingsRootView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func localizedLangLabel(_ lang: RecognitionLanguage) -> String {
+        switch lang {
+        case .auto: return t("lang_auto")
+        case .chinese: return t("rec_lang_zh")
+        case .english: return t("rec_lang_en")
+        case .japanese: return t("rec_lang_ja")
+        case .korean: return t("rec_lang_ko")
+        case .french: return t("rec_lang_fr")
         }
     }
 

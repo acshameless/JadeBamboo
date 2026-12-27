@@ -33,27 +33,43 @@ public final class UpdateChecker: @unchecked Sendable {
     }
 
     public func checkForUpdates() async -> UpdateCheckStatus {
+        let current = Self.currentVersion.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+
+        // 1. Primary: GitHub Releases JSON API
         var req = URLRequest(url: Self.releasesAPIURL)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        req.setValue("VoiceInput/\(Self.currentVersion)", forHTTPHeaderField: "User-Agent")
+        req.setValue("VoiceInput/\(current)", forHTTPHeaderField: "User-Agent")
 
-        do {
-            let (data, response) = try await session.data(for: req)
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-                return .failed("GitHub API unavailable")
-            }
-            let release = try JSONDecoder().decode(GitHubLatestRelease.self, from: data)
+        if let (data, response) = try? await session.data(for: req),
+           let http = response as? HTTPURLResponse,
+           (200...299).contains(http.statusCode),
+           let release = try? JSONDecoder().decode(GitHubLatestRelease.self, from: data) {
             let latest = release.tagName.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
-            let current = Self.currentVersion.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
-
             if Self.isVersion(latest, newerThan: current) {
                 let url = URL(string: release.htmlURL) ?? Self.releasesPageURL
                 return .updateAvailable(latestVersion: latest, releaseURL: url, releaseNotes: release.body ?? "")
             }
             return .upToDate(currentVersion: current)
-        } catch {
-            return .failed(error.localizedDescription)
         }
+
+        // 2. Fallback: Follow /releases/latest HTML redirect (zero API rate limits!)
+        var htmlReq = URLRequest(url: Self.releasesPageURL)
+        htmlReq.httpMethod = "HEAD"
+        htmlReq.setValue("VoiceInput/\(current)", forHTTPHeaderField: "User-Agent")
+
+        if let (_, response) = try? await session.data(for: htmlReq),
+           let finalURL = response.url {
+            let parts = finalURL.path.split(separator: "/")
+            if let tagIdx = parts.firstIndex(of: "tag"), tagIdx + 1 < parts.count {
+                let latest = String(parts[tagIdx + 1]).trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+                if Self.isVersion(latest, newerThan: current) {
+                    return .updateAvailable(latestVersion: latest, releaseURL: finalURL, releaseNotes: "")
+                }
+                return .upToDate(currentVersion: current)
+            }
+        }
+
+        return .failed(L10n.t("update_failed"))
     }
 
     public static func isVersion(_ candidate: String, newerThan current: String) -> Bool {

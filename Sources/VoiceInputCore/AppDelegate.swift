@@ -143,6 +143,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.openSettings(pane: .speech)
         }
 
+        menuBar.onOpenPreferences = { [weak self] in
+            self?.openSettings(pane: .general)
+        }
+
         menuBar.onOpenInbox = { [weak self] in
             self?.openSettings(pane: .history)
         }
@@ -216,13 +220,13 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if case .idle = sessionController.state {
             if axMissing {
-                menuBar.setStatus(.missingPermission("Accessibility Permission Needed"))
+                menuBar.setStatus(.missingPermission(L10n.t("perm_ax_needed")))
             } else if tapInactive {
-                menuBar.setStatus(.missingPermission("Fn Monitor Inactive — Check Accessibility"))
+                menuBar.setStatus(.missingPermission(L10n.t("perm_tap_inactive")))
             } else if micMissing {
-                menuBar.setStatus(.missingPermission("Microphone Permission Needed"))
+                menuBar.setStatus(.missingPermission(L10n.t("perm_mic_needed")))
             } else if speechMissing {
-                menuBar.setStatus(.missingPermission("Speech Recognition Permission Needed"))
+                menuBar.setStatus(.missingPermission(L10n.t("perm_sr_needed")))
             } else {
                 menuBar.setStatus(.idle)
             }
@@ -290,15 +294,15 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             case .updateAvailable(let latest, let url, _):
                 NSApp.activate(ignoringOtherApps: true)
                 let alert = NSAlert()
-                alert.messageText = "VoiceInput v\(latest) Available"
-                alert.informativeText = "Current version: v\(UpdateChecker.currentVersion). Open GitHub Releases to download?"
+                alert.messageText = "\(L10n.t("brand_name")) v\(latest) · \(L10n.t("update_avail_title"))"
+                alert.informativeText = "v\(UpdateChecker.currentVersion) → v\(latest)"
                 alert.addButton(withTitle: L10n.t("open_release"))
-                alert.addButton(withTitle: "Later")
+                alert.addButton(withTitle: L10n.t("btn_later"))
                 if alert.runModal() == .alertFirstButtonReturn {
                     NSWorkspace.shared.open(url)
                 }
             case .failed(let msg):
-                self.hudPanel.showTemporaryNotice("Update check failed: \(msg)")
+                self.hudPanel.showTemporaryNotice(msg)
             default:
                 break
             }

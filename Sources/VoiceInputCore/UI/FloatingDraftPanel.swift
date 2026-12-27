@@ -147,7 +147,7 @@ private struct DraftPadView: View {
                 Image(systemName: "scroll.fill")
                     .font(.system(size: 11))
                     .foregroundColor(goldBright)
-                Text("青竹传音符")
+                Text(L10n.t("brand_name"))
                     .font(.system(size: 12, weight: .bold, design: .serif))
                     .foregroundColor(goldBright)
                 Text("· \(vm.notice)")
@@ -175,12 +175,12 @@ private struct DraftPadView: View {
                 )
 
             HStack(spacing: 8) {
-                Text("可直接编辑、删除，或 ⌘V 粘贴")
+                Text(L10n.t("draft_hint"))
                     .font(.system(size: 10.5))
                     .foregroundColor(ivory.opacity(0.65))
                 Spacer()
                 Button(action: onClear) {
-                    Text("删除")
+                    Text(L10n.t("draft_delete"))
                         .font(.system(size: 11.5, weight: .medium))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
@@ -192,7 +192,7 @@ private struct DraftPadView: View {
                 Button(action: onCopy) {
                     HStack(spacing: 4) {
                         Image(systemName: vm.copied ? "checkmark" : "doc.on.doc")
-                        Text(vm.copied ? "已复制" : "复制")
+                        Text(vm.copied ? L10n.t("draft_copied") : L10n.t("draft_copy"))
                     }
                     .font(.system(size: 11.5, weight: .semibold))
                     .padding(.horizontal, 12)

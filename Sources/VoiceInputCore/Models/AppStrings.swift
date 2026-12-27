@@ -46,18 +46,49 @@ public enum L10n {
         "brand_sub": [.en: "VOICE ATELIER", .zhHans: "青竹小轩 · 念起成章", .ja: "音声アトリエ", .ko: "보이스 아틀리에", .fr: "ATELIER VOCAL"],
         "tab_engine": [.en: "Voice Engine", .zhHans: "传音法阵", .ja: "音声エンジン", .ko: "음성 엔진", .fr: "Moteur Vocal"],
         "tab_ai": [.en: "AI & Commands", .zhHans: "灵识精修", .ja: "AI 補正・指令", .ko: "AI 교정·명령", .fr: "IA & Commandes"],
-        "tab_inbox": [.en: "Inbox", .zhHans: "青竹传音箱", .ja: "受信箱", .ko: "인박스", .fr: "Boîte Vocale"],
+        "tab_inbox": [.en: "Inbox", .zhHans: "青竹传音笺", .ja: "受信箱", .ko: "인박스", .fr: "Boîte Vocale"],
         "tab_prefs": [.en: "Preferences", .zhHans: "法器调校", .ja: "環境設定", .ko: "환경설정", .fr: "Préférences"],
         "sidebar_ai_on": [.en: "AI On", .zhHans: "灵识开启", .ja: "AI オン", .ko: "AI 켜짐", .fr: "IA Active"],
         "sidebar_direct": [.en: "Direct", .zhHans: "直出", .ja: "直接入力", .ko: "직접 입력", .fr: "Direct"],
+
+        // Localized Engine Badges
+        "eng_whisper": [.en: "Whisper", .zhHans: "离线 Whisper", .ja: "ローカル Whisper", .ko: "로컬 Whisper", .fr: "Whisper Local"],
+        "eng_apple": [.en: "Apple Speech", .zhHans: "系统语音", .ja: "Apple 音声", .ko: "Apple 음성", .fr: "Dictée Apple"],
+        "eng_qwen": [.en: "Qwen3-ASR", .zhHans: "千问 ASR", .ja: "Qwen3-ASR", .ko: "Qwen3-ASR", .fr: "Qwen3-ASR"],
+        "eng_sensevoice": [.en: "SenseVoice", .zhHans: "SenseVoice", .ja: "SenseVoice", .ko: "SenseVoice", .fr: "SenseVoice"],
+        "eng_groq": [.en: "Groq", .zhHans: "Groq", .ja: "Groq", .ko: "Groq", .fr: "Groq"],
+        "eng_lan": [.en: "LAN ASR", .zhHans: "局域网模型", .ja: "LAN モデル", .ko: "LAN 모델", .fr: "ASR LAN"],
+        "eng_cloud": [.en: "Cloud ASR", .zhHans: "云端接口", .ja: "クラウド ASR", .ko: "클라우드 ASR", .fr: "ASR Cloud"],
+
+        // Localized Recognition Language Chips
+        "rec_lang_zh": [.en: "Chinese", .zhHans: "中文", .ja: "中国語", .ko: "중국어", .fr: "Chinois"],
+        "rec_lang_en": [.en: "English", .zhHans: "英文", .ja: "英語", .ko: "영어", .fr: "Anglais"],
+        "rec_lang_ja": [.en: "Japanese", .zhHans: "日语", .ja: "日本語", .ko: "일본어", .fr: "Japonais"],
+        "rec_lang_ko": [.en: "Korean", .zhHans: "韩语", .ja: "韓国語", .ko: "한국어", .fr: "Coréen"],
+        "rec_lang_fr": [.en: "French", .zhHans: "法语", .ja: "フランス語", .ko: "프랑스어", .fr: "Français"],
+
+        // Permission Warnings (Menu Bar & Alerts)
+        "perm_ax_needed": [.en: "Accessibility Permission Needed", .zhHans: "需授予辅助功能权限", .ja: "アクセシビリティ権限が必要です", .ko: "손쉬운 사용 권한이 필요합니다", .fr: "Autorisation d'accessibilité requise"],
+        "perm_ax_grant": [.en: "Grant Accessibility Permission…", .zhHans: "前往授予辅助功能权限…", .ja: "アクセシビリティを許可…", .ko: "손쉬운 사용 권한 허용…", .fr: "Accorder l'accessibilité…"],
+        "perm_tap_inactive": [.en: "Hotkey Monitor Inactive — Check Accessibility", .zhHans: "热键监听未就绪 · 请检查辅助功能", .ja: "キー監視停止中 · 権限を確認", .ko: "단축키 감지 비활성 · 권한 확인", .fr: "Raccourci inactif · Vérifier l'accessibilité"],
+        "perm_mic_needed": [.en: "Microphone Permission Needed", .zhHans: "需授予麦克风权限", .ja: "マイク権限が必要です", .ko: "마이크 권한이 필요합니다", .fr: "Autorisation micro requise"],
+        "perm_mic_grant": [.en: "Grant Microphone Permission…", .zhHans: "前往授予麦克风权限…", .ja: "マイクを許可…", .ko: "마이크 권한 허용…", .fr: "Accorder le micro…"],
+        "perm_sr_needed": [.en: "Speech Recognition Permission Needed", .zhHans: "需授予语音识别权限", .ja: "音声認識権限が必要です", .ko: "음성 인식 권한이 필요합니다", .fr: "Autorisation dictée requise"],
+        "perm_sr_grant": [.en: "Grant Speech Recognition Permission…", .zhHans: "前往授予语音识别权限…", .ja: "音声認識を許可…", .ko: "음성 인식 권한 허용…", .fr: "Accorder la dictée…"],
+
+        // Draft Pad
+        "draft_hint": [.en: "Edit, delete, or press ⌘V to paste", .zhHans: "可直接编辑、删去，或 ⌘V 粘贴", .ja: "編集・削除または ⌘V で貼り付け", .ko: "편집·삭제 또는 ⌘V로 붙여넣기", .fr: "Éditer, supprimer ou ⌘V pour coller"],
+        "draft_delete": [.en: "Delete", .zhHans: "删去", .ja: "削除", .ko: "삭제", .fr: "Supprimer"],
+        "draft_copy": [.en: "Copy", .zhHans: "复制", .ja: "コピー", .ko: "복사", .fr: "Copier"],
+        "draft_copied": [.en: "Copied", .zhHans: "已复制", .ja: "コピー済み", .ko: "복사됨", .fr: "Copié"],
 
         // Menu Bar
         "menu_hold": [.en: "Hold", .zhHans: "按住", .ja: "長押し", .ko: "길게 누름", .fr: "Maintenir"],
         "menu_rec_lang": [.en: "Recognition Language", .zhHans: "听音语种", .ja: "認識言語", .ko: "인식 언어", .fr: "Langue de dictée"],
         "menu_ai_refine": [.en: "AI Refinement", .zhHans: "灵识纠错", .ja: "AI 保守補正", .ko: "AI 보수 교정", .fr: "Affinage IA"],
-        "menu_inbox": [.en: "Inbox & Clipboard", .zhHans: "青竹传音箱（点即复制）", .ja: "履歴・クリップボード", .ko: "기록·클립보드", .fr: "Historique & Copie"],
+        "menu_inbox": [.en: "Inbox & Clipboard", .zhHans: "青竹传音笺（点即复制）", .ja: "履歴・クリップボード", .ko: "기록·클립보드", .fr: "Historique & Copie"],
         "menu_clipboard_header": [.en: "Clipboard History", .zhHans: "── 剪贴板旧录（点即还原）──", .ja: "── クリップボード履歴 ──", .ko: "── 클립보드 기록 ──", .fr: "── Presse-papiers ──"],
-        "menu_open_inbox": [.en: "Open Full Inbox…", .zhHans: "展开完整传音箱…", .ja: "すべての履歴を開く…", .ko: "전체 기록 열기…", .fr: "Ouvrir tout…"],
+        "menu_open_inbox": [.en: "Open Full Inbox…", .zhHans: "展开完整传音笺…", .ja: "すべての履歴を開く…", .ko: "전체 기록 열기…", .fr: "Ouvrir tout…"],
         "menu_settings": [.en: "Settings…", .zhHans: "法器调校…", .ja: "設定…", .ko: "설정…", .fr: "Réglages…"],
         "menu_check_updates": [.en: "Check for Updates…", .zhHans: "查探新版…", .ja: "アップデート確認…", .ko: "업데이트 확인…", .fr: "Mises à jour…"],
         "menu_about": [.en: "About VoiceInput", .zhHans: "关于青竹传音符", .ja: "VoiceInput について", .ko: "VoiceInput 정보", .fr: "À propos"],
@@ -169,8 +200,8 @@ public enum L10n {
         "cmd_prereq": [.en: "Requires an AI API Key configured above (works even if daily AI Refinement is toggled off).", .zhHans: "前置：上方填好并保存大模型密钥即可使用（无需开启日常保守纠错）。", .ja: "前提：上で LLM API キーを保存してください（日常補正オフでも利用可）。", .ko: "조건: 위에서 LLM API 키만 저장하면 일상 교정이 꺼져 있어도 작동합니다.", .fr: "Requis : une clé API IA enregistrée ci-dessus (même si l'affinage est désactivé)."],
 
         // Inbox Tab
-        "inbox_eyebrow": [.en: "INBOX & CLIPBOARD", .zhHans: "青竹传音箱", .ja: "受信箱・履歴", .ko: "인박스·클립보드", .fr: "BOÎTE VOCALE"],
-        "inbox_title": [.en: "Transcript Inbox", .zhHans: "传音箱与剪贴板", .ja: "受信箱", .ko: "인박스", .fr: "Boîte Vocale"],
+        "inbox_eyebrow": [.en: "INBOX & CLIPBOARD", .zhHans: "青竹传音笺", .ja: "受信箱・履歴", .ko: "인박스·클립보드", .fr: "BOÎTE VOCALE"],
+        "inbox_title": [.en: "Transcript Inbox", .zhHans: "传音笺与剪贴板", .ja: "受信箱", .ko: "인박스", .fr: "Boîte Vocale"],
         "inbox_sub": [.en: "View Raw vs. Final text or restore any previous clipboard entry.", .zhHans: "原文与终版对照留存，历史剪贴板一键还原。", .ja: "原文と確定文の比較、クリップボード履歴の復元。", .ko: "원본·최종본 비교 및 이전 클립보드 원클릭 복원.", .fr: "Comparez brut et final, ou restaurez le presse-papiers."],
         "inbox_seg_tx": [.en: "Transcripts", .zhHans: "转写记录", .ja: "文字起こし", .ko: "받아쓰기", .fr: "Transcriptions"],
         "inbox_seg_clip": [.en: "Clipboard", .zhHans: "剪贴板历史", .ja: "クリップボード", .ko: "클립보드", .fr: "Presse-papiers"],
@@ -227,6 +258,9 @@ public enum L10n {
         "checking_updates": [.en: "Checking GitHub…", .zhHans: "查探新版中…", .ja: "確認中…", .ko: "확인 중…", .fr: "Vérification…"],
         "up_to_date": [.en: "Up to date", .zhHans: "已是最新版本", .ja: "最新です", .ko: "최신 버전입니다", .fr: "À jour"],
         "open_release": [.en: "Download Update", .zhHans: "下载新版", .ja: "ダウンロード", .ko: "업데이트 다운로드", .fr: "Télécharger"],
+        "btn_later": [.en: "Later", .zhHans: "稍后", .ja: "あとで", .ko: "나중에", .fr: "Plus tard"],
+        "update_failed": [.en: "Unable to reach GitHub right now", .zhHans: "暂无法连接 GitHub，请稍后再试", .ja: "GitHub に接続できません", .ko: "GitHub에 연결할 수 없습니다", .fr: "Impossible de joindre GitHub"],
+        "update_avail_title": [.en: "New Version Available", .zhHans: "发现新版本", .ja: "新しいバージョンがあります", .ko: "새 버전이 있습니다", .fr: "Nouvelle version disponible"],
         "update_sub": [.en: "Check GitHub Releases for new versions.", .zhHans: "从 GitHub Releases 检查最新安装包。", .ja: "GitHub Releases から最新版を確認。", .ko: "GitHub Releases에서 최신 버전을 확인합니다.", .fr: "Vérifier les nouvelles versions sur GitHub."]
     ]
 }
