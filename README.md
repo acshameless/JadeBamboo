@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# VoiceInput · 青竹传音符
+# VoiceInput · 青竹传音笺
 
 Ultra-fast, privacy-first push-to-talk voice input for **macOS 14+** (SwiftUI / AppKit) and **Windows 10/11** (.NET 8 WPF).
 
@@ -32,7 +32,7 @@ Hold **`Fn`** (or your chosen Push-to-Talk key such as **`Right ⌥`** / **`Righ
 - **Smart Punctuation, Auto-Enter & Floating Draft Pad**:
   - Zero-latency tone/pause punctuation (`SmartPunctuator`) and instant local tech-term correction (`Python`, `JSON`, `Markdown`, `GitHub`, `DeepSeek`, etc.) even when LLM is disabled.
   - Optional **Auto-Press Enter** after pasting into external input fields (automatically disabled inside VoiceInput or non-text elements, copying to clipboard only).
-  - Hover-to-edit **Floating Draft Pad (青竹传音符)** with 2.4s synced auto-dismiss + 50 searchable local history entries.
+  - Hover-to-edit **Floating Draft Pad (青竹传音笺)** with 2.4s synced auto-dismiss + 100 searchable local history entries & clipboard history.
 - **Conservative LLM Refinement (Optional, Off by Default)**:
   - OpenAI-compatible `/chat/completions` (DeepSeek, Gemini, OpenAI, Ollama, Custom) with a strict conservative prompt, runtime anti-rewrite guard, and **0ms LRU cache** for repeated phrases.
 

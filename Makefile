@@ -21,6 +21,9 @@ build:
 	@mkdir -p "$(MACOS_DIR)" "$(RESOURCES_DIR)"
 	@cp "$(EXECUTABLE)" "$(MACOS_DIR)/$(APP_NAME)"
 	@cp Resources/Info.plist "$(CONTENTS_DIR)/Info.plist"
+	@GIT_SHA=$$(git rev-parse --short HEAD 2>/dev/null || echo dev); \
+		/usr/libexec/PlistBuddy -c "Set :CFBundleGitCommit $$GIT_SHA" "$(CONTENTS_DIR)/Info.plist" 2>/dev/null || \
+		/usr/libexec/PlistBuddy -c "Add :CFBundleGitCommit string $$GIT_SHA" "$(CONTENTS_DIR)/Info.plist"
 	@cp Resources/AppIcon.icns "$(RESOURCES_DIR)/AppIcon.icns"
 	@cp LICENSE "$(RESOURCES_DIR)/LICENSE"
 	@chmod +x "$(MACOS_DIR)/$(APP_NAME)"

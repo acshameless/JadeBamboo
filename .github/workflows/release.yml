@@ -102,6 +102,9 @@ jobs:
           make build
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${MARKETING_VERSION}" build/VoiceInput.app/Contents/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" build/VoiceInput.app/Contents/Info.plist
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleGitCommit ${SHORT_SHA}" build/VoiceInput.app/Contents/Info.plist 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleGitCommit string ${SHORT_SHA}" build/VoiceInput.app/Contents/Info.plist
           codesign --force --deep --sign - \
             --identifier com.voiceinput.app \
             --entitlements Resources/VoiceInput.entitlements \

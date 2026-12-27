@@ -120,7 +120,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     /// Clean, Apple-HIG menu bar hierarchy:
     /// 1. Live status & active engine summary (plus permission actions only when needed)
     /// 2. Daily quick actions: Language, 1-click AI Refinement toggle, Recent Dictations
-    /// 3. Direct top-level navigation: 青竹传音箱 (Inbox & Clipboard) and Settings… (⌘,)
+    /// 3. Direct top-level navigation: 青竹传音笺 (Inbox & Clipboard) and Settings… (⌘,)
     /// 4. About & Quit
     private func buildMenu() {
         statusMenuItem.isEnabled = false

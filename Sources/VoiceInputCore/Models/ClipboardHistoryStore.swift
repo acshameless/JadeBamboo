@@ -24,7 +24,7 @@ public extension Notification.Name {
     static let voiceInputClipboardHistoryDidChange = Notification.Name("VoiceInput.clipboardHistoryDidChange")
 }
 
-/// Persisted local Clipboard History (last 40 text items) integrated with 青竹传音箱 (Transcript Inbox).
+/// Persisted local Clipboard History (last 40 text items) integrated with 青竹传音笺 (Transcript Inbox).
 /// Automatically ignores concealed/transient password-manager pasteboard items and stores history in
 /// Application Support with owner-only (0600) permissions rather than plaintext UserDefaults prefs.
 public final class ClipboardHistoryStore: @unchecked Sendable {

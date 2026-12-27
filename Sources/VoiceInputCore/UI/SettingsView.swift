@@ -1154,25 +1154,25 @@ public struct AtelierSettingsRootView: View {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) {
-                            Text("\(t("brand_name")) v\(UpdateChecker.currentVersion)")
+                            Text("\(t("brand_name")) \(UpdateChecker.versionWithCommit)")
                                 .font(.system(size: 13.5, weight: .semibold))
-                            tagPill("GitHub Releases")
+                            tagPill("GitHub")
                         }
                         switch vm.updateStatus {
                         case .idle:
                             Text(t("update_sub")).font(.system(size: 11)).foregroundColor(.secondary)
                         case .checking:
                             Text(t("checking_updates")).font(.system(size: 11)).foregroundColor(.secondary)
-                        case .upToDate(let v):
-                            Text("\(t("up_to_date")) (v\(v))").font(.system(size: 11)).foregroundColor(statusGreen)
-                        case .updateAvailable(let latest, _, _):
-                            Text("v\(latest)").font(.system(size: 11, weight: .semibold)).foregroundColor(goldAccent)
+                        case .upToDate(let v, let commit):
+                            Text("\(t("up_to_date")) (v\(v) · \(commit))").font(.system(size: 11)).foregroundColor(statusGreen)
+                        case .updateAvailable(let latest, let commit, _, _):
+                            Text("v\(latest)\(commit.map { " (\($0))" } ?? "")").font(.system(size: 11, weight: .semibold)).foregroundColor(goldAccent)
                         case .failed(let msg):
                             Text(msg).font(.system(size: 11)).foregroundColor(.red)
                         }
                     }
                     Spacer()
-                    if case .updateAvailable(_, let url, _) = vm.updateStatus {
+                    if case .updateAvailable(_, _, let url, _) = vm.updateStatus {
                         primaryButton(t("open_release")) { vm.openUpdateRelease(url) }
                     } else {
                         Button(t("check_updates_btn")) { vm.checkForUpdates() }

@@ -598,11 +598,11 @@ public final class DictationSessionController {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(finalText, forType: .string)
                 }
-                self.onStatusMessage?("Focus changed — saved to 青竹传音箱")
+                self.onStatusMessage?("Focus changed — saved to 青竹传音笺")
                 if self.activeRecordingID == nil {
                     self.hud.showTemporaryNotice("Focus changed — cancelled")
                 }
-                self.onDraftFallback?(finalText, "窗口已切换，已存传音箱并复制")
+                self.onDraftFallback?(finalText, "窗口已切换，已存传音笺并复制")
                 self.removeSession(sessionID)
                 return
             }
@@ -706,11 +706,11 @@ public final class DictationSessionController {
                 )
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(finalText, forType: .string)
-                self.onStatusMessage?("Focus changed — saved to 青竹传音箱")
+                self.onStatusMessage?("Focus changed — saved to 青竹传音笺")
                 if self.activeRecordingID == nil {
                     self.hud.showTemporaryNotice("Focus changed — cancelled")
                 }
-                self.onDraftFallback?(finalText, "窗口已切换，已存传音箱并复制")
+                self.onDraftFallback?(finalText, "窗口已切换，已存传音笺并复制")
             case .failedCJKSwitch:
                 self.onStatusMessage?("Failed to switch CJK input source; paste cancelled")
                 if self.activeRecordingID == nil {

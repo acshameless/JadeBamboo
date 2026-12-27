@@ -289,13 +289,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self = self else { return }
             let status = await UpdateChecker.shared.checkForUpdates()
             switch status {
-            case .upToDate(let current):
-                self.hudPanel.showTemporarySuccess("\(L10n.t("up_to_date")) (v\(current))")
-            case .updateAvailable(let latest, let url, _):
+            case .upToDate(let current, let commit):
+                self.hudPanel.showTemporarySuccess("\(L10n.t("up_to_date")) (v\(current) · \(commit))")
+            case .updateAvailable(let latest, let remoteCommit, let url, _):
                 NSApp.activate(ignoringOtherApps: true)
                 let alert = NSAlert()
-                alert.messageText = "\(L10n.t("brand_name")) v\(latest) · \(L10n.t("update_avail_title"))"
-                alert.informativeText = "v\(UpdateChecker.currentVersion) → v\(latest)"
+                let remoteSuffix = remoteCommit.map { " (\($0))" } ?? ""
+                alert.messageText = "\(L10n.t("brand_name")) v\(latest)\(remoteSuffix) · \(L10n.t("update_avail_title"))"
+                alert.informativeText = "\(UpdateChecker.versionWithCommit) → v\(latest)\(remoteSuffix)"
                 alert.addButton(withTitle: L10n.t("open_release"))
                 alert.addButton(withTitle: L10n.t("btn_later"))
                 if alert.runModal() == .alertFirstButtonReturn {
@@ -312,13 +313,15 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showAboutPanel() {
         NSApp.activate(ignoringOtherApps: true)
         let credits = NSAttributedString(
-            string: "Hold Fn to dictate anywhere on macOS.\nStreaming Apple Speech Recognition + Optional LLM Refinement.\n\nhttps://github.com/acshameless/voice-input",
+            string: "\(L10n.t("brand_name")) · \(UpdateChecker.versionWithCommit)\n\(L10n.t("brand_sub"))\n\nhttps://voice.shameless.top\nhttps://github.com/acshameless/voice-input",
             attributes: [
                 .font: NSFont.systemFont(ofSize: 11),
                 .foregroundColor: NSColor.secondaryLabelColor
             ]
         )
         NSApp.orderFrontStandardAboutPanel(options: [
+            .applicationName: L10n.t("brand_name"),
+            .applicationVersion: UpdateChecker.versionWithCommit,
             .credits: credits
         ])
     }

@@ -40,7 +40,7 @@ public extension Notification.Name {
     static let voiceInputHistoryDidChange = Notification.Name("VoiceInput.historyDidChange")
 }
 
-/// Lightweight persisted store of recent dictations (default 100, user-configurable) for 青竹传音箱.
+/// Lightweight persisted store of recent dictations (default 100, user-configurable) for 青竹传音笺.
 public final class DictationHistoryStore: @unchecked Sendable {
     public static let shared = DictationHistoryStore()
     public static let defaultMaxRecords = 100

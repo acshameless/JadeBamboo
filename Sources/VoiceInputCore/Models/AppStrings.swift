@@ -42,7 +42,7 @@ public enum L10n {
 
     private static let table: [String: [AppUILanguage: String]] = [
         // Brand & Sidebar
-        "brand_name": [.en: "VoiceInput", .zhHans: "青竹传音符", .ja: "VoiceInput", .ko: "VoiceInput", .fr: "VoiceInput"],
+        "brand_name": [.en: "VoiceInput", .zhHans: "青竹传音笺", .ja: "VoiceInput", .ko: "VoiceInput", .fr: "VoiceInput"],
         "brand_sub": [.en: "VOICE ATELIER", .zhHans: "青竹小轩 · 念起成章", .ja: "音声アトリエ", .ko: "보이스 아틀리에", .fr: "ATELIER VOCAL"],
         "tab_engine": [.en: "Voice Engine", .zhHans: "传音法阵", .ja: "音声エンジン", .ko: "음성 엔진", .fr: "Moteur Vocal"],
         "tab_ai": [.en: "AI & Commands", .zhHans: "灵识精修", .ja: "AI 補正・指令", .ko: "AI 교정·명령", .fr: "IA & Commandes"],
@@ -91,7 +91,7 @@ public enum L10n {
         "menu_open_inbox": [.en: "Open Full Inbox…", .zhHans: "展开完整传音笺…", .ja: "すべての履歴を開く…", .ko: "전체 기록 열기…", .fr: "Ouvrir tout…"],
         "menu_settings": [.en: "Settings…", .zhHans: "法器调校…", .ja: "設定…", .ko: "설정…", .fr: "Réglages…"],
         "menu_check_updates": [.en: "Check for Updates…", .zhHans: "查探新版…", .ja: "アップデート確認…", .ko: "업데이트 확인…", .fr: "Mises à jour…"],
-        "menu_about": [.en: "About VoiceInput", .zhHans: "关于青竹传音符", .ja: "VoiceInput について", .ko: "VoiceInput 정보", .fr: "À propos"],
+        "menu_about": [.en: "About VoiceInput", .zhHans: "关于青竹传音笺", .ja: "VoiceInput について", .ko: "VoiceInput 정보", .fr: "À propos"],
         "menu_quit": [.en: "Quit VoiceInput", .zhHans: "收起退出", .ja: "終了", .ko: "종료", .fr: "Quitter"],
         "menu_empty": [.en: "No records yet", .zhHans: "尚无传音记录", .ja: "履歴なし", .ko: "기록 없음", .fr: "Aucun enregistrement"],
 

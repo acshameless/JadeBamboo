@@ -742,7 +742,7 @@ final class VoiceInputTests: XCTestCase {
         controller.handleFnDown()
         await controller.handleFnUp()?.value
 
-        XCTAssertEqual(injector.injectedTexts, ["Python."])
+        XCTAssertEqual(injector.injectedTexts, ["Python"])
         XCTAssertEqual(hud.refiningShownCount, 1)
         XCTAssertEqual(controller.state, .idle)
     }
@@ -1057,7 +1057,7 @@ final class VoiceInputTests: XCTestCase {
 
         // Session 1 (App A) saw focus change -> saved safely to Draft Pad without pasting into App B
         // Session 2 (App B) stayed focused -> pasted cleanly into App B!
-        XCTAssertEqual(injector.injectedTexts, ["精修完成。"])
+        XCTAssertEqual(injector.injectedTexts, ["精修完成"])
         XCTAssertTrue(draftFallbacks.contains(where: { $0.1.contains("窗口已切换") }))
         XCTAssertEqual(controller.state, .idle)
         XCTAssertEqual(controller.activeSessionCount, 0)

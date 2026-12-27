@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Compact, always-available Atelier Draft Pad ("青竹传音符").
+/// Compact, always-available Atelier Draft Pad ("青竹传音笺").
 /// Automatically appears when the user switches windows mid-transcription (so text is NEVER lost),
 /// and can also be summoned anytime from the Menu Bar to view, edit, or re-copy the latest transcript.
 @MainActor
