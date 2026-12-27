@@ -564,75 +564,142 @@
       max-width: 48ch;
     }
 
-    /* Circular Five-Element Formation (五行流转圆形阵图) */
-    .wuxing-circle-layout {
-      display: grid;
-      grid-template-columns: minmax(280px, 440px) 1fr;
-      gap: 48px;
-      align-items: center;
+    /* Xianxia Panoramic Interlude Banner (between #atelier and #craft) */
+    .xianxia-interlude {
+      position: relative;
+      background: radial-gradient(ellipse at 50% 50%, #0F3D33 0%, #07221C 68%, #041512 100%);
+      border-top: 1px solid rgba(223, 186, 114, 0.36);
+      border-bottom: 1px solid rgba(223, 186, 114, 0.36);
+      padding: 64px 0;
+      overflow: hidden;
+      text-align: center;
+    }
+    .interlude-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 40px;
+      border: 1px solid rgba(223, 186, 114, 0.35);
+      background: rgba(6, 28, 23, 0.55);
+      backdrop-filter: blur(6px);
+    }
+    .interlude-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.32em;
+      color: var(--gold-bright);
+      margin-bottom: 14px;
+      opacity: 0.9;
+    }
+    .interlude-verse {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ivory);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .interlude-sub {
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      color: var(--ivory-muted);
+    }
+    .interlude-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.34;
     }
 
-    .wuxing-emblem {
+    /* Circular Five-Element Orbital Diagram (五行流转 · 星环图文合一) */
+    .wuxing-radial-stage {
       position: relative;
+      max-width: 980px;
+      margin: 0 auto;
+      min-height: 540px;
+      display: grid;
+      grid-template-columns: 1fr 310px 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 20px 32px;
+      align-items: center;
+    }
+    .wuxing-center-hub {
+      grid-column: 2;
+      grid-row: 1 / span 3;
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
     }
-
-    .wuxing-emblem img {
-      width: 100%;
-      max-width: 420px;
+    .wuxing-center-hub::before {
+      content: "";
+      position: absolute;
+      width: 332px;
+      height: 332px;
+      border-radius: 50%;
+      border: 1px dashed rgba(198, 154, 75, 0.52);
+      animation: wardSpinSlow 60s linear infinite;
+      pointer-events: none;
+    }
+    .wuxing-center-hub img {
+      width: 296px;
+      height: 296px;
       aspect-ratio: 1 / 1;
       object-fit: cover;
       border-radius: 50%;
-      border: 1px solid rgba(198, 154, 75, 0.42);
-      box-shadow: 0 22px 54px rgba(11, 46, 38, 0.12);
+      border: 2px solid rgba(198, 154, 75, 0.55);
+      box-shadow: 0 22px 54px rgba(11, 46, 38, 0.16);
+      position: relative;
+      z-index: 1;
     }
-
-    .wuxing-orbit-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
     .wuxing-node {
-      display: grid;
-      grid-template-columns: 40px 1fr;
-      gap: 14px;
-      align-items: start;
-      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
       border-radius: 10px;
       background-color: var(--parchment-tint);
-      border: 1px solid var(--line-light);
+      border: 1px solid rgba(198, 154, 75, 0.32);
     }
+    .wuxing-node.n-gold  { grid-column: 2; grid-row: 1; margin-bottom: 336px; display: none; }
+    .wuxing-top-node {
+      max-width: 340px;
+      margin: 0 auto 24px;
+    }
+    .wuxing-node.pos-tl { grid-column: 1; grid-row: 1; text-align: right; flex-direction: row-reverse; }
+    .wuxing-node.pos-tr { grid-column: 3; grid-row: 1; }
+    .wuxing-node.pos-bl { grid-column: 1; grid-row: 3; text-align: right; flex-direction: row-reverse; }
+    .wuxing-node.pos-br { grid-column: 3; grid-row: 3; }
 
     .wuxing-seal {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-display);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--ivory);
       background-color: var(--emerald);
       border: 1px solid var(--gold);
       flex-shrink: 0;
     }
-
     .wuxing-node h3 {
-      font-size: var(--text-body);
+      font-size: 0.96rem;
       font-weight: 600;
       color: var(--ink);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
-
     .wuxing-node p {
-      font-size: var(--text-sm);
+      font-size: 0.84rem;
       color: var(--ink-muted);
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     /* Static borderless calligraphic inscriptions blended into the Hero artwork */
@@ -674,28 +741,67 @@
       transition: height 80ms linear, opacity 180ms var(--ease-out);
     }
 
-    /* Protective Formation Ward Section (禁制护持大阵) */
-    .privacy-ward-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 48px;
-      align-items: center;
+    /* Protective Formation Ward Section — 四象镇守 · 图文合一 */
+    .ward-sanctuary {
+      background: radial-gradient(circle at 50% 52%, #103F35 0%, #07221C 68%, #041612 100%);
+      border-top: 1px solid rgba(223, 186, 114, 0.35);
+      border-bottom: 1px solid rgba(223, 186, 114, 0.35);
+      padding: 88px 0;
+      color: var(--ivory);
     }
-    .ward-visual {
-      background: radial-gradient(circle at 50% 50%, #103F35 0%, #07221C 72%, #051814 100%);
-      border: 1px solid rgba(223, 186, 114, 0.42);
-      border-radius: 14px;
-      padding: 24px;
+    .ward-sanctuary .salon-head {
+      text-align: center;
+      margin: 0 auto 44px;
+    }
+    .ward-sanctuary .salon-head h2 {
+      color: var(--ivory);
+    }
+    .ward-sanctuary .salon-head p {
+      color: var(--ivory-muted);
+    }
+    .ward-radial-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px 1fr;
+      grid-template-rows: auto auto;
+      gap: 28px 34px;
+      align-items: center;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .ward-center-svg {
+      grid-column: 2;
+      grid-row: 1 / span 2;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 24px 56px rgba(7, 34, 28, 0.28);
     }
-    .ward-visual svg {
+    .ward-center-svg svg {
       width: 100%;
-      max-width: 320px;
+      max-width: 296px;
       height: auto;
+    }
+    .ward-pillar {
+      padding: 18px 20px;
+      border: 1px solid rgba(223, 186, 114, 0.28);
+      border-radius: 10px;
+      background: rgba(6, 26, 22, 0.62);
+    }
+    .ward-pillar.p-tl { grid-column: 1; grid-row: 1; text-align: right; }
+    .ward-pillar.p-tr { grid-column: 3; grid-row: 1; text-align: left; }
+    .ward-pillar.p-bl { grid-column: 1; grid-row: 2; text-align: right; }
+    .ward-pillar.p-br { grid-column: 3; grid-row: 2; text-align: left; }
+    .ward-pillar h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+    .ward-pillar p {
+      font-size: 0.86rem;
+      color: var(--ivory-muted);
+      line-height: 1.55;
     }
     @keyframes wardSpinSlow {
       from { transform: rotate(0deg); }
@@ -708,17 +814,37 @@
     .ward-ring-outer { transform-origin: 160px 160px; animation: wardSpinSlow 48s linear infinite; }
     .ward-ring-inner { transform-origin: 160px 160px; animation: wardSpinReverse 32s linear infinite; }
     .ward-caption {
-      margin-top: 12px;
+      margin-top: 10px;
       font-family: var(--font-display);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       letter-spacing: 0.24em;
       color: var(--gold-bright);
-      opacity: 0.88;
+      opacity: 0.86;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
       .hero-tri-overlay { display: none; }
-      .wuxing-circle-layout, .privacy-ward-grid { grid-template-columns: 1fr; }
+      .wuxing-radial-stage, .ward-radial-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        min-height: auto;
+      }
+      .wuxing-center-hub, .ward-center-svg {
+        grid-column: 1;
+        grid-row: 1;
+        margin-bottom: 12px;
+      }
+      .wuxing-node.pos-tl, .wuxing-node.pos-tr, .wuxing-node.pos-bl, .wuxing-node.pos-br {
+        grid-column: 1;
+        grid-row: auto;
+        text-align: left;
+        flex-direction: row;
+      }
+      .ward-pillar.p-tl, .ward-pillar.p-tr, .ward-pillar.p-bl, .ward-pillar.p-br {
+        grid-column: 1;
+        grid-row: auto;
+        text-align: left;
+      }
     }
 
     /* Privacy & Direct Install */
@@ -1147,6 +1273,24 @@
       </div>
     </section>
 
+    <section class="xianxia-interlude" aria-label="青竹剑意序章">
+      <svg class="interlude-bg-svg" viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="600" cy="140" r="220" stroke="#C69A4B" stroke-width="0.9" stroke-dasharray="8 8"/>
+        <circle cx="600" cy="140" r="160" stroke="#E5C881" stroke-width="0.7" stroke-opacity="0.65"/>
+        <line x1="80" y1="140" x2="360" y2="140" stroke="#C69A4B" stroke-width="0.8"/>
+        <line x1="840" y1="140" x2="1120" y2="140" stroke="#C69A4B" stroke-width="0.8"/>
+        <path d="M140 260 C160 190 155 110 175 20" stroke="#2E8B63" stroke-width="2" stroke-opacity="0.7"/>
+        <path d="M1060 260 C1040 190 1045 110 1025 20" stroke="#2E8B63" stroke-width="2" stroke-opacity="0.7"/>
+      </svg>
+      <div class="container">
+        <div class="interlude-inner">
+          <span class="interlude-tag" data-i18n="interlude_tag">青竹蜂云 · 灵台传音</span>
+          <p class="interlude-verse" data-i18n="interlude_verse">七十二柄青竹剑，化作灵台一缕音</p>
+          <p class="interlude-sub" data-i18n="interlude_sub">以声代笔，念起成章；虽凡人之器，自有洞府之妙。</p>
+        </div>
+      </div>
+    </section>
+
     <section class="salon" id="craft">
       <div class="container">
         <div class="salon-head">
@@ -1177,70 +1321,73 @@
 
     <section class="salon">
       <div class="container">
-        <div class="salon-head">
-          <h2 data-i18n="pipe_title">Five-Element Acoustic Pipeline</h2>
-          <p data-i18n="pipe_sub">Pre-warmed audio graphs, SIMD DSP enhancement, parallel inference, and fail-closed focus safety.</p>
+        <div class="salon-head" style="text-align:center; margin: 0 auto 36px;">
+          <h2 data-i18n="pipe_title">五行流转，瞬息落字</h2>
+          <p data-i18n="pipe_sub">五道法诀环环相生，疾如电光，稳如磐石。</p>
         </div>
 
-        <div class="wuxing-circle-layout">
-          <div class="wuxing-emblem">
+        <div class="wuxing-node wuxing-top-node">
+          <span class="wuxing-seal">金</span>
+          <div>
+            <h3 data-i18n="p1_t">金 · 启阵</h3>
+            <p data-i18n="p1_b">按诀 16ms 唤出墨玉胶囊，ESC 随时撤回。</p>
+          </div>
+        </div>
+
+        <div class="wuxing-radial-stage">
+          <div class="wuxing-node pos-tl">
+            <span class="wuxing-seal">土</span>
+            <div>
+              <h3 data-i18n="p5_t">土 · 落字</h3>
+              <p data-i18n="p5_b">无痕粘贴、密码框拦截，按应用回车。</p>
+            </div>
+          </div>
+
+          <div class="wuxing-center-hub">
             <img src="assets/wuxing-array.jpg" alt="五行流转圆形阵图" loading="lazy">
           </div>
-          <div class="wuxing-orbit-list">
-            <div class="wuxing-node">
-              <span class="wuxing-seal">金</span>
-              <div>
-                <h3 data-i18n="p1_t">金 · 启阵捕获</h3>
-                <p data-i18n="p1_b">任意自定义键或双击连录，16ms 唤出墨玉胶囊，ESC 随时收诀撤回。</p>
-              </div>
+
+          <div class="wuxing-node pos-tr">
+            <span class="wuxing-seal">木</span>
+            <div>
+              <h3 data-i18n="p2_t">木 · 滤声</h3>
+              <p data-i18n="p2_b">vDSP 净音增益，18 维本机声纹去噪。</p>
             </div>
-            <div class="wuxing-node">
-              <span class="wuxing-seal">木</span>
-              <div>
-                <h3 data-i18n="p2_t">木 · 洗髓滤声</h3>
-                <p data-i18n="p2_b">零分配 16 kHz 采音、80 Hz 除嗡、防削波增益与本机声纹净音，去噪留真。</p>
-              </div>
+          </div>
+
+          <div class="wuxing-node pos-bl">
+            <span class="wuxing-seal">火</span>
+            <div>
+              <h3 data-i18n="p4_t">火 · 淬炼</h3>
+              <p data-i18n="p4_b">单位规整去废话，可选目标语种转译。</p>
             </div>
-            <div class="wuxing-node">
-              <span class="wuxing-seal">水</span>
-              <div>
-                <h3 data-i18n="p3_t">水 · 灵枢转译</h3>
-                <p data-i18n="p3_b">千问 MLX、常驻 Whisper 与内网算力灵活流转，未就绪时自动回退不断流。</p>
-              </div>
-            </div>
-            <div class="wuxing-node">
-              <span class="wuxing-seal">火</span>
-              <div>
-                <h3 data-i18n="p4_t">火 · 神识淬炼</h3>
-                <p data-i18n="p4_b">确定性单位规整、去口语废话、可选目标语种转译与 0ms 灵识缓存。</p>
-              </div>
-            </div>
-            <div class="wuxing-node">
-              <span class="wuxing-seal">土</span>
-              <div>
-                <h3 data-i18n="p5_t">土 · 无痕落字</h3>
-                <p data-i18n="p5_b">密码框禁制硬拦截、无痕剪贴板标记与按应用自动回车，稳妥归位。</p>
-              </div>
+          </div>
+
+          <div class="wuxing-node pos-br">
+            <span class="wuxing-seal">水</span>
+            <div>
+              <h3 data-i18n="p3_t">水 · 转译</h3>
+              <p data-i18n="p3_b">千问 MLX 与 Whisper 离线流转，自动回退。</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="salon" id="privacy">
+    <section class="ward-sanctuary" id="privacy">
       <div class="container">
-        <div class="salon-head" style="margin-bottom: 32px;">
+        <div class="salon-head">
           <h2 data-i18n="priv_title">禁制护持，寸息不泄</h2>
-          <p data-i18n="priv_sub">以护府大阵守方寸洞府：本机优先、零遥测、无隐蔽上传，私语绝不越界半分。</p>
+          <p data-i18n="priv_sub">四象禁制镇守洞府，本机优先、零遥测，私语绝不越界半分。</p>
         </div>
-        <div class="privacy-ward-grid">
-          <ul class="clean-list">
-            <li data-i18n-html="priv_1"><strong>【玄金锁钥禁】密码框硬拦截</strong>：遇 macOS 安全输入、密码框、1Password、Bitwarden、KeePassXC 与钥匙串，禁制自启、即刻闭阵拒录且不留片字缓存。</li>
-            <li data-i18n-html="priv_2"><strong>【无痕隐息阵】剪贴板无痕与五分归眠</strong>：临时粘贴自带无痕标记，不扰剪贴板工具；静默待机仅占 ~<strong>35 MB 内存 / 0% CPU</strong>，本地模型闲置五分钟自动归眠释灵。</li>
-            <li data-i18n-html="priv_3"><strong>【灵识封存阵】声纹词库独存本机</strong>：18 维声纹印记、个人词库与 15 种方言偏好皆深封本机，绝不上云（向大模型附带词库默认关闭）。</li>
-            <li data-i18n-html="priv_4"><strong>【双印验真诀】系统密匣与双码验真</strong>：密钥深锁系统钥匙串 / Windows DPAPI 并强制 HTTPS；更新校验兼核 Release Tag、Git Commit 与 SHA-256。</li>
-          </ul>
-          <div class="ward-visual" aria-hidden="true">
+
+        <div class="ward-radial-grid">
+          <div class="ward-pillar p-tl">
+            <h3 data-i18n="w1_t">玄金锁钥禁</h3>
+            <p data-i18n="w1_b">密码框、钥匙串与凭据库自动闭阵，拒录且零缓存。</p>
+          </div>
+
+          <div class="ward-center-svg" aria-hidden="true">
             <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <radialGradient id="wardGlow" cx="50%" cy="50%" r="50%">
@@ -1268,7 +1415,6 @@
                 <polygon points="160,68 240,114 240,206 160,252 80,206 80,114" stroke-width="1.2" stroke-opacity="0.65"/>
                 <circle cx="160" cy="160" r="68" stroke-width="1.6"/>
               </g>
-              <!-- Center Sealed Jade-Gold Talisman Core -->
               <rect x="134" y="114" width="52" height="92" rx="6" fill="#0B2E26" stroke="#E5C881" stroke-width="2"/>
               <rect x="140" y="120" width="40" height="80" rx="3" stroke="#C69A4B" stroke-width="1" stroke-opacity="0.6"/>
               <line x1="160" y1="132" x2="160" y2="188" stroke="#FAF3E0" stroke-width="2.5" stroke-linecap="round"/>
@@ -1278,6 +1424,21 @@
               <circle cx="160" cy="160" r="3.5" fill="#E5C881"/>
             </svg>
             <div class="ward-caption" data-i18n="ward_caption">颠倒五行 · 护府禁制大阵</div>
+          </div>
+
+          <div class="ward-pillar p-tr">
+            <h3 data-i18n="w2_t">无痕隐息阵</h3>
+            <p data-i18n="w2_b">临时粘贴无痕标记，待机 ~35 MB、闲置五分自动归眠。</p>
+          </div>
+
+          <div class="ward-pillar p-bl">
+            <h3 data-i18n="w3_t">灵识封存阵</h3>
+            <p data-i18n="w3_b">18 维声纹、词库与 15 种口音独存本机，绝不上云。</p>
+          </div>
+
+          <div class="ward-pillar p-br">
+            <h3 data-i18n="w4_t">双印验真诀</h3>
+            <p data-i18n="w4_b">密钥深锁系统密匣，更新双核 Git Commit 与 SHA-256。</p>
           </div>
         </div>
       </div>
@@ -1407,11 +1568,18 @@
           f4_body: '100–500 searchable dictation records and 40 clipboard entries live directly in the menu bar, paired with highlight-and-Tab voice rewrite and target-language translation.',
           pipe_title: 'Five-Element Acoustic Pipeline',
           pipe_sub: 'Five tightly tuned stages from key-down to text delivery — fast, deterministic, and fail-closed.',
-          p1_t: 'Metal · Instant Capture', p1_b: 'Any custom key or double-tap hands-free opens the 3-section capsule in 16ms; ESC cancels cleanly anytime.',
-          p2_t: 'Wood · vDSP & Voiceprint', p2_b: 'Zero-alloc 16 kHz PCM, 80 Hz high-pass, peak-safe AGC, hysteresis VAD, and 18-D local voiceprint filtering.',
-          p3_t: 'Water · Local / LAN ASR', p3_b: 'Built-in Qwen3-ASR (MLX), resident Metal Whisper, LAN GPU node, or cloud API with automatic fallback.',
-          p4_t: 'Fire · Polish & Units', p4_b: 'Deterministic unit normalization, filler-word cleanup, optional auto-translation, and 0ms LRU cache.',
-          p5_t: 'Earth · Transient Inject', p5_b: 'Password-field hard block, transient clipboard tags (zero history pollution), CJK-safe paste, and per-app Auto-Enter.',
+          interlude_tag: 'JADE BAMBOO · SPIRIT VOICE',
+          interlude_verse: 'Seventy-Two Jade Blades, Distilled into One Whisper',
+          interlude_sub: 'Speak instead of typing — calm as bamboo, swift as thought.',
+          w1_t: 'Password Vault Ward', w1_b: 'Hard-blocks macOS Secure Input, password boxes, 1Password & Keychain.',
+          w2_t: 'Transient & Auto-Sleep', w2_b: 'Zero clipboard-history leak; ~35 MB idle RAM & 5-min model sleep.',
+          w3_t: 'On-Device Voiceprint', w3_b: '18-D speaker voiceprint, vocabulary & 15 accents stay strictly local.',
+          w4_t: 'OS Keychain & SHA-256', w4_b: 'Encrypted in Keychain / DPAPI; releases verify Git commit & SHA-256.',
+          p1_t: 'Metal · Capture', p1_b: 'Custom hotkey opens the capsule in 16ms; ESC cancels anytime.',
+          p2_t: 'Wood · Filter', p2_b: 'vDSP denoise & AGC + 18-D on-device speaker voiceprint.',
+          p3_t: 'Water · Decode', p3_b: 'Qwen3-ASR (MLX) & Whisper offline with automatic fallback.',
+          p4_t: 'Fire · Refine', p4_b: 'Unit formatting, filler cleanup & optional target translation.',
+          p5_t: 'Earth · Deliver', p5_b: 'Transient paste, password guard & per-app Auto-Enter.',
           priv_title: 'Strict Privacy & Password-Field Guard',
           priv_sub: 'Local-first by default — zero telemetry, hard password-box protection, zero hidden uploads.',
           priv_1: '<strong>Password Box &amp; Vault Hard Guard</strong>: Automatically refuses recording and caching inside macOS Secure Input, password fields, 1Password, Bitwarden, KeePassXC, and Keychain.',
@@ -1488,11 +1656,18 @@
           f4_body: '传音符笺与剪贴板旧录皆纳于顶栏一指之间，百条记录点即复取；选中文字轻叩 Tab 即可凭言改写，省却繁复。',
           pipe_title: '五行流转，瞬息落字',
           pipe_sub: '从按诀启阵到落字成章，五道工序环环相扣，疾如电光而稳如磐石。',
-          p1_t: '金 · 启阵捕获', p1_b: '任意自定义键或双击连录，16ms 唤出五行墨玉胶囊，ESC 随时收诀撤回。',
-          p2_t: '木 · 洗髓滤声', p2_b: '零分配 16 kHz 采音、80 Hz 除嗡、防削波增益与本机声纹净音，去噪留真。',
-          p3_t: '水 · 灵枢转译', p3_b: '千问 MLX、常驻 Whisper 与内网算力灵活流转，未就绪时自动回退不断流。',
-          p4_t: '火 · 神识淬炼', p4_b: '确定性单位规整、去口语废话、可选目标语种转译与 0ms 灵识缓存。',
-          p5_t: '土 · 无痕落字', p5_b: '密码框禁制硬拦截、无痕剪贴板标记与按应用自动回车，稳妥归位。',
+          interlude_tag: '青竹蜂云 · 灵台传音',
+          interlude_verse: '七十二柄青竹剑，化作灵台一缕音',
+          interlude_sub: '以声代笔，念起成章；虽凡人之器，自有洞府之妙。',
+          w1_t: '玄金锁钥禁', w1_b: '密码框、钥匙串与凭据库自动闭阵，拒录且零缓存。',
+          w2_t: '无痕隐息阵', w2_b: '临时粘贴无痕标记，待机 ~35 MB、闲置五分自动归眠。',
+          w3_t: '灵识封存阵', w3_b: '18 维声纹、词库与 15 种口音独存本机，绝不上云。',
+          w4_t: '双印验真诀', w4_b: '密钥深锁系统密匣，更新双核 Git Commit 与 SHA-256。',
+          p1_t: '金 · 启阵', p1_b: '按诀 16ms 唤出墨玉胶囊，ESC 随时撤回。',
+          p2_t: '木 · 滤声', p2_b: 'vDSP 净音增益，18 维本机声纹去噪。',
+          p3_t: '水 · 转译', p3_b: '千问 MLX 与 Whisper 离线流转，自动回退。',
+          p4_t: '火 · 淬炼', p4_b: '单位规整去废话，可选目标语种转译。',
+          p5_t: '土 · 落字', p5_b: '无痕粘贴、密码框拦截，按应用回车。',
           priv_title: '禁制护持，寸息不泄',
           priv_sub: '本机优先、零遥测、无隐蔽上传，你的每一句私语皆止步于方寸洞府之内。',
           priv_1: '<strong>【玄金锁钥禁】密码框硬拦截</strong>：遇 macOS 安全输入、密码框、1Password、Bitwarden、KeePassXC 与钥匙串，禁制自启、即刻闭阵拒录且不留片字缓存。',
