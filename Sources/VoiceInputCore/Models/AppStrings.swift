@@ -45,10 +45,10 @@ public enum L10n {
         "brand_name": [.en: "JadeBamboo", .zhHans: "青竹传音笺", .ja: "青竹伝音箋", .ko: "청죽전음전", .fr: "JadeBamboo"],
         "brand_sub": [.en: "JADE VOICE SLIP", .zhHans: "青竹凝声 · 念起成章", .ja: "JadeBamboo · 伝音アトリエ", .ko: "JadeBamboo · 보이스 아틀리에", .fr: "ATELIER VOCAL"],
         "tab_engine": [.en: "Voice Engine", .zhHans: "传音法阵", .ja: "音声エンジン", .ko: "음성 엔진", .fr: "Moteur Vocal"],
-        "tab_ai": [.en: "AI & Commands", .zhHans: "神念润色", .ja: "AI 補正・指令", .ko: "AI 교정·명령", .fr: "IA & Commandes"],
+        "tab_ai": [.en: "AI & Commands", .zhHans: "神识润色", .ja: "AI 補正・指令", .ko: "AI 교정·명령", .fr: "IA & Commandes"],
         "tab_inbox": [.en: "Inbox", .zhHans: "传音符笺", .ja: "受信箱", .ko: "인박스", .fr: "Boîte Vocale"],
         "tab_prefs": [.en: "Preferences", .zhHans: "洞府御制", .ja: "環境設定", .ko: "환경설정", .fr: "Préférences"],
-        "sidebar_ai_on": [.en: "AI On", .zhHans: "神念开启", .ja: "AI オン", .ko: "AI 켜짐", .fr: "IA Active"],
+        "sidebar_ai_on": [.en: "AI On", .zhHans: "神识开启", .ja: "AI オン", .ko: "AI 켜짐", .fr: "IA Active"],
         "sidebar_direct": [.en: "Direct", .zhHans: "直出", .ja: "直接入力", .ko: "직접 입력", .fr: "Direct"],
 
         // Localized Engine Badges
@@ -85,7 +85,7 @@ public enum L10n {
         // Menu Bar
         "menu_hold": [.en: "Hold", .zhHans: "按住", .ja: "長押し", .ko: "길게 누름", .fr: "Maintenir"],
         "menu_rec_lang": [.en: "Recognition Language", .zhHans: "听音语种", .ja: "認識言語", .ko: "인식 언어", .fr: "Langue de dictée"],
-        "menu_ai_refine": [.en: "AI Refinement", .zhHans: "神念润色", .ja: "AI 保守補正", .ko: "AI 보수 교정", .fr: "Affinage IA"],
+        "menu_ai_refine": [.en: "AI Refinement", .zhHans: "神识润色", .ja: "AI 保守補正", .ko: "AI 보수 교정", .fr: "Affinage IA"],
         "menu_inbox": [.en: "Inbox & Clipboard", .zhHans: "传音符笺（点即复制）", .ja: "履歴・クリップボード", .ko: "기록·클립보드", .fr: "Historique & Copie"],
         "menu_clipboard_header": [.en: "Clipboard History", .zhHans: "── 剪贴板旧录（点即还原）──", .ja: "── クリップボード履歴 ──", .ko: "── 클립보드 기록 ──", .fr: "── Presse-papiers ──"],
         "menu_open_inbox": [.en: "Open Full Inbox…", .zhHans: "展开完整传音符笺…", .ja: "すべての履歴を開く…", .ko: "전체 기록 열기…", .fr: "Ouvrir tout…"],
@@ -98,7 +98,7 @@ public enum L10n {
         // HUD & Live Status
         "hud_listening": [.en: "Listening…", .zhHans: "聆听中…", .ja: "聞き取り中…", .ko: "듣는 중…", .fr: "Écoute…"],
         "hud_transcribing": [.en: "Transcribing…", .zhHans: "转写中…", .ja: "文字起こし中…", .ko: "변환 중…", .fr: "Transcription…"],
-        "hud_refining": [.en: "Refining…", .zhHans: "神念润色中…", .ja: "AI 補正中…", .ko: "AI 교정 중…", .fr: "Affinage…"],
+        "hud_refining": [.en: "Refining…", .zhHans: "神识润色中…", .ja: "AI 補正中…", .ko: "AI 교정 중…", .fr: "Affinage…"],
         "hud_locked": [.en: "🔒 Hands-Free · Tap key to finish", .zhHans: "🔒 免按连录 · 再按一次落字", .ja: "🔒 連続録音 · もう一度押して完了", .ko: "🔒 연속 녹음 · 다시 눌러 완료", .fr: "🔒 Continu · Appuyez pour finir"],
         "hud_tab_hint": [.en: "Listening… · Press Tab for AI Rewrite", .zhHans: "聆听中 · 按 Tab 切为指令改写", .ja: "聞き取り中 · Tab で指令モード", .ko: "듣는 중 · Tab으로 명령 모드", .fr: "Écoute · Tab pour réécriture"],
         "hud_cmd_mode": [.en: "✦ Command Mode · Speak instruction", .zhHans: "✦ 灵识指令 · 请说出改写要求", .ja: "✦ 指令モード · 指示を話してください", .ko: "✦ 명령 모드 · 지시어를 말하세요", .fr: "✦ Mode Commande · Dictez"],
@@ -179,8 +179,8 @@ public enum L10n {
         "scanning_lan": [.en: "Scanning…", .zhHans: "扫描中…", .ja: "スキャン中…", .ko: "스캔 중…", .fr: "Scan…"],
 
         // AI & Commands Tab
-        "ai_eyebrow": [.en: "AI REFINEMENT", .zhHans: "神念润色", .ja: "AI 補正", .ko: "AI 교정", .fr: "AFFINAGE IA"],
-        "ai_title": [.en: "AI Refinement & Commands", .zhHans: "神念润色与指令", .ja: "AI 補正と音声コマンド", .ko: "AI 교정 및 명령", .fr: "IA & Commandes"],
+        "ai_eyebrow": [.en: "AI REFINEMENT", .zhHans: "神识润色", .ja: "AI 補正", .ko: "AI 교정", .fr: "AFFINAGE IA"],
+        "ai_title": [.en: "AI Refinement & Commands", .zhHans: "神识润色与指令", .ja: "AI 補正と音声コマンド", .ko: "AI 교정 및 명령", .fr: "IA & Commandes"],
         "ai_sub": [
             .en: "Fix ASR typos and strip spoken filler words without altering intent; highlight + Tab to rewrite.",
             .zhHans: "修正同音错字与技术词、自动滤除口语废话；选中文本按 Tab 可语音改写。",
@@ -188,7 +188,7 @@ public enum L10n {
             .ko: "오인식 교정 및 말버릇·군더더기 제거, 선택 텍스트 음성 수정 지원.",
             .fr: "Corrige l'ASR et retire les tics de langage sans déformer le sens ; sélection + Tab pour réécrire."
         ],
-        "ai_toggle_title": [.en: "AI Refinement & Filler Cleanup", .zhHans: "开启神念润色", .ja: "AI 補正・フィラー除去", .ko: "AI 교정 및 군더더기 제거", .fr: "Affinage IA & Nettoyage"],
+        "ai_toggle_title": [.en: "AI Refinement & Filler Cleanup", .zhHans: "开启神识润色", .ja: "AI 補正・フィラー除去", .ko: "AI 교정 및 군더더기 제거", .fr: "Affinage IA & Nettoyage"],
         "ai_toggle_sub": [.en: "Fixes homophones, tech terms & punctuation, and trims filler words (um, uh, like, 嗯/那个).", .zhHans: "修错字、补标点，并自动去掉口语废话与语气词（嗯、啊、那个、就是说），保留原意。", .ja: "誤字・専門用語を修正し、えー・あの等のフィラーを除去。", .ko: "오타·전문용어 교정 및 음/그/어 같은 군더더기 제거.", .fr: "Corrige les termes techniques et supprime les hésitations orales."],
         "ai_privacy_title": [.en: "Include Local Vocabulary & Accent", .zhHans: "向大模型附带本机词库与口音", .ja: "ローカル語彙・アクセントを送信", .ko: "로컬 어휘·억양 전송", .fr: "Envoyer le vocabulaire local"],
         "ai_privacy_sub": [.en: "Off by default. Enable to send your custom terms and accent hint to your LLM.", .zhHans: "默认关闭；开启后才会随请求发送自定义词库与口音提示。", .ja: "既定オフ。有効時のみ語彙とアクセント情報を送信。", .ko: "기본 꺼짐. 켜면 사용자 어휘와 억양 힌트를 전송합니다.", .fr: "Désactivé par défaut. Inclut votre vocabulaire dans les requêtes LLM."],
@@ -237,7 +237,7 @@ public enum L10n {
         "pref_smart_app_t": [.en: "Smart Per-App Safety", .zhHans: "按应用防误发", .ja: "アプリ別安全制御", .ko: "앱별 자동 안전 제어", .fr: "Sécurité par app"],
         "pref_smart_app_s": [.en: "Skips Auto-Enter in Terminals, IDEs, and Docs; keeps instant send in Chat apps.", .zhHans: "终端、代码编辑器与文档自动关闭回车，聊天软件照常秒发。", .ja: "ターミナル・IDE・文書では自動 Enter を抑止。", .ko: "터미널·IDE·문서에서는 자동 Enter 차단, 채팅 앱만 즉시 전송.", .fr: "Désactive Entrée dans Terminal, IDE et éditeurs."],
         "pref_punct_t": [.en: "Smart Punctuation", .zhHans: "智能标点", .ja: "スマート句読点", .ko: "스마트 문장부호", .fr: "Ponctuation intelligente"],
-        "pref_punct_s": [.en: "Adds natural punctuation when AI refinement is off (skipped in Terminals & IDEs).", .zhHans: "关闭神念润色时自动补全句末与停顿标点（终端与代码编辑器自动跳过）。", .ja: "AI 補正オフ時に自然な句読点を自動付与（ターミナル・IDE では除外）。", .ko: "AI 교정이 꺼져 있을 때 자연스러운 문장부호를 자동 추가(터미널·IDE 제외).", .fr: "Ajoute une ponctuation naturelle hors IA (ignoré dans Terminal/IDE)."],
+        "pref_punct_s": [.en: "Adds natural punctuation when AI refinement is off (skipped in Terminals & IDEs).", .zhHans: "关闭神识润色时自动补全句末与停顿标点（终端与代码编辑器自动跳过）。", .ja: "AI 補正オフ時に自然な句読点を自動付与（ターミナル・IDE では除外）。", .ko: "AI 교정이 꺼져 있을 때 자연스러운 문장부호를 자동 추가(터미널·IDE 제외).", .fr: "Ajoute une ponctuation naturelle hors IA (ignoré dans Terminal/IDE)."],
         "pref_clip_t": [.en: "Capture System Clipboard History", .zhHans: "记录系统剪贴板历史", .ja: "システムクリップボードを記録", .ko: "시스템 클립보드 기록", .fr: "Historique du presse-papiers"],
         "pref_clip_s": [.en: "Saves prior non-concealed clipboard text before pasting (password managers are always skipped).", .zhHans: "粘贴前自动留存原有剪贴板文本至传音笺（密码管理器隐私内容始终跳过）。", .ja: "貼り付け前のクリップボード履歴を保存（パスワード管理アプリは除外）。", .ko: "붙여넣기 전 기존 클립보드 텍스트를 보관합니다(비밀번호 관리자 항목 제외).", .fr: "Enregistre le presse-papiers avant collage (mots de passe toujours ignorés)."],
         "pref_preview_t": [.en: "Dual-Stage Live Preview", .zhHans: "双阶段实时预览", .ja: "リアルタイム仮表示", .ko: "2단계 실시간 미리보기", .fr: "Aperçu en direct"],
