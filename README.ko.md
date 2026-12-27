@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# VoiceInput
+# 청죽전음전 · JadeBamboo
 
 **macOS 14+**(SwiftUI / AppKit) 및 **Windows 10/11**(.NET 8 WPF)용 초고속 프라이버시 푸시투토크(Push-to-Talk) 음성 입력기입니다.
 

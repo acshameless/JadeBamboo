@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# VoiceInput · 青竹传音笺
+# 青竹传音笺（JadeBamboo）
 
 为 **macOS 14+**（原生 SwiftUI / AppKit）与 **Windows 10/11**（原生 .NET 8 WPF）打造的极速、隐私优先语音输入法器。
 

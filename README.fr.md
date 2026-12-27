@@ -6,7 +6,7 @@
   <strong>Français</strong>
 </p>
 
-# VoiceInput
+# JadeBamboo · 青竹传音笺
 
 Dictée vocale push-to-talk ultra-rapide et respectueuse de la vie privée pour **macOS 14+** (SwiftUI / AppKit) et **Windows 10/11** (.NET 8 WPF).
 

@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# VoiceInput
+# 青竹伝音箋 · JadeBamboo
 
 **macOS 14+**（SwiftUI / AppKit）および **Windows 10/11**（.NET 8 WPF）向けの超高速・プライバシー重視プッシュトゥトーク音声入力アプリです。
 
