@@ -154,13 +154,15 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                 return
             }
 
-            // Pre-allocate a single reusable conversion buffer outside the real-time audio tap (zero heap mallocs per callback)
+            // Pre-allocate a reusable conversion buffer; dynamically grow if HAL delivers larger frames (e.g. 4800 @ 48kHz)
             let ratio = Self.targetSampleRate / inputFormat.sampleRate
-            let maxOutCapacity = AVAudioFrameCount(ceil(4096.0 * ratio)) + 64
-            guard let reusableConverted = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: maxOutCapacity) else {
+            let initialOutCapacity = AVAudioFrameCount(ceil(4800.0 * ratio)) + 128
+            guard var reusableConverted = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: initialOutCapacity) else {
                 self.failSession(sessionID, error: PCMAudioRecorderError.converterUnavailable, onError: onError)
                 return
             }
+
+            var didLogBufferCap = false
 
             inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
                 guard let self = self else { return }
@@ -177,31 +179,47 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                     }
                 }
 
-                reusableConverted.frameLength = 0
-                var consumed = false
-                var convError: NSError?
-                let status = converter.convert(to: reusableConverted, error: &convError) { _, outStatus in
-                    if consumed {
-                        outStatus.pointee = .noDataNow
-                        return nil
-                    }
-                    consumed = true
-                    outStatus.pointee = .haveData
-                    return buffer
+                // Ensure output buffer can hold the full converted input chunk without silent truncation
+                let neededCapacity = AVAudioFrameCount(ceil(Double(buffer.frameLength) * ratio)) + 128
+                if neededCapacity > reusableConverted.frameCapacity,
+                   let grown = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: neededCapacity) {
+                    reusableConverted = grown
                 }
 
-                guard status != .error, convError == nil,
-                      let int16Data = reusableConverted.int16ChannelData?[0] else { return }
+                var consumed = false
+                var ownedChunk: [Int16] = []
+                while true {
+                    reusableConverted.frameLength = 0
+                    var convError: NSError?
+                    let status = converter.convert(to: reusableConverted, error: &convError) { _, outStatus in
+                        if consumed {
+                            outStatus.pointee = .noDataNow
+                            return nil
+                        }
+                        consumed = true
+                        outStatus.pointee = .haveData
+                        return buffer
+                    }
 
-                let count = Int(reusableConverted.frameLength)
-                if count > 0 {
-                    // Copy synchronously into owned storage BEFORE leaving the tap callback so
-                    // reusing `reusableConverted` on the next CoreAudio buffer can never race.
-                    let ownedChunk = Array(UnsafeBufferPointer(start: int16Data, count: count))
+                    guard status != .error, convError == nil else { break }
+                    let count = Int(reusableConverted.frameLength)
+                    if count > 0, let int16Data = reusableConverted.int16ChannelData?[0] {
+                        ownedChunk.append(contentsOf: UnsafeBufferPointer(start: int16Data, count: count))
+                    }
+                    if status == .inputRanDry || status == .endOfStream || count == 0 {
+                        break
+                    }
+                }
+
+                if !ownedChunk.isEmpty {
+                    let count = ownedChunk.count
                     self.stateQueue.async {
                         guard self.activeSessionID == sessionID, self.isRecording else { return }
                         if self.pcmSamples.count + count <= Self.maxBufferedSamples {
                             self.pcmSamples.append(contentsOf: ownedChunk)
+                        } else if !didLogBufferCap {
+                            didLogBufferCap = true
+                            NSLog("VoiceInput: Reached 120s PCM buffer limit for session \(sessionID); capping further audio.")
                         }
                     }
                 }

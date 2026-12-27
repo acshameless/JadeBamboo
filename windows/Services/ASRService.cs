@@ -3,6 +3,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using VoiceInput.Models;
@@ -17,6 +18,7 @@ namespace VoiceInput.Services;
 public sealed class ASRService : IDisposable
 {
     public const string LocalModelFilename = "ggml-large-v3-turbo-q5_0.bin";
+    public const string ExpectedLocalModelSha256 = "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2";
     private readonly HttpClient _http = new(new SocketsHttpHandler
     {
         PooledConnectionLifetime = TimeSpan.FromMinutes(5),
@@ -126,6 +128,17 @@ public sealed class ASRService : IDisposable
                         await output.WriteAsync(buffer.AsMemory(0, read), ct);
                         received += read;
                         progress.Report((Math.Clamp((double)received / total, 0, 0.99), received / 1_048_576.0, total / 1_048_576.0));
+                    }
+                }
+
+                // Verify SHA-256 integrity against official ggerganov/whisper.cpp hash before accepting
+                await using (var verifyStream = File.OpenRead(tempPath))
+                {
+                    var hashBytes = await SHA256.HashDataAsync(verifyStream, ct);
+                    var actualSha = Convert.ToHexString(hashBytes).ToLowerInvariant();
+                    if (!string.Equals(actualSha, ExpectedLocalModelSha256, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidOperationException($"SHA-256 checksum mismatch from {src} (got {actualSha[..12]}…), trying next mirror.");
                     }
                 }
 
@@ -397,7 +410,7 @@ public sealed class ASRService : IDisposable
             || uri.Host.StartsWith("192.168.", StringComparison.Ordinal)
             || uri.Host.StartsWith("10.", StringComparison.Ordinal);
         if (uri.Scheme != Uri.UriSchemeHttps && !(uri.Scheme == Uri.UriSchemeHttp && isLocalOrLan))
-            throw new InvalidOperationException("Remote API URL must use HTTPS (HTTP is only allowed for localhost).");
+            throw new InvalidOperationException("Remote API URL must use HTTPS (HTTP is only allowed for localhost or private LAN endpoints).");
         return uri;
     }
 }

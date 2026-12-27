@@ -4,6 +4,8 @@
 build/
 dist/
 DerivedData/
+.cloudflare/
+.wrangler/
 *.xcodeproj
 *.xcworkspace
 *.xcuserstate

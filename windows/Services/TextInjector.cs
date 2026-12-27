@@ -59,15 +59,34 @@ public sealed class TextInjector
         if (expectedTargetWindow == IntPtr.Zero || IsOwnProcessWindow(expectedTargetWindow) || GetForegroundWindow() != expectedTargetWindow)
             return false;
 
+        string? previousClipboardText = null;
+        bool hadPreviousText = false;
         await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
         {
+            try
+            {
+                if (System.Windows.Clipboard.ContainsText())
+                {
+                    previousClipboardText = System.Windows.Clipboard.GetText();
+                    hadPreviousText = true;
+                }
+            }
+            catch { }
             System.Windows.Clipboard.SetText(text);
         });
 
         await Task.Delay(25);
-        if (GetForegroundWindow() != expectedTargetWindow) return false;
+        if (GetForegroundWindow() != expectedTargetWindow)
+        {
+            await RestoreClipboardIfUnchangedAsync(text, previousClipboardText, hadPreviousText);
+            return false;
+        }
 
-        if (!SendCtrlV()) return false;
+        if (!SendCtrlV())
+        {
+            await RestoreClipboardIfUnchangedAsync(text, previousClipboardText, hadPreviousText);
+            return false;
+        }
 
         if (pressEnterAfterPaste)
         {
@@ -76,9 +95,31 @@ public sealed class TextInjector
             {
                 _ = SendEnter();
             }
+            await Task.Delay(355);
+        }
+        else
+        {
+            await Task.Delay(450);
         }
 
+        await RestoreClipboardIfUnchangedAsync(text, previousClipboardText, hadPreviousText);
         return true;
+    }
+
+    private static async Task RestoreClipboardIfUnchangedAsync(string injectedText, string? previousText, bool hadPreviousText)
+    {
+        if (!hadPreviousText || previousText == null) return;
+        await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+        {
+            try
+            {
+                if (System.Windows.Clipboard.ContainsText() && System.Windows.Clipboard.GetText() == injectedText)
+                {
+                    System.Windows.Clipboard.SetText(previousText);
+                }
+            }
+            catch { }
+        });
     }
 
     private static bool SendEnter()

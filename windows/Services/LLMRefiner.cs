@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using VoiceInput.Models;
 
 namespace VoiceInput.Services;
@@ -79,7 +80,16 @@ public sealed class LLMRefiner
                 throw new InvalidOperationException($"LLM response was incomplete ({reason}).");
         }
 
-        return choice.GetProperty("message").GetProperty("content").GetString()?.Trim() ?? userText;
+        var rawContent = choice.GetProperty("message").GetProperty("content").GetString()?.Trim() ?? userText;
+        return StripThinkBlocks(rawContent);
+    }
+
+    private static readonly Regex ThinkTagRegex = new(@"<think>[\s\S]*?</think>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static string StripThinkBlocks(string text)
+    {
+        if (!text.Contains("<think>", StringComparison.OrdinalIgnoreCase)) return text;
+        return ThinkTagRegex.Replace(text, "").Trim();
     }
 
     private static readonly string[] ForbiddenPrefixes =

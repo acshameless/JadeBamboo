@@ -79,7 +79,7 @@ public final class PersonalVoiceProfileStore: @unchecked Sendable {
         var totalDictations: Int = 0
         var voiceprintVector: [Float]? = nil
         var voiceprintSamplesCount: Int = 0
-        var voiceprintFilterEnabled: Bool = true
+        var voiceprintFilterEnabled: Bool = false
     }
 
     private let lock = NSLock()

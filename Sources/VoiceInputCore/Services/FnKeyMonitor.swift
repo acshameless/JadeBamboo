@@ -291,11 +291,12 @@ public final class FnKeyMonitor {
             let sourcePID = event.getIntegerValueField(.eventSourceUnixProcessID)
             let isSynthetic = (userData == VoiceInputEventMarker.syntheticEventTag) || (sourcePID != 0)
             let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
-            if !isSynthetic && keyCode == Int64(kVK_Escape) {
+            if !isSynthetic && keyCode == Int64(kVK_Escape) && (stateMachine.isFnDown || stateMachine.isToggleLocked) {
                 stateMachine.unlockToggleIfNeeded()
                 DispatchQueue.main.async { [weak self] in
                     self?.onEscapePressed?()
                 }
+                return nil
             }
             // Feature #5 (Option C): Pressing Tab while recording toggles Voice Command Mode
             // without cancelling recording or typing a tab into the target app.

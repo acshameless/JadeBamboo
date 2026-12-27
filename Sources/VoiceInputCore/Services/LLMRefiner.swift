@@ -16,7 +16,7 @@ public enum LLMRefinerError: LocalizedError, Equatable {
         case .invalidBaseURL:
             return "Invalid API Base URL."
         case .insecureBaseURL:
-            return "Insecure HTTP URL is only allowed for localhost/loopback endpoints. Use HTTPS for remote APIs."
+            return "Insecure HTTP URL is only allowed for localhost or private LAN endpoints. Use HTTPS for remote APIs."
         case .redirectBlocked(let target):
             return "Blocked unsafe or cross-origin HTTP redirect to \(target)."
         case .missingAPIKey:
@@ -406,7 +406,7 @@ public final class LLMRefiner: LLMRefining, @unchecked Sendable {
                 .init(role: "user", content: userContent)
             ],
             temperature: systemPromptOverride == nil ? 0.0 : 0.2,
-            maxTokens: maxTokensOverride ?? max(96, userContent.count * 3)
+            maxTokens: maxTokensOverride ?? max(512, userContent.count * 4)
         )
 
         var request = URLRequest(url: url)
@@ -441,12 +441,32 @@ public final class LLMRefiner: LLMRefining, @unchecked Sendable {
             throw LLMRefinerError.truncatedResponse(reason: finishReason)
         }
 
-        guard let content = choice.message.content?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !content.isEmpty else {
+        guard let rawContent = choice.message.content?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !rawContent.isEmpty else {
+            throw LLMRefinerError.emptyResponse
+        }
+
+        let content = Self.stripThinkBlocks(rawContent)
+        guard !content.isEmpty else {
             throw LLMRefinerError.emptyResponse
         }
 
         return content
+    }
+
+    private static let thinkBlockRegex = try? NSRegularExpression(
+        pattern: #"<think>[\s\S]*?</think>"#,
+        options: [.caseInsensitive]
+    )
+
+    public static func stripThinkBlocks(_ text: String) -> String {
+        guard text.range(of: "<think>", options: .caseInsensitive) != nil,
+              let regex = thinkBlockRegex else {
+            return text
+        }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func extractErrorMessage(from data: Data) -> String? {

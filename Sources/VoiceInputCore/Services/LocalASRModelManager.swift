@@ -274,6 +274,18 @@ public final class LocalASRModelManager: NSObject, URLSessionDownloadDelegate, @
                 )
             }
 
+            if !model.expectedSHA256.isEmpty {
+                let actualHash = Self.sha256Hex(of: dest)
+                guard actualHash?.lowercased() == model.expectedSHA256.lowercased() else {
+                    try? FileManager.default.removeItem(at: dest)
+                    throw NSError(
+                        domain: "VoiceInput.Download",
+                        code: -3,
+                        userInfo: [NSLocalizedDescriptionKey: "SHA-256 verification failed for \(model.filename). Retrying next mirror."]
+                    )
+                }
+            }
+
             lock.lock()
             activeTasks.removeValue(forKey: modelID)
             progressHandlers.removeValue(forKey: modelID)

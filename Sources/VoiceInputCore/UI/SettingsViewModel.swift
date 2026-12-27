@@ -101,7 +101,9 @@ public final class SettingsViewModel: ObservableObject {
     // General: Custom vocabulary, Local Voice Profile & Sound feedback
     @Published public var customVocabulary: String = ""
     @Published public var soundFeedbackEnabled: Bool = true
-    @Published public var autoPressEnter: Bool = true
+    @Published public var autoPressEnter: Bool = false
+    @Published public var smartPunctuationEnabled: Bool = true
+    @Published public var captureSystemClipboardHistory: Bool = false
     @Published public var smartAppProfilesEnabled: Bool = true
     @Published public var voiceIsolationEnabled: Bool = false
     @Published public var provisionalPreviewEnabled: Bool = true
@@ -109,7 +111,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var accentProfile: AccentProfile = .standard
     @Published public var learnedTerms: [String] = []
     @Published public var learnedDictationCount: Int = 0
-    @Published public var voiceprintFilterEnabled: Bool = true
+    @Published public var voiceprintFilterEnabled: Bool = false
     @Published public var voiceprintSamplesCount: Int = 0
 
     // LAN ASR Discovery
@@ -265,6 +267,8 @@ public final class SettingsViewModel: ObservableObject {
         customVocabulary = settings.customVocabulary
         soundFeedbackEnabled = settings.soundFeedbackEnabled
         autoPressEnter = settings.autoPressEnter
+        smartPunctuationEnabled = settings.smartPunctuationEnabled
+        captureSystemClipboardHistory = settings.captureSystemClipboardHistory
         smartAppProfilesEnabled = settings.smartAppProfilesEnabled
         voiceIsolationEnabled = settings.voiceIsolationEnabled
         provisionalPreviewEnabled = settings.provisionalPreviewEnabled
@@ -293,7 +297,7 @@ public final class SettingsViewModel: ObservableObject {
         accentProfile = .standard
         learnedTerms = []
         learnedDictationCount = 0
-        voiceprintFilterEnabled = true
+        voiceprintFilterEnabled = false
         voiceprintSamplesCount = 0
     }
 
@@ -310,6 +314,16 @@ public final class SettingsViewModel: ObservableObject {
     public func setAutoPressEnter(_ enabled: Bool) {
         autoPressEnter = enabled
         settings.autoPressEnter = enabled
+    }
+
+    public func setSmartPunctuation(_ enabled: Bool) {
+        smartPunctuationEnabled = enabled
+        settings.smartPunctuationEnabled = enabled
+    }
+
+    public func setCaptureSystemClipboardHistory(_ enabled: Bool) {
+        captureSystemClipboardHistory = enabled
+        settings.captureSystemClipboardHistory = enabled
     }
 
     public func setSendVoiceProfileToLLM(_ enabled: Bool) {

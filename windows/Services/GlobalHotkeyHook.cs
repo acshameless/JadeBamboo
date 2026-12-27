@@ -97,6 +97,9 @@ public sealed class GlobalHotkeyHook : IDisposable
         _ => VK_RMENU
     };
 
+    private bool ShouldSuppressTargetKey =>
+        _hotkey == PushToTalkKey.RightAlt || _hotkey == PushToTalkKey.F13;
+
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
         if (nCode >= 0)
@@ -110,27 +113,34 @@ public sealed class GlobalHotkeyHook : IDisposable
 
                 if (kb.vkCode == (uint)TargetVkCode)
                 {
-                    if (isDownMsg && !_isDown)
+                    if (isDownMsg)
                     {
-                        _isDown = true;
-                        _cancelled = false;
-                        OnHotkeyDown?.Invoke();
+                        if (!_isDown)
+                        {
+                            _isDown = true;
+                            _cancelled = false;
+                            // Dispatch asynchronously so WH_KEYBOARD_LL never exceeds LowLevelHooksTimeout
+                            ThreadPool.QueueUserWorkItem(_ => OnHotkeyDown?.Invoke());
+                        }
+                        if (ShouldSuppressTargetKey) return (IntPtr)1;
                     }
                     else if (isUpMsg && _isDown)
                     {
                         _isDown = false;
-                        if (!_cancelled)
-                        {
-                            OnHotkeyUp?.Invoke();
-                        }
+                        bool shouldFireUp = !_cancelled;
                         _cancelled = false;
+                        if (shouldFireUp)
+                        {
+                            ThreadPool.QueueUserWorkItem(_ => OnHotkeyUp?.Invoke());
+                        }
+                        if (ShouldSuppressTargetKey) return (IntPtr)1;
                     }
                 }
                 else if (_isDown && isDownMsg && !_cancelled)
                 {
                     // Pressing another key while holding Push-to-Talk cancels dictation cleanly
                     _cancelled = true;
-                    OnHotkeyCancel?.Invoke();
+                    ThreadPool.QueueUserWorkItem(_ => OnHotkeyCancel?.Invoke());
                 }
             }
         }

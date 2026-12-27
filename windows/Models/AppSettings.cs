@@ -66,7 +66,7 @@ public sealed class AppSettings
     // Vocabulary & UX
     public string CustomVocabulary { get; set; } = "";
     public bool SoundFeedbackEnabled { get; set; } = true;
-    public bool AutoPressEnter { get; set; } = true;
+    public bool AutoPressEnter { get; set; } = false;
     public bool SendVoiceProfileToLlm { get; set; } = false;
 
     public List<DictationRecord> History { get; set; } = new();
@@ -76,10 +76,18 @@ public sealed class AppSettings
     public event Action? SettingsChanged;
 
     public string GetAsrApiKey() => UnprotectSecret(EncryptedAsrApiKey);
-    public void SetAsrApiKey(string plain) => EncryptedAsrApiKey = ProtectSecret(plain);
+    public void SetAsrApiKey(string plain)
+    {
+        var protectedVal = ProtectSecret(plain, out bool ok);
+        if (ok) EncryptedAsrApiKey = protectedVal;
+    }
 
     public string GetLlmApiKey() => UnprotectSecret(EncryptedLlmApiKey);
-    public void SetLlmApiKey(string plain) => EncryptedLlmApiKey = ProtectSecret(plain);
+    public void SetLlmApiKey(string plain)
+    {
+        var protectedVal = ProtectSecret(plain, out bool ok);
+        if (ok) EncryptedLlmApiKey = protectedVal;
+    }
 
     public string[] CustomVocabularyTerms => CustomVocabulary
         .Split(new[] { ',', '，', '\n', '\r', ';', '；' }, StringSplitOptions.RemoveEmptyEntries)
@@ -130,22 +138,41 @@ public sealed class AppSettings
                 return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine($"VoiceInput: Failed to load settings.json: {ex.Message}");
+            try
+            {
+                if (File.Exists(SettingsPath))
+                {
+                    var backupPath = SettingsPath + ".corrupt.bak";
+                    File.Copy(SettingsPath, backupPath, overwrite: true);
+                }
+            }
+            catch { }
+        }
         return new AppSettings();
     }
 
-    private static string ProtectSecret(string plain)
+    private static string ProtectSecret(string plain, out bool succeeded)
     {
         var trimmed = plain.Trim();
-        if (string.IsNullOrEmpty(trimmed)) return "";
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            succeeded = true;
+            return "";
+        }
         try
         {
             var bytes = Encoding.UTF8.GetBytes(trimmed);
             var protectedBytes = ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser);
+            succeeded = true;
             return Convert.ToBase64String(protectedBytes);
         }
-        catch
+        catch (Exception ex)
         {
+            System.Diagnostics.Trace.WriteLine($"VoiceInput: DPAPI ProtectSecret failed: {ex.Message}");
+            succeeded = false;
             return "";
         }
     }

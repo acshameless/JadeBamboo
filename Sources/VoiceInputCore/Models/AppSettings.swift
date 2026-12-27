@@ -29,6 +29,8 @@ public final class AppSettings {
         public static let customVocabulary = "VoiceInput.customVocabulary"
         public static let soundFeedbackEnabled = "VoiceInput.soundFeedbackEnabled"
         public static let autoPressEnter = "VoiceInput.autoPressEnter"
+        public static let smartPunctuationEnabled = "VoiceInput.smartPunctuationEnabled"
+        public static let captureSystemClipboardHistory = "VoiceInput.captureSystemClipboardHistory"
         public static let sendVoiceProfileToLLM = "VoiceInput.sendVoiceProfileToLLM"
         public static let didShowAutoEnterOnboarding = "VoiceInput.didShowAutoEnterOnboarding"
         public static let smartAppProfilesEnabled = "VoiceInput.smartAppProfilesEnabled"
@@ -173,13 +175,37 @@ public final class AppSettings {
         }
     }
 
+    /// Default `false` (opt-in) so pasted text is never accidentally sent to the wrong chat/form.
     public var autoPressEnter: Bool {
         get {
-            if defaults.object(forKey: Keys.autoPressEnter) == nil { return true }
-            return defaults.bool(forKey: Keys.autoPressEnter)
+            defaults.bool(forKey: Keys.autoPressEnter)
         }
         set {
             defaults.set(newValue, forKey: Keys.autoPressEnter)
+            notifySettingsChanged()
+        }
+    }
+
+    /// Automatic trailing/clause punctuation for non-LLM dictation (default `true`; skipped in Terminals/IDEs).
+    public var smartPunctuationEnabled: Bool {
+        get {
+            if defaults.object(forKey: Keys.smartPunctuationEnabled) == nil { return true }
+            return defaults.bool(forKey: Keys.smartPunctuationEnabled)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.smartPunctuationEnabled)
+            notifySettingsChanged()
+        }
+    }
+
+    /// Opt-in privacy toggle (default `false`): when enabled, snapshots non-concealed prior system
+    /// clipboard text into local Clipboard History before VoiceInput pastes.
+    public var captureSystemClipboardHistory: Bool {
+        get {
+            defaults.bool(forKey: Keys.captureSystemClipboardHistory)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.captureSystemClipboardHistory)
             notifySettingsChanged()
         }
     }

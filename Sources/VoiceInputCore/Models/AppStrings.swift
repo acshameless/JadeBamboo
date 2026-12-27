@@ -71,6 +71,7 @@ public enum L10n {
         "hud_locked": [.en: "🔒 Hands-Free · Tap key to finish", .zhHans: "🔒 免按连录 · 再按一次落字", .ja: "🔒 連続録音 · もう一度押して完了", .ko: "🔒 연속 녹음 · 다시 눌러 완료", .fr: "🔒 Continu · Appuyez pour finir"],
         "hud_tab_hint": [.en: "Listening… · Press Tab for AI Rewrite", .zhHans: "聆听中 · 按 Tab 切为指令改写", .ja: "聞き取り中 · Tab で指令モード", .ko: "듣는 중 · Tab으로 명령 모드", .fr: "Écoute · Tab pour réécriture"],
         "hud_cmd_mode": [.en: "✦ Command Mode · Speak instruction", .zhHans: "✦ 灵识指令 · 请说出改写要求", .ja: "✦ 指令モード · 指示を話してください", .ko: "✦ 명령 모드 · 지시어를 말하세요", .fr: "✦ Mode Commande · Dictez"],
+        "hud_no_selection": [.en: "No text selected · Continuing dictation", .zhHans: "未选中文字 · 继续普通传音", .ja: "テキスト未選択 · 通常入力を継続", .ko: "선택된 텍스트 없음 · 일반 입력 계속", .fr: "Aucune sélection · Dictée normale"],
         "hud_inserted": [.en: "✓ Inserted", .zhHans: "✓ 已落字", .ja: "✓ 入力完了", .ko: "✓ 입력 완료", .fr: "✓ Inséré"],
         "hud_sent": [.en: "✓ Sent", .zhHans: "✓ 已落字并发送", .ja: "✓ 入力・送信完了", .ko: "✓ 입력 및 전송", .fr: "✓ Envoyé"],
         "hud_copied": [.en: "✓ Copied (⌘V)", .zhHans: "✓ 已存剪贴板 (⌘V)", .ja: "✓ コピー完了 (⌘V)", .ko: "✓ 복사 완료 (⌘V)", .fr: "✓ Copié (⌘V)"],
@@ -160,15 +161,12 @@ public enum L10n {
         "ai_toggle_sub": [.en: "Fixes homophones & tech terms only (e.g. Python, JSON).", .zhHans: "仅修同音错字与技术词，绝不擅改原话。", .ja: "同音異義語と専門用語のみ修正。", .ko: "동음이의어와 기술 용어만 교정.", .fr: "Corrige uniquement les homophones et termes techniques."],
         "ai_privacy_title": [.en: "Include Local Vocabulary & Accent", .zhHans: "向大模型附带本机词库与口音", .ja: "ローカル語彙・アクセントを送信", .ko: "로컬 어휘·억양 전송", .fr: "Envoyer le vocabulaire local"],
         "ai_privacy_sub": [.en: "Off by default. Enable to send your custom terms and accent hint to your LLM.", .zhHans: "默认关闭；开启后才会随请求发送自定义词库与口音提示。", .ja: "既定オフ。有効時のみ語彙とアクセント情報を送信。", .ko: "기본 꺼짐. 켜면 사용자 어휘와 억양 힌트를 전송합니다.", .fr: "Désactivé par défaut. Inclut votre vocabulaire dans les requêtes LLM."],
-        "cmd_title": [.en: "Voice Command Rewrite", .zhHans: "语音指令改写", .ja: "音声コマンド書き換え", .ko: "음성 명령 수정", .fr: "Réécriture Vocale"],
-        "cmd_tag": [.en: "✦ AI Rewrite", .zhHans: "✦ 原地改写", .ja: "✦ AI 書き換え", .ko: "✦ AI 수정", .fr: "✦ Réécriture"],
-        "cmd_desc": [
-            .en: "Highlight text → hold hotkey → press Tab → speak an instruction (e.g. \"Translate to English\" or \"Summarize\"). Replaces in place without Enter.",
-            .zhHans: "选中文字 → 按住热键 → 按 Tab 切指令模式 → 说出要求（如「译为英文」「提炼三条要点」），松手原地替换且不回车。",
-            .ja: "文字を選択 → キー長押し → Tab → 指示を話す（「英訳して」「要約して」等）。Enter なしで直接置換。",
-            .ko: "텍스트 선택 → 단축키 → Tab → 지시 발화(예: 영어로 번역, 3줄 요약). Enter 없이 즉시 교체.",
-            .fr: "Sélectionnez → maintenez la touche → Tab → dictez l'instruction (ex: traduire, résumer). Remplace sur place."
-        ],
+        "cmd_title": [.en: "Voice Command Rewrite", .zhHans: "灵识指令 · 选中即改", .ja: "音声コマンド書き換え", .ko: "음성 명령 수정", .fr: "Réécriture Vocale"],
+        "cmd_tag": [.en: "✦ Highlight + Tab", .zhHans: "✦ 选中 + Tab", .ja: "✦ 選択 + Tab", .ko: "✦ 선택 + Tab", .fr: "✦ Sélection + Tab"],
+        "cmd_step1": [.en: "1. Highlight any text in any app (Chrome, Cursor, WeChat, Mail…).", .zhHans: "① 在任意应用（浏览器、编辑器、微信、文档）中先选中一段文字。", .ja: "① 任意のアプリでテキストを選択します。", .ko: "① 아무 앱에서나 텍스트를 드래그해 선택합니다.", .fr: "① Sélectionnez un texte dans n'importe quelle app."],
+        "cmd_step2": [.en: "2. Hold your hotkey, then tap Tab once — the capsule turns purple (✦ Command Mode).", .zhHans: "② 按住传音热键后，顺手轻按一下 Tab — 胶囊变为紫色「✦ 灵识指令」。", .ja: "② キーを長押ししたまま Tab を1回押すと紫色の指令モードになります。", .ko: "② 단축키를 누른 상태에서 Tab을 한 번 누르면 보라색 명령 모드로 전환됩니다.", .fr: "② Maintenez la touche puis appuyez sur Tab — la capsule devient violette."],
+        "cmd_step3": [.en: "3. Speak your command (e.g. \"Translate to English\", \"Summarize in 3 bullets\") and release to replace in place.", .zhHans: "③ 说出要求（如「译为英文」「提炼三条要点」「改得更委婉」），松手即原地替换且不自动回车。", .ja: "③ 指示を話して離すと、Enter を押さずにその場で置換されます。", .ko: "③ 지시어를 말하고 손을 떼면 Enter 없이 그 자리에서 바로 교체됩니다.", .fr: "③ Dictez l'instruction et relâchez pour remplacer sur place sans Entrée."],
+        "cmd_prereq": [.en: "Requires an AI API Key configured above (works even if daily AI Refinement is toggled off).", .zhHans: "前置：上方填好并保存大模型密钥即可使用（无需开启日常保守纠错）。", .ja: "前提：上で LLM API キーを保存してください（日常補正オフでも利用可）。", .ko: "조건: 위에서 LLM API 키만 저장하면 일상 교정이 꺼져 있어도 작동합니다.", .fr: "Requis : une clé API IA enregistrée ci-dessus (même si l'affinage est désactivé)."],
 
         // Inbox Tab
         "inbox_eyebrow": [.en: "INBOX & CLIPBOARD", .zhHans: "青竹传音箱", .ja: "受信箱・履歴", .ko: "인박스·클립보드", .fr: "BOÎTE VOCALE"],

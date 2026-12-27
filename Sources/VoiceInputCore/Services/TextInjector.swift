@@ -49,7 +49,7 @@ public final class TextInjector: TextInjecting {
 
     public init(
         cjkSwitchDelayNanoseconds: UInt64 = 22_000_000,
-        postPasteRetentionNanoseconds: UInt64 = 155_000_000
+        postPasteRetentionNanoseconds: UInt64 = 450_000_000
     ) {
         self.cjkSwitchDelayNanoseconds = cjkSwitchDelayNanoseconds
         self.postPasteRetentionNanoseconds = postPasteRetentionNanoseconds
@@ -201,6 +201,18 @@ public final class TextInjector: TextInjecting {
         return true
     }
 
+    private static let maxSnapshotTotalBytes = 2 * 1024 * 1024 // 2 MB cap to avoid MainActor stalls
+    private static let skippedHeavyOrPromisedTypes: Set<String> = [
+        "public.tiff",
+        "public.png",
+        "public.jpeg",
+        "com.adobe.pdf",
+        "com.apple.pict",
+        "com.apple.NSFilePromiseItemMetaData",
+        "com.apple.pasteboard.promised-file-content-type",
+        "com.apple.pasteboard.promised-file-url"
+    ]
+
     private func snapshotPasteboard(_ pasteboard: NSPasteboard) -> ClipboardSnapshot {
         let startChangeCount = pasteboard.changeCount
         guard let items = pasteboard.pasteboardItems, !items.isEmpty else {
@@ -210,11 +222,21 @@ public final class TextInjector: TextInjecting {
 
         var snapshots: [PasteboardItemSnapshot] = []
         var hasUnreadable = false
+        var totalBytes = 0
 
         for item in items {
             var map: [NSPasteboard.PasteboardType: Data] = [:]
             for type in item.types {
+                let raw = type.rawValue
+                if Self.skippedHeavyOrPromisedTypes.contains(raw) || raw.localizedCaseInsensitiveContains("promise") {
+                    hasUnreadable = true
+                    continue
+                }
                 if let data = item.data(forType: type) {
+                    totalBytes += data.count
+                    if totalBytes > Self.maxSnapshotTotalBytes {
+                        return ClipboardSnapshot(items: [], isValidForRestore: false, changeCountAtSnapshot: startChangeCount)
+                    }
                     map[type] = data
                 } else {
                     hasUnreadable = true

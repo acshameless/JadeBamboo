@@ -717,15 +717,23 @@ public struct AtelierSettingsRootView: View {
                         .font(.system(size: 18))
                         .foregroundColor(goldAccent)
                         .padding(.top, 2)
-                    VStack(alignment: .leading, spacing: 5) {
+                    VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
                             Text(t("cmd_title"))
                                 .font(.system(size: 13.5, weight: .semibold))
                             tagPill(t("cmd_tag"))
                         }
-                        Text(t("cmd_desc"))
-                            .font(.system(size: 11.5))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(t("cmd_step1"))
+                            Text(t("cmd_step2"))
+                            Text(t("cmd_step3"))
+                        }
+                        .font(.system(size: 11.5))
+                        .foregroundColor(.primary.opacity(0.85))
+                        Text(t("cmd_prereq"))
+                            .font(.system(size: 10.5))
                             .foregroundColor(.secondary)
+                            .padding(.top, 2)
                     }
                 }
             }
@@ -982,6 +990,18 @@ public struct AtelierSettingsRootView: View {
                         title: t("pref_smart_app_t"),
                         subtitle: t("pref_smart_app_s"),
                         isOn: Binding(get: { vm.smartAppProfilesEnabled }, set: { vm.setSmartAppProfiles($0) })
+                    )
+                    Divider()
+                    prefToggle(
+                        title: "Smart Punctuation (智能标点)",
+                        subtitle: "Adds natural punctuation when LLM refinement is off (automatically skipped in Terminals/IDEs).",
+                        isOn: Binding(get: { vm.smartPunctuationEnabled }, set: { vm.setSmartPunctuation($0) })
+                    )
+                    Divider()
+                    prefToggle(
+                        title: "Capture System Clipboard History (记录系统剪贴板)",
+                        subtitle: "Opt-in: saves non-concealed prior clipboard text before dictation pastes (password-manager concealed items are always skipped).",
+                        isOn: Binding(get: { vm.captureSystemClipboardHistory }, set: { vm.setCaptureSystemClipboardHistory($0) })
                     )
                     Divider()
                     prefToggle(

@@ -1,3 +1,4 @@
+import AppKit
 import Carbon
 import Foundation
 import XCTest
@@ -1200,5 +1201,51 @@ final class VoiceInputTests: XCTestCase {
 
         XCTAssertEqual(injector.injectedTexts, ["Hello, world!"])
         XCTAssertEqual(controller.state, .idle)
+    }
+
+    @MainActor
+    func testCodeReviewSecurityAndCorrectnessFixes() async {
+        // 1. Concealed/transient password-manager pasteboard types are detected
+        XCTAssertTrue(ClipboardHistoryStore.containsSensitiveMarker(types: [
+            .string,
+            NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
+        ]))
+        XCTAssertTrue(ClipboardHistoryStore.containsSensitiveMarker(types: [
+            NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
+        ]))
+        XCTAssertFalse(ClipboardHistoryStore.containsSensitiveMarker(types: [.string]))
+
+        // 2. Safe defaults (opt-in Auto-Enter, opt-in system clipboard capture, opt-in voiceprint filter)
+        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        XCTAssertFalse(settings.autoPressEnter)
+        XCTAssertFalse(settings.captureSystemClipboardHistory)
+        XCTAssertTrue(settings.smartPunctuationEnabled)
+        let profile = PersonalVoiceProfileStore(defaults: defaults)
+        XCTAssertFalse(profile.voiceprintFilterEnabled)
+
+        // 3. Smart Per-App Profiles restricts Auto-Enter to Chat/IM only (not .general / browsers)
+        XCTAssertFalse(AppProfileRuleEngine.shouldAutoPressEnter(
+            globalAutoEnter: true,
+            smartProfilesEnabled: true,
+            category: .general
+        ))
+
+        // 4. Same-PID window/tab/channel switch is caught by WindowFocusSignature
+        let sigA = WindowFocusSignature(windowElement: nil, windowTitle: "Slack - #general")
+        let sigB = WindowFocusSignature(windowElement: nil, windowTitle: "Slack - #boss-dm")
+        XCTAssertTrue(sigA.matches(sigA))
+        XCTAssertFalse(sigA.matches(sigB))
+
+        // 5. Real "Thank you." is preserved on normal speech, stripped only when near-silent
+        XCTAssertEqual(LocalWhisperService.cleanTranscript("Thank you.", isNearSilent: false), "Thank you.")
+        XCTAssertEqual(LocalWhisperService.cleanTranscript("Thank you.", isNearSilent: true), "")
+
+        // 6. Reasoning-model <think> blocks are stripped
+        XCTAssertEqual(LLMRefiner.stripThinkBlocks("<think>checking spelling</think>\n使用 Python 写脚本"), "使用 Python 写脚本")
+
+        // 7. All catalog Whisper models have pinned 64-char SHA-256 hashes
+        for model in LocalWhisperModel.catalog {
+            XCTAssertEqual(model.expectedSHA256.count, 64)
+        }
     }
 }

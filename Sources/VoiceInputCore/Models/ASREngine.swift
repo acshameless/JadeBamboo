@@ -130,6 +130,7 @@ public struct LocalWhisperModel: Identifiable, Equatable, Sendable {
     public let sizeDescription: String
     public let detailDescription: String
     public let expectedMinBytes: Int64
+    public let expectedSHA256: String
 
     public init(
         id: String,
@@ -137,7 +138,8 @@ public struct LocalWhisperModel: Identifiable, Equatable, Sendable {
         filename: String,
         sizeDescription: String,
         detailDescription: String,
-        expectedMinBytes: Int64
+        expectedMinBytes: Int64,
+        expectedSHA256: String = ""
     ) {
         self.id = id
         self.displayName = displayName
@@ -145,6 +147,7 @@ public struct LocalWhisperModel: Identifiable, Equatable, Sendable {
         self.sizeDescription = sizeDescription
         self.detailDescription = detailDescription
         self.expectedMinBytes = expectedMinBytes
+        self.expectedSHA256 = expectedSHA256
     }
 
     public var modelScopeURL: URL {
@@ -174,7 +177,8 @@ public struct LocalWhisperModel: Identifiable, Equatable, Sendable {
             filename: "ggml-large-v3-turbo-q5_0.bin",
             sizeDescription: "547 MB",
             detailDescription: "Recommended · Best speed & accuracy balance (ZH / EN / JA / KO / FR)",
-            expectedMinBytes: 500_000_000
+            expectedMinBytes: 500_000_000,
+            expectedSHA256: "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"
         ),
         LocalWhisperModel(
             id: "small-q5_1",
@@ -182,7 +186,8 @@ public struct LocalWhisperModel: Identifiable, Equatable, Sendable {
             filename: "ggml-small-q5_1.bin",
             sizeDescription: "190 MB",
             detailDescription: "Ultra-Fast & Lightweight · Low RAM footprint for older Macs",
-            expectedMinBytes: 170_000_000
+            expectedMinBytes: 170_000_000,
+            expectedSHA256: "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"
         ),
         LocalWhisperModel(
             id: "large-v3-q5_0",
@@ -190,7 +195,8 @@ public struct LocalWhisperModel: Identifiable, Equatable, Sendable {
             filename: "ggml-large-v3-q5_0.bin",
             sizeDescription: "1.08 GB",
             detailDescription: "Maximum Multilingual Accuracy · Best for heavy accents & complex terms",
-            expectedMinBytes: 980_000_000
+            expectedMinBytes: 980_000_000,
+            expectedSHA256: "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1"
         )
     ]
 

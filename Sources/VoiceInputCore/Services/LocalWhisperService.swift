@@ -162,57 +162,45 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
         }
 
         do {
-            // Dispatch multi-clause transcription in parallel (preserving exact clause order)
-            // so 2-5 clause mixed-language sentences finish in ~1x single-clause latency!
-            let orderedParts: [String]
-            if clauses.count == 1 {
+            // Transcribe clauses sequentially: whisper-server processes one inference at a time,
+            // and sequential fallback prevents spawning up to 5 concurrent ~550 MB whisper-cli processes.
+            var orderedParts: [String] = []
+            for clause in clauses {
                 let wavData = FastPCMAudioRecorder.encodeWAV(
-                    samples: clauses[0],
+                    samples: clause,
                     sampleRate: Int(FastPCMAudioRecorder.targetSampleRate)
                 )
+                let nearSilent = Self.isClauseNearSilent(clause)
                 let piece: String
-                if let text = try? await transcribeViaResidentServer(wavData: wavData, languageCode: langCode) {
-                    piece = text
-                } else {
-                    piece = try await transcribeViaCLI(
+                do {
+                    piece = try await transcribeViaResidentServer(
                         wavData: wavData,
-                        modelPath: modelURL.path,
-                        languageCode: langCode
+                        languageCode: langCode,
+                        isNearSilent: nearSilent
                     )
+                } catch LocalWhisperError.emptyResponse {
+                    // Resident server succeeded and confirmed blank audio — do NOT fall back to whisper-cli
+                    continue
+                } catch {
+                    do {
+                        piece = try await transcribeViaCLI(
+                            wavData: wavData,
+                            modelPath: modelURL.path,
+                            languageCode: langCode,
+                            isNearSilent: nearSilent
+                        )
+                    } catch LocalWhisperError.emptyResponse {
+                        continue
+                    }
                 }
                 let trimmed = piece.trimmingCharacters(in: .whitespacesAndNewlines)
-                orderedParts = trimmed.isEmpty ? [] : [trimmed]
-            } else {
-                orderedParts = try await withThrowingTaskGroup(of: (Int, String).self) { group in
-                    for (idx, clause) in clauses.enumerated() {
-                        group.addTask { [self] in
-                            let wavData = FastPCMAudioRecorder.encodeWAV(
-                                samples: clause,
-                                sampleRate: Int(FastPCMAudioRecorder.targetSampleRate)
-                            )
-                            let piece: String
-                            if let text = try? await self.transcribeViaResidentServer(wavData: wavData, languageCode: langCode) {
-                                piece = text
-                            } else {
-                                piece = try await self.transcribeViaCLI(
-                                    wavData: wavData,
-                                    modelPath: modelURL.path,
-                                    languageCode: langCode
-                                )
-                            }
-                            return (idx, piece.trimmingCharacters(in: .whitespacesAndNewlines))
-                        }
-                    }
-                    var indexed: [(Int, String)] = []
-                    for try await item in group {
-                        if !item.1.isEmpty { indexed.append(item) }
-                    }
-                    return indexed.sorted { $0.0 < $1.0 }.map(\.1)
+                if !trimmed.isEmpty {
+                    orderedParts.append(trimmed)
                 }
             }
 
             let combined = orderedParts.joined(separator: " ")
-            if !combined.isEmpty {
+            if !combined.isEmpty && voiceProfile.voiceprintFilterEnabled {
                 let enrollSamples = clauses.count == 1 ? clauses[0] : clauses.flatMap { $0 }
                 DispatchQueue.global(qos: .utility).async {
                     PersonalVoiceProfileStore.shared.enrollVoiceprint(from: enrollSamples)
@@ -308,7 +296,11 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
         serverModelPath = nil
     }
 
-    private func transcribeViaResidentServer(wavData: Data, languageCode: String) async throws -> String {
+    private func transcribeViaResidentServer(
+        wavData: Data,
+        languageCode: String,
+        isNearSilent: Bool = false
+    ) async throws -> String {
         let port: Int? = serverQueue.sync {
             guard let proc = serverProcess, proc.isRunning else { return nil }
             return serverPort
@@ -361,14 +353,19 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
         }
 
         let decoded = try JSONDecoder().decode(LocalWhisperJSONResponse.self, from: data)
-        let cleaned = Self.cleanTranscript(decoded.text)
+        let cleaned = Self.cleanTranscript(decoded.text, isNearSilent: isNearSilent)
         guard !cleaned.isEmpty else {
             throw LocalWhisperError.emptyResponse
         }
         return cleaned
     }
 
-    private func transcribeViaCLI(wavData: Data, modelPath: String, languageCode: String) async throws -> String {
+    private func transcribeViaCLI(
+        wavData: Data,
+        modelPath: String,
+        languageCode: String,
+        isNearSilent: Bool = false
+    ) async throws -> String {
         guard let cliBin = LocalASRModelManager.findWhisperCLIBinary() else {
             throw LocalWhisperError.runtimeNotInstalled
         }
@@ -432,7 +429,7 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
                     proc.waitUntilExit()
 
                     let raw = String(data: outData, encoding: .utf8) ?? ""
-                    let cleaned = Self.cleanTranscript(raw)
+                    let cleaned = Self.cleanTranscript(raw, isNearSilent: isNearSilent)
                     if proc.terminationStatus == 0 && !cleaned.isEmpty {
                         continuation.resume(returning: cleaned)
                     } else if cleaned.isEmpty && proc.terminationStatus == 0 {
@@ -448,7 +445,21 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
         }
     }
 
-    public static func cleanTranscript(_ raw: String) -> String {
+    private static func isClauseNearSilent(_ samples: [Int16]) -> Bool {
+        guard !samples.isEmpty else { return true }
+        var sumSq: Int64 = 0
+        samples.withUnsafeBufferPointer { buf in
+            guard let base = buf.baseAddress else { return }
+            for i in 0..<buf.count {
+                let v = Int64(base[i])
+                sumSq &+= v &* v
+            }
+        }
+        let rms = sqrt(Double(sumSq) / Double(samples.count))
+        return rms < 180.0
+    }
+
+    public static func cleanTranscript(_ raw: String, isNearSilent: Bool = false) -> String {
         let stripped = raw
             .replacingOccurrences(of: "[BLANK_AUDIO]", with: "")
             .replacingOccurrences(of: "(blank audio)", with: "")
@@ -457,16 +468,26 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
             .replacingOccurrences(of: "[SILENCE]", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
-        // Drop well-known Whisper silence-hallucination phantom subtitles
-        let phantomHallucinations: Set<String> = [
-            "Thank you.", "Thanks for watching!", "Thanks for watching.",
+        // Unmistakable YouTube/subtitle phantom hallucinations dropped unconditionally
+        let unconditionalPhantoms: Set<String> = [
+            "Thanks for watching!", "Thanks for watching.",
             "ご視聴ありがとうございました。", "ご視聴ありがとうございました",
             "请不吝点赞 订阅 转发 打赏支持明镜与点点栏目",
             "字幕由 Amara.org 社群提供", "由 Amara.org 社群提供的字幕",
-            "謝謝觀看", "谢谢观看", "Subtitles by the Amara.org community"
+            "Subtitles by the Amara.org community"
         ]
-        if phantomHallucinations.contains(stripped) {
+        if unconditionalPhantoms.contains(stripped) {
             return ""
+        }
+
+        // Common real phrases that Whisper only hallucinates on near-silent clips
+        if isNearSilent {
+            let silenceOnlyPhantoms: Set<String> = [
+                "Thank you.", "謝謝觀看", "谢谢观看"
+            ]
+            if silenceOnlyPhantoms.contains(stripped) {
+                return ""
+            }
         }
         return stripped
     }

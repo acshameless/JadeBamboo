@@ -187,7 +187,7 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
 
         do {
             let text = try await transcribeWAV(wavData: wavData, configuration: config, languageCode: langCode)
-            if !text.isEmpty {
+            if !text.isEmpty && voiceProfile.voiceprintFilterEnabled {
                 let enrollSamples = filteredSamples
                 DispatchQueue.global(qos: .utility).async {
                     PersonalVoiceProfileStore.shared.enrollVoiceprint(from: enrollSamples)

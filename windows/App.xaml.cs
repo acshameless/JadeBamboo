@@ -22,6 +22,7 @@ public partial class App : System.Windows.Application
     private SettingsWindow? _settingsWindow;
     private NotifyIcon _trayIcon = null!;
 
+    private readonly object _recordingLock = new();
     private IntPtr _boundWindow;
     private bool _isRecording;
 
@@ -84,36 +85,46 @@ public partial class App : System.Windows.Application
 
     private void HandleHotkeyDown()
     {
-        if (_isRecording) return;
-        _boundWindow = TextInjector.GetForegroundWindow();
-        if (_boundWindow == IntPtr.Zero) return;
+        lock (_recordingLock)
+        {
+            if (_isRecording) return;
+            _boundWindow = TextInjector.GetForegroundWindow();
+            if (_boundWindow == IntPtr.Zero) return;
+            _isRecording = true;
+        }
 
         try
         {
-            _isRecording = true;
             _hud.ShowRecording("Listening…");
             _audio.Start();
         }
         catch (Exception ex)
         {
-            _isRecording = false;
+            lock (_recordingLock) { _isRecording = false; }
             _hud.ShowTemporaryStatus($"Mic error: {ex.Message}", false);
         }
     }
 
     private void HandleHotkeyCancel()
     {
-        if (!_isRecording) return;
-        _isRecording = false;
+        lock (_recordingLock)
+        {
+            if (!_isRecording) return;
+            _isRecording = false;
+        }
         _audio.Cancel();
         _hud.HideHud();
     }
 
     private void HandleHotkeyUp()
     {
-        if (!_isRecording) return;
-        _isRecording = false;
-        var targetHwnd = _boundWindow;
+        IntPtr targetHwnd;
+        lock (_recordingLock)
+        {
+            if (!_isRecording) return;
+            _isRecording = false;
+            targetHwnd = _boundWindow;
+        }
         // Atomically detach audio samples synchronously BEFORE Task.Run so rapid re-presses never race
         var rawSamples = _audio.StopAndCaptureRaw();
         var sw = Stopwatch.StartNew();
@@ -148,17 +159,22 @@ public partial class App : System.Windows.Application
             }
 
             var finalText = transcript;
+            bool llmSucceeded = false;
             if (_settings.LlmEnabled && !string.IsNullOrWhiteSpace(_settings.GetLlmApiKey()))
             {
                 _hud.ShowProcessing("Refining…");
                 try
                 {
                     finalText = await _llm.RefineAsync(transcript, _settings);
+                    llmSucceeded = true;
                 }
                 catch { finalText = transcript; }
             }
 
-            finalText = SmartPunctuator.Punctuate(finalText);
+            if (!llmSucceeded)
+            {
+                finalText = SmartPunctuator.Punctuate(finalText);
+            }
             bool isOwnWindow = TextInjector.IsOwnProcessWindow(targetHwnd);
             bool shouldAutoEnter = _settings.AutoPressEnter;
 
@@ -167,14 +183,10 @@ public partial class App : System.Windows.Application
             _settings.AddHistory(finalText, _settings.Engine.ToString(), _settings.LanguageCode, (int)sw.ElapsedMilliseconds);
             if (injected)
             {
-                await Dispatcher.InvokeAsync(() =>
-                {
-                    try { System.Windows.Clipboard.SetText(finalText); } catch { }
-                });
                 if (_settings.SoundFeedbackEnabled) SystemSounds.Asterisk.Play();
                 var toast = shouldAutoEnter
-                    ? "✓ 已插入并回车 · 已复制到剪贴板 (Ctrl+V)"
-                    : "✓ 已插入 · 已复制到剪贴板 (Ctrl+V)";
+                    ? "✓ 已插入并回车 · 原剪贴板已保留"
+                    : "✓ 已插入 · 原剪贴板已保留";
                 _hud.ShowTemporaryStatus(toast, true);
             }
             else
