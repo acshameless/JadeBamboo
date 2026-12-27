@@ -69,18 +69,21 @@ private final class StrictRedirectDelegate: NSObject, URLSessionTaskDelegate, @u
 
 public final class LLMRefiner: LLMRefining, @unchecked Sendable {
     public static let systemPrompt = """
-    You are a strictly conservative speech-to-text error corrector for mixed Chinese and English voice dictation.
+    You are a speech-to-text refiner for mixed Chinese, English, Japanese, Korean, and French voice dictation.
 
     Rules:
-    1. ONLY fix obvious speech recognition errors:
-       - Chinese homophone mistakes caused by ASR (同音错别字).
+    1. Fix obvious speech recognition errors:
+       - Chinese homophone mistakes caused by ASR (同音错别字) and regional dialect/accent misrecognitions.
        - English technical terms, libraries, brands, or acronyms mistakenly transcribed into Chinese phonetics (e.g., 配森→Python, 杰森→JSON, 码克当→Markdown, 极特→Git, 达克→Docker, 瑞艾克特→React, 思威夫特→Swift).
-       - Mixed-language greetings or phrases phonetically transliterated across Chinese, English, Japanese, and Korean (e.g., 哈喽→Hello, 空尼奇瓦→こんにちは, 阿里嘎多→ありがとう, 阿尼哈塞哟→안녕하세요) — restore each segment to its true native script while keeping the rest untouched.
-       - Missing or misplaced punctuation: infer natural punctuation (，。？！、 or , . ? !) from spoken tone, pauses, and sentence rhythm.
-    2. NEVER rewrite, rephrase, polish, summarize, translate, or remove any content that appears correct.
-    3. Preserve the speaker's exact wording, tone, sentence structure, and language mix.
-    4. If the input already looks correct, return it verbatim with zero changes.
-    5. Output ONLY the corrected text with no explanations, quotes, prefixes, or markdown formatting.
+       - Mixed-language greetings or phrases phonetically transliterated across languages (e.g., 哈喽→Hello, 空尼奇瓦→こんにちは, 阿里嘎多→ありがとう, 阿尼哈塞哟→안녕하세요) — restore each segment to its native script.
+       - Infer natural punctuation (，。？！、 or , . ? !) from spoken tone, pauses, and sentence rhythm.
+    2. Remove meaningless spoken filler words, verbal crutches, hesitation particles, and accidental stutters/false starts:
+       - Chinese fillers: 嗯、啊、呃、哦、那个、这个这个、就是、就是说、然后呢、怎么说呢、对吧（作无意义口头禅时）、重复结巴的字词.
+       - English fillers: um, uh, er, ah, you know, I mean, like (when purely a verbal filler), repeated false starts.
+       - Make the resulting sentence concise, clean, and fluent while keeping 100% of the speaker's actual meaning and intent.
+    3. NEVER invent new facts, summarize away substantive details, translate into another language, or alter the speaker's core meaning.
+    4. If the input is already clean and accurate, return it verbatim with zero changes.
+    5. Output ONLY the refined text with no explanations, quotes, prefixes, or markdown formatting.
     """
 
     private static let allowedLoopbackHosts: Set<String> = [

@@ -1,26 +1,41 @@
 import Foundation
 
-/// Selectable local accent / dialect profile to improve recognition accuracy for regional English & Chinese speakers.
+/// Selectable local accent / dialect profile to improve recognition accuracy for regional Chinese & English speakers.
 public enum AccentProfile: String, CaseIterable, Codable, Sendable {
     case standard = "standard"
+    case chineseNorthern = "zh-north"
+    case chineseShandong = "zh-sd"
+    case chineseNortheast = "zh-ne"
+    case chineseHenan = "zh-ha"
+    case chineseNorthwest = "zh-nw"
+    case chineseSouthwest = "zh-sw"
+    case chineseHunanHubei = "zh-hb"
+    case chineseSouthern = "zh-south"
+    case chineseCantonese = "zh-yue"
+    case chineseMinnan = "zh-min"
     case englishUS = "en-US"
     case englishUK = "en-GB"
     case englishAU = "en-AU"
     case englishIN = "en-IN"
-    case chineseCantonese = "zh-yue"
-    case chineseSouthwest = "zh-sw"
-    case chineseSouthern = "zh-south"
 
     public var displayName: String {
+        let isZH = (L10n.current == .zhHans)
         switch self {
-        case .standard: return "Standard / Auto"
-        case .englishUS: return "English (US / American)"
-        case .englishUK: return "English (UK / British)"
-        case .englishAU: return "English (Australian)"
-        case .englishIN: return "English (Indian / Singapore)"
-        case .chineseCantonese: return "中文 (粤语 / 华南口音)"
-        case .chineseSouthwest: return "中文 (西南官话 / 川渝口音)"
-        case .chineseSouthern: return "中文 (吴语 / 南方口音)"
+        case .standard: return isZH ? "标准 / 自动识别" : "Standard / Auto"
+        case .chineseNorthern: return isZH ? "北方口音（京津冀 / 华北）" : "Chinese (Northern / Beijing-Hebei)"
+        case .chineseShandong: return isZH ? "山东口音（齐鲁官话）" : "Chinese (Shandong / Qilu)"
+        case .chineseNortheast: return isZH ? "东北口音（东北官话）" : "Chinese (Northeastern)"
+        case .chineseHenan: return isZH ? "河南 / 中原口音（中原官话）" : "Chinese (Henan / Central Plains)"
+        case .chineseNorthwest: return isZH ? "陕西 / 西北口音（关中 / 兰银）" : "Chinese (Shaanxi / Northwestern)"
+        case .chineseSouthwest: return isZH ? "川渝 / 西南口音（西南官话）" : "Chinese (Sichuan / Southwestern)"
+        case .chineseHunanHubei: return isZH ? "湘鄂口音（湖南 / 湖北）" : "Chinese (Hunan / Hubei)"
+        case .chineseSouthern: return isZH ? "江浙吴语口音（沪 / 苏 / 浙）" : "Chinese (Wu / Jiangsu-Zhejiang)"
+        case .chineseCantonese: return isZH ? "粤语 / 华南口音（广东 / 香港）" : "Chinese (Cantonese / Southern)"
+        case .chineseMinnan: return isZH ? "闽南 / 台湾口音（福建 / 台湾）" : "Chinese (Minnan / Taiwanese)"
+        case .englishUS: return isZH ? "美式英语" : "English (US / American)"
+        case .englishUK: return isZH ? "英式英语" : "English (UK / British)"
+        case .englishAU: return isZH ? "澳式英语" : "English (Australian)"
+        case .englishIN: return isZH ? "印度 / 新加坡英语" : "English (Indian / Singapore)"
         }
     }
 
@@ -39,13 +54,20 @@ public enum AccentProfile: String, CaseIterable, Codable, Sendable {
     public var promptHint: String? {
         switch self {
         case .standard: return nil
+        case .chineseNorthern: return "Speaker has a Northern Chinese / Beijing-Hebei accent (watch erhua 儿化音 and colloquial northern phrasing)."
+        case .chineseShandong: return "Speaker has a Shandong (Qilu) accent (watch retroflex/flat consonants, tone shifts, and Shandong colloquialisms like 俺/啥)."
+        case .chineseNortheast: return "Speaker has a Northeastern Mandarin accent (watch r/y shifts, flat/retroflex consonants, and northeastern expressions)."
+        case .chineseHenan: return "Speaker has a Henan / Central Plains Mandarin accent (watch tone contours and Central Plains regional terms)."
+        case .chineseNorthwest: return "Speaker has a Shaanxi / Northwestern Mandarin accent (watch tone shifts and Guanzhong regional phrasing)."
+        case .chineseSouthwest: return "Speaker has a Sichuan/Chongqing Southwestern Mandarin accent (watch n/l, f/h, z/zh homophones)."
+        case .chineseHunanHubei: return "Speaker has a Hunan/Hubei (Xiang/Chu) accent (watch n/l, f/h, en/eng, in/ing homophones)."
+        case .chineseSouthern: return "Speaker has a Wu/Jiangsu-Zhejiang accent (watch in/ing, en/eng, z/zh homophones)."
+        case .chineseCantonese: return "Speaker has a Cantonese/Southern Chinese accent (watch flat/retroflex & nasal homophones)."
+        case .chineseMinnan: return "Speaker has a Minnan/Taiwanese Mandarin accent (watch f/h, z/zh, c/ch, s/sh & Taiwanese terminology)."
         case .englishUS: return "Speaker uses American English accent."
         case .englishUK: return "Speaker uses British English accent and spelling."
         case .englishAU: return "Speaker uses Australian English accent."
         case .englishIN: return "Speaker uses Indian/Singaporean English accent."
-        case .chineseCantonese: return "Speaker has a Cantonese/Southern Chinese accent (watch flat/retroflex & nasal homophones)."
-        case .chineseSouthwest: return "Speaker has a Sichuan/Southwestern Mandarin accent (watch n/l, f/h, z/zh homophones)."
-        case .chineseSouthern: return "Speaker has a Wu/Southern Chinese accent (watch in/ing, en/eng, z/zh homophones)."
         }
     }
 }
