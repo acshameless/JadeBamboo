@@ -313,7 +313,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showAboutPanel() {
         NSApp.activate(ignoringOtherApps: true)
         let credits = NSAttributedString(
-            string: "\(L10n.t("brand_name")) · \(UpdateChecker.versionWithCommit)\n\(L10n.t("brand_sub"))\n\nhttps://voice.shameless.top\nhttps://github.com/acshameless/voice-input",
+            string: "\(L10n.t("brand_name")) · \(UpdateChecker.versionWithCommit)\n\(L10n.t("brand_sub"))\n\nhttps://jadebamboo.shameless.top\nhttps://github.com/acshameless/JadeBamboo",
             attributes: [
                 .font: NSFont.systemFont(ofSize: 11),
                 .foregroundColor: NSColor.secondaryLabelColor

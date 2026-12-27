@@ -10,7 +10,7 @@
 
 Dictée vocale push-to-talk ultra-rapide et respectueuse de la vie privée pour **macOS 14+** (SwiftUI / AppKit) et **Windows 10/11** (.NET 8 WPF).
 
-🌐 **Site officiel** : [https://voice.shameless.top/?lang=fr](https://voice.shameless.top/?lang=fr) · 📦 **Téléchargements** : [GitHub Releases](https://github.com/acshameless/voice-input/releases/latest)
+🌐 **Site officiel** : [https://jadebamboo.shameless.top/?lang=fr](https://jadebamboo.shameless.top/?lang=fr) · 📦 **Téléchargements** : [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)
 
 Maintenez **`Fn`** (ou **`Option droite`** / **`Command droite`** / **`Ctrl droite`**) pour dicter dans n’importe quelle application, puis relâchez pour insérer instantanément le texte ponctué et corrigé au curseur.
 
@@ -41,7 +41,7 @@ Maintenez **`Fn`** (ou **`Option droite`** / **`Command droite`** / **`Ctrl droi
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
 ```
 
-Les installateurs macOS (`.dmg`) et Windows (`.zip`) sont disponibles sur [GitHub Releases](https://github.com/acshameless/voice-input/releases/latest).
+Les installateurs macOS (`.dmg`) et Windows (`.zip`) sont disponibles sur [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest).
 
 ## Confidentialité & Empreinte Plume
 

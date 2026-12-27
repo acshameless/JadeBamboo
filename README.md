@@ -10,7 +10,7 @@
 
 Ultra-fast, privacy-first push-to-talk voice input for **macOS 14+** (SwiftUI / AppKit) and **Windows 10/11** (.NET 8 WPF).
 
-🌐 **Website**: [https://voice.shameless.top](https://voice.shameless.top) · 📦 **Releases**: [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)
+🌐 **Website**: [https://jadebamboo.shameless.top](https://jadebamboo.shameless.top) · 📦 **Releases**: [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)
 
 Hold **`Fn`** (or your chosen Push-to-Talk key such as **`Right ⌥`** / **`Right ⌘`** / **`Right Ctrl`**) to dictate anywhere, watch live `vDSP` waveform feedback in a sleek floating capsule HUD, and release to inject punctuated, refined text into the focused input field.
 

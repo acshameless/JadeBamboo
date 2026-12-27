@@ -15,7 +15,7 @@ public struct AtelierSettingsRootView: View {
         L10n.t(key, lang: vm.uiLanguage)
     }
 
-    // Palette harmonized directly with https://voice.shameless.top
+    // Palette harmonized directly with https://jadebamboo.shameless.top
     private var canvasBackground: Color {
         colorScheme == .dark
             ? Color(red: 9/255, green: 30/255, blue: 26/255)

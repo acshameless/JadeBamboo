@@ -10,7 +10,7 @@
 
 **macOS 14+**(SwiftUI / AppKit) 및 **Windows 10/11**(.NET 8 WPF)용 초고속 프라이버시 푸시투토크(Push-to-Talk) 음성 입력기입니다.
 
-🌐 **공식 웹사이트**: [https://voice.shameless.top/?lang=ko](https://voice.shameless.top/?lang=ko) · 📦 **다운로드**: [GitHub Releases](https://github.com/acshameless/voice-input/releases/latest)
+🌐 **공식 웹사이트**: [https://jadebamboo.shameless.top/?lang=ko](https://jadebamboo.shameless.top/?lang=ko) · 📦 **다운로드**: [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)
 
 **`Fn`**(또는 **`오른쪽 Option`** / **`오른쪽 Command`** / **`오른쪽 Ctrl`**) 키를 누른 채 말하고 손을 떼면, 문장부호와 교정이 완료된 텍스트가 현재 입력창에 즉시 입력됩니다.
 
@@ -41,7 +41,7 @@
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
 ```
 
-Windows(`.zip`) 및 macOS(`.dmg`) 설치 파일은 [GitHub Releases](https://github.com/acshameless/voice-input/releases/latest)에서 다운로드할 수 있습니다.
+Windows(`.zip`) 및 macOS(`.dmg`) 설치 파일은 [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)에서 다운로드할 수 있습니다.
 
 ## 개인정보 보호 및 경량 리소스
 

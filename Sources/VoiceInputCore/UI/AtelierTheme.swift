@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Shared Vienna Secession / Atelier visual tokens aligned 1-to-1 with https://voice.shameless.top.
+/// Shared Vienna Secession / Atelier visual tokens aligned 1-to-1 with https://jadebamboo.shameless.top.
 public enum AtelierTheme {
     // Core brand palette from site/index.html
     public static let emerald = NSColor(srgbRed: 13/255, green: 53/255, blue: 46/255, alpha: 1.0)         // #0D352E

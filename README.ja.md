@@ -10,7 +10,7 @@
 
 **macOS 14+**（SwiftUI / AppKit）および **Windows 10/11**（.NET 8 WPF）向けの超高速・プライバシー重視プッシュトゥトーク音声入力アプリです。
 
-🌐 **公式サイト**：[https://voice.shameless.top/?lang=ja](https://voice.shameless.top/?lang=ja) · 📦 **リリース**：[GitHub Releases](https://github.com/acshameless/voice-input/releases/latest)
+🌐 **公式サイト**：[https://jadebamboo.shameless.top/?lang=ja](https://jadebamboo.shameless.top/?lang=ja) · 📦 **リリース**：[GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)
 
 **`Fn`**（または **`右 Option`** / **`右 Command`** / **`右 Ctrl`**）を長押しして話し、離すだけで句読点付きのテキストをフォーカス中の入力欄へ瞬時に入力します。
 
@@ -41,7 +41,7 @@
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
 ```
 
-Windows 版（`.zip`）および macOS 版（`.dmg`）は [GitHub Releases](https://github.com/acshameless/voice-input/releases/latest) からダウンロードできます。
+Windows 版（`.zip`）および macOS 版（`.dmg`）は [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) からダウンロードできます。
 
 ## プライバシーと軽量設計
 
