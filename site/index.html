@@ -532,21 +532,27 @@
       margin-top: 6px;
     }
 
-    /* Editorial Feature Folio */
+    /* Editorial Feature Folio — subtle mineral-pigment parchment cards */
     .folio-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 44px 60px;
+      gap: 28px 32px;
     }
 
     .folio-item {
-      padding-top: 22px;
-      border-top: 1px solid var(--gold);
+      padding: 26px 26px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--line-light);
+      border-top-width: 3px;
     }
+    .folio-item:nth-child(1) { background: rgba(198, 154, 75, 0.09); border-top-color: #C69A4B; }
+    .folio-item:nth-child(2) { background: rgba(47, 168, 102, 0.08); border-top-color: #2E8B63; }
+    .folio-item:nth-child(3) { background: rgba(44, 110, 145, 0.08); border-top-color: #2C6E91; }
+    .folio-item:nth-child(4) { background: rgba(180, 105, 58, 0.08); border-top-color: #B4693A; }
 
     .folio-item h3 {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 600;
       color: var(--ink);
       margin-bottom: 10px;
@@ -558,108 +564,161 @@
       max-width: 48ch;
     }
 
-    /* Five-Stage Pipeline */
-    .pipeline {
+    /* Circular Five-Element Formation (五行流转圆形阵图) */
+    .wuxing-circle-layout {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 20px;
+      grid-template-columns: minmax(280px, 440px) 1fr;
+      gap: 48px;
+      align-items: center;
     }
 
-    .pipe-step {
-      padding: 22px 18px;
+    .wuxing-emblem {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wuxing-emblem img {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 1px solid rgba(198, 154, 75, 0.42);
+      box-shadow: 0 22px 54px rgba(11, 46, 38, 0.12);
+    }
+
+    .wuxing-orbit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wuxing-node {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 14px 18px;
+      border-radius: 10px;
       background-color: var(--parchment-tint);
-      border-top: 2px solid var(--emerald);
+      border: 1px solid var(--line-light);
     }
 
-    .pipe-step h3 {
+    .wuxing-seal {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ivory);
+      background-color: var(--emerald);
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .wuxing-node h3 {
       font-size: var(--text-body);
       font-weight: 600;
       color: var(--ink);
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
-    .pipe-step p {
+    .wuxing-node p {
       font-size: var(--text-sm);
       color: var(--ink-muted);
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
-    /* Five-Element (五行: 金·木·水·火·土) tinted pipeline cards */
-    .pipe-step {
-      padding: 18px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--line-light);
-      border-top-width: 3px;
-    }
-    .pipe-step:nth-child(1) { background: rgba(198, 154, 75, 0.11); border-top-color: #C69A4B; } /* 金 */
-    .pipe-step:nth-child(2) { background: rgba(47, 168, 102, 0.10); border-top-color: #2FA866; } /* 木 */
-    .pipe-step:nth-child(3) { background: rgba(56, 189, 248, 0.10); border-top-color: #0284C7; } /* 水 */
-    .pipe-step:nth-child(4) { background: rgba(239, 68, 68, 0.08);  border-top-color: #DC2626; } /* 火 */
-    .pipe-step:nth-child(5) { background: rgba(217, 119, 6, 0.10);  border-top-color: #B45309; } /* 土 */
-
-    /* Interactive 3-section Hero Xianxia overlay (Left Skills | Center 5-Element Aura | Right Status List) */
+    /* Static borderless calligraphic inscriptions blended into the Hero artwork */
     .hero-tri-overlay {
       position: absolute;
       inset: 0;
       display: grid;
-      grid-template-columns: 1fr 1.1fr 1fr;
+      grid-template-columns: 1fr 1.5fr 1fr;
       align-items: center;
-      padding: 24px 30px;
+      padding: 28px 42px;
       pointer-events: none;
     }
-    .hero-side-panel {
+    .hero-inscription {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      background: rgba(8, 36, 31, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(223, 186, 114, 0.32);
-      border-radius: 12px;
-      padding: 14px 16px;
+      gap: 14px;
       text-align: left;
-      max-width: 224px;
     }
-    .hero-side-panel.right {
+    .hero-inscription.right {
       justify-self: end;
+      text-align: right;
     }
-    .hero-side-title {
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gold-bright);
-      margin-bottom: 2px;
+    .hero-inscription span {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.22em;
+      color: rgba(235, 207, 140, 0.78);
+      text-shadow: 0 2px 10px rgba(4, 18, 15, 0.65);
     }
-    .hero-skill-item, .hero-stat-item {
-      display: flex;
+
+    /* Hero-matched inlaid antique-gold & ivory carved talisman bars */
+    .hud-bar {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #FAF3E0 0%, #E5C881 52%, #B89146 100%);
+      border: 1px solid rgba(235, 207, 140, 0.92);
+      box-shadow: 0 0 8px rgba(229, 200, 129, 0.45);
+      transition: height 80ms linear, opacity 180ms var(--ease-out);
+    }
+
+    /* Protective Formation Ward Section (禁制护持大阵) */
+    .privacy-ward-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8125rem;
-      color: var(--ivory-muted);
-      padding: 5px 8px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      transition: all 180ms ease;
     }
-    .hero-skill-item.active, .hero-stat-item.active {
-      color: var(--ivory);
-      background: rgba(223, 186, 114, 0.16);
-      border-color: rgba(223, 186, 114, 0.55);
+    .ward-visual {
+      background: radial-gradient(circle at 50% 50%, #103F35 0%, #07221C 72%, #051814 100%);
+      border: 1px solid rgba(223, 186, 114, 0.42);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 24px 56px rgba(7, 34, 28, 0.28);
     }
-    .hero-stat-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .ward-visual svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+    }
+    @keyframes wardSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes wardSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .ward-ring-outer { transform-origin: 160px 160px; animation: wardSpinSlow 48s linear infinite; }
+    .ward-ring-inner { transform-origin: 160px 160px; animation: wardSpinReverse 32s linear infinite; }
+    .ward-caption {
+      margin-top: 12px;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      letter-spacing: 0.24em;
       color: var(--gold-bright);
-      font-weight: 600;
-      font-size: 0.78rem;
+      opacity: 0.88;
     }
-    .hud-bar:nth-child(1) { background: #E7C983; box-shadow: 0 0 8px rgba(231, 201, 131, 0.65); }
-    .hud-bar:nth-child(2) { background: #34D399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
-    .hud-bar:nth-child(3) { background: #38BDF8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.65); }
-    .hud-bar:nth-child(4) { background: #FB7185; box-shadow: 0 0 8px rgba(251, 113, 133, 0.65); }
-    .hud-bar:nth-child(5) { background: #F59E0B; box-shadow: 0 0 8px rgba(245, 158, 11, 0.65); }
-    @media (max-width: 820px) {
+
+    @media (max-width: 860px) {
       .hero-tri-overlay { display: none; }
+      .wuxing-circle-layout, .privacy-ward-grid { grid-template-columns: 1fr; }
     }
 
     /* Privacy & Direct Install */
@@ -1013,20 +1072,18 @@
           <div class="hero-artwork-wrap">
             <img class="hero-artwork" src="assets/hero-secession.jpg" alt="传音符箓墨玉青竹五行声波法阵">
             <div class="hero-tri-overlay" aria-hidden="true">
-              <div class="hero-side-panel left">
-                <span class="hero-side-title" data-i18n="hero_left_title">支持法诀</span>
-                <div class="hero-skill-item active" id="skillListen"><span data-i18n="sk_listen">传音法阵</span><span class="hero-stat-val">Fn</span></div>
-                <div class="hero-skill-item" id="skillDecode"><span data-i18n="sk_decode">凝声成字</span><span class="hero-stat-val">MLX</span></div>
-                <div class="hero-skill-item" id="skillPolish"><span data-i18n="sk_polish">神识润色</span><span class="hero-stat-val">AI</span></div>
-                <div class="hero-skill-item" id="skillEdit"><span data-i18n="sk_edit">灵识改写</span><span class="hero-stat-val">Tab</span></div>
+              <div class="hero-inscription left">
+                <span data-i18n="sk_listen">传音法阵</span>
+                <span data-i18n="sk_decode">凝声成字</span>
+                <span data-i18n="sk_polish">神识润色</span>
+                <span data-i18n="sk_edit">灵识改写</span>
               </div>
               <div></div>
-              <div class="hero-side-panel right">
-                <span class="hero-side-title" data-i18n="hero_right_title">法阵灵态</span>
-                <div class="hero-stat-item" id="statPhase"><span data-i18n="st_phase">当前法诀</span><span class="hero-stat-val" id="statPhaseVal">待机</span></div>
-                <div class="hero-stat-item" id="statTimer"><span data-i18n="st_timer">传音计时</span><span class="hero-stat-val" id="statTimerVal">00:00.0</span></div>
-                <div class="hero-stat-item" id="statSpeed"><span data-i18n="st_speed">落字耗时</span><span class="hero-stat-val" id="statSpeedVal">190ms</span></div>
-                <div class="hero-stat-item"><span data-i18n="st_guard">禁制护持</span><span class="hero-stat-val">ON</span></div>
+              <div class="hero-inscription right">
+                <span data-i18n="inscr_r1">念起即应</span>
+                <span data-i18n="inscr_r2">瞬息落字</span>
+                <span data-i18n="inscr_r3">禁制护持</span>
+                <span data-i18n="inscr_r4">寸息不泄</span>
               </div>
             </div>
             <div class="hud-capsule" id="hudCapsule" aria-live="polite">
@@ -1056,7 +1113,7 @@
     <section class="salon" id="atelier">
       <div class="container atelier-grid">
         <div class="atelier-art">
-          <img src="assets/craft-atelier.jpg?v=2" alt="青竹玉简与五行法阵插画" loading="lazy">
+          <img src="assets/craft-atelier.jpg?v=3" alt="传音符箓墨玉青竹卷轴插画" loading="lazy">
         </div>
 
         <div>
@@ -1082,7 +1139,6 @@
               <p id="scInput">Let's write a python script to parse the jason payload and push it to get hub.</p>
             </div>
             <div class="comparison-row">
-              <h3 data-i18n="sc_final_hdr">Injected at Cursor</h3>
               <p id="scOutput">Let's write a Python script to parse the JSON payload and push it to GitHub.</p>
             </div>
             <p class="comparison-note" id="scNote">Conservative LLM refinement fixes only obvious ASR homophones and tech terms — never rewriting your wording, with instant fallback on errors.</p>
@@ -1122,30 +1178,50 @@
     <section class="salon">
       <div class="container">
         <div class="salon-head">
-          <h2 data-i18n="pipe_title">Five-Stage Zero-Lag Acoustic Pipeline</h2>
+          <h2 data-i18n="pipe_title">Five-Element Acoustic Pipeline</h2>
           <p data-i18n="pipe_sub">Pre-warmed audio graphs, SIMD DSP enhancement, parallel inference, and fail-closed focus safety.</p>
         </div>
 
-        <div class="pipeline">
-          <div class="pipe-step">
-            <h3 data-i18n="p1_t">1. Instant Capture</h3>
-            <p data-i18n="p1_b">Global push-to-talk hotkey (Fn / Option / Ctrl) opens the 46px capsule in 16ms with live timer; press ESC anytime to cancel.</p>
+        <div class="wuxing-circle-layout">
+          <div class="wuxing-emblem">
+            <img src="assets/wuxing-array.jpg" alt="五行流转圆形阵图" loading="lazy">
           </div>
-          <div class="pipe-step">
-            <h3 data-i18n="p2_t">2. vDSP &amp; Voiceprint</h3>
-            <p data-i18n="p2_b">Zero-alloc PCM tap, 80 Hz high-pass, peak-safe AGC, integer VAD trimming, and local speaker voiceprint filtering.</p>
-          </div>
-          <div class="pipe-step">
-            <h3 data-i18n="p3_t">3. Parallel ASR</h3>
-            <p data-i18n="p3_b">Multi-clause parallel decoding via resident Metal Whisper, Qwen3-ASR, or SenseVoice with hallucination stripping.</p>
-          </div>
-          <div class="pipe-step">
-            <h3 data-i18n="p4_t">4. Fast Refine</h3>
-            <p data-i18n="p4_b">Instant local term fixer + optional conservative LLM (DeepSeek / Gemini / OpenAI / Ollama) with 0ms LRU cache.</p>
-          </div>
-          <div class="pipe-step">
-            <h3 data-i18n="p5_t">5. Safe Inject</h3>
-            <p data-i18n="p5_b">CJK-safe paste + optional Auto-Enter into external inputs; window switch or non-text focus saves safely to clipboard &amp; Draft Pad.</p>
+          <div class="wuxing-orbit-list">
+            <div class="wuxing-node">
+              <span class="wuxing-seal">金</span>
+              <div>
+                <h3 data-i18n="p1_t">金 · 启阵捕获</h3>
+                <p data-i18n="p1_b">任意自定义键或双击连录，16ms 唤出墨玉胶囊，ESC 随时收诀撤回。</p>
+              </div>
+            </div>
+            <div class="wuxing-node">
+              <span class="wuxing-seal">木</span>
+              <div>
+                <h3 data-i18n="p2_t">木 · 洗髓滤声</h3>
+                <p data-i18n="p2_b">零分配 16 kHz 采音、80 Hz 除嗡、防削波增益与本机声纹净音，去噪留真。</p>
+              </div>
+            </div>
+            <div class="wuxing-node">
+              <span class="wuxing-seal">水</span>
+              <div>
+                <h3 data-i18n="p3_t">水 · 灵枢转译</h3>
+                <p data-i18n="p3_b">千问 MLX、常驻 Whisper 与内网算力灵活流转，未就绪时自动回退不断流。</p>
+              </div>
+            </div>
+            <div class="wuxing-node">
+              <span class="wuxing-seal">火</span>
+              <div>
+                <h3 data-i18n="p4_t">火 · 神识淬炼</h3>
+                <p data-i18n="p4_b">确定性单位规整、去口语废话、可选目标语种转译与 0ms 灵识缓存。</p>
+              </div>
+            </div>
+            <div class="wuxing-node">
+              <span class="wuxing-seal">土</span>
+              <div>
+                <h3 data-i18n="p5_t">土 · 无痕落字</h3>
+                <p data-i18n="p5_b">密码框禁制硬拦截、无痕剪贴板标记与按应用自动回车，稳妥归位。</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1153,16 +1229,57 @@
 
     <section class="salon" id="privacy">
       <div class="container">
-        <div class="salon-head" style="margin-bottom: 24px;">
-          <h2 data-i18n="priv_title">Transparent Privacy &amp; Featherweight Footprint</h2>
-          <p data-i18n="priv_sub">Every secret and audio path stays under your control — zero telemetry, zero hidden uploads.</p>
+        <div class="salon-head" style="margin-bottom: 32px;">
+          <h2 data-i18n="priv_title">禁制护持，寸息不泄</h2>
+          <p data-i18n="priv_sub">以护府大阵守方寸洞府：本机优先、零遥测、无隐蔽上传，私语绝不越界半分。</p>
         </div>
-        <ul class="clean-list">
-          <li data-i18n-html="priv_1"><strong>100% On-Device Voiceprint &amp; Vocabulary</strong>: Your acoustic speaker fingerprint, recurring technical terms, and accent profile live strictly on your machine and are never uploaded.</li>
-          <li data-i18n-html="priv_2"><strong>Featherweight Footprint (5-Min Auto-Sleep)</strong>: Idles at ~<strong>35 MB RAM / 0% CPU</strong>; resident Local Whisper automatically sleeps after 5 minutes idle to reclaim ~700 MB VRAM/RAM.</li>
-          <li data-i18n-html="priv_3"><strong>System Requirements</strong>: macOS 14+ or Windows 10/11 (2-core CPU, 50 MB disk for Cloud/Apple Speech; Apple Silicon M1+ or 4-core CPU, 8 GB RAM, 600 MB disk for Local Whisper).</li>
-          <li data-i18n-html="priv_4"><strong>OS-Native Secret Storage</strong>: API keys are encrypted in macOS Keychain or Windows DPAPI, with strict HTTPS enforcement and cross-origin redirect blocking.</li>
-        </ul>
+        <div class="privacy-ward-grid">
+          <ul class="clean-list">
+            <li data-i18n-html="priv_1"><strong>【玄金锁钥禁】密码框硬拦截</strong>：遇 macOS 安全输入、密码框、1Password、Bitwarden、KeePassXC 与钥匙串，禁制自启、即刻闭阵拒录且不留片字缓存。</li>
+            <li data-i18n-html="priv_2"><strong>【无痕隐息阵】剪贴板无痕与五分归眠</strong>：临时粘贴自带无痕标记，不扰剪贴板工具；静默待机仅占 ~<strong>35 MB 内存 / 0% CPU</strong>，本地模型闲置五分钟自动归眠释灵。</li>
+            <li data-i18n-html="priv_3"><strong>【灵识封存阵】声纹词库独存本机</strong>：18 维声纹印记、个人词库与 15 种方言偏好皆深封本机，绝不上云（向大模型附带词库默认关闭）。</li>
+            <li data-i18n-html="priv_4"><strong>【双印验真诀】系统密匣与双码验真</strong>：密钥深锁系统钥匙串 / Windows DPAPI 并强制 HTTPS；更新校验兼核 Release Tag、Git Commit 与 SHA-256。</li>
+          </ul>
+          <div class="ward-visual" aria-hidden="true">
+            <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="wardGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#E5C881" stop-opacity="0.28"/>
+                  <stop offset="65%" stop-color="#C69A4B" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="#07221C" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="160" cy="160" r="144" fill="url(#wardGlow)"/>
+              <g class="ward-ring-outer" stroke="#C69A4B" stroke-opacity="0.65">
+                <circle cx="160" cy="160" r="136" stroke-width="1.2" stroke-dasharray="6 5"/>
+                <circle cx="160" cy="160" r="122" stroke-width="1.5"/>
+                <polygon points="160,28 253,67 292,160 253,253 160,292 67,253 28,160 67,67" stroke-width="1.2" stroke-opacity="0.72"/>
+                <circle cx="160" cy="28" r="4.5" fill="#E5C881"/>
+                <circle cx="253" cy="67" r="4.5" fill="#E5C881"/>
+                <circle cx="292" cy="160" r="4.5" fill="#E5C881"/>
+                <circle cx="253" cy="253" r="4.5" fill="#E5C881"/>
+                <circle cx="160" cy="292" r="4.5" fill="#E5C881"/>
+                <circle cx="67" cy="253" r="4.5" fill="#E5C881"/>
+                <circle cx="28" cy="160" r="4.5" fill="#E5C881"/>
+                <circle cx="67" cy="67" r="4.5" fill="#E5C881"/>
+              </g>
+              <g class="ward-ring-inner" stroke="#E5C881" stroke-opacity="0.8">
+                <circle cx="160" cy="160" r="94" stroke-width="1.3" stroke-dasharray="14 6"/>
+                <polygon points="160,68 240,114 240,206 160,252 80,206 80,114" stroke-width="1.2" stroke-opacity="0.65"/>
+                <circle cx="160" cy="160" r="68" stroke-width="1.6"/>
+              </g>
+              <!-- Center Sealed Jade-Gold Talisman Core -->
+              <rect x="134" y="114" width="52" height="92" rx="6" fill="#0B2E26" stroke="#E5C881" stroke-width="2"/>
+              <rect x="140" y="120" width="40" height="80" rx="3" stroke="#C69A4B" stroke-width="1" stroke-opacity="0.6"/>
+              <line x1="160" y1="132" x2="160" y2="188" stroke="#FAF3E0" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="148" y1="144" x2="148" y2="176" stroke="#E5C881" stroke-width="2" stroke-linecap="round"/>
+              <line x1="172" y1="144" x2="172" y2="176" stroke="#E5C881" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="160" cy="160" r="10" fill="#0B2E26" stroke="#FAF3E0" stroke-width="1.5"/>
+              <circle cx="160" cy="160" r="3.5" fill="#E5C881"/>
+            </svg>
+            <div class="ward-caption" data-i18n="ward_caption">颠倒五行 · 护府禁制大阵</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1184,6 +1301,17 @@
             <button type="button" class="copy-trigger" id="copyCmdBtn" data-i18n="copy_btn">Copy Command</button>
           </div>
           <pre class="install-code" id="installCode">curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh</pre>
+        </div>
+        <div class="install-box" style="max-width: 720px; margin: 16px auto 0; text-align: left;">
+          <div class="install-head">
+            <span data-i18n="agent_lbl">给 AI Agent 的自动安装指令（复制到 Antigravity / Claude Code / Cursor 即可自动完成安装）</span>
+            <button type="button" class="copy-trigger" id="copyAgentBtn" data-i18n="agent_copy_btn">复制给 Agent</button>
+          </div>
+          <pre class="install-code" id="agentCode" style="white-space: pre-wrap; line-height: 1.55;">请帮我自动安装「传音符箓 (JadeBamboo / VoiceInput)」：
+1. 检测当前操作系统（macOS 或 Windows）。
+2. 如果是 macOS：在终端执行 `curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh`（脚本会自动从 GitHub Releases 下载最新版、校验 SHA-256、安装到 `/Applications/VoiceInput.app` 并启动）。
+3. 如果是 Windows：从 `https://github.com/acshameless/voice-input/releases/latest` 下载最新的 Windows x64 `.zip` 安装包并校验 SHA-256，解压到本地应用目录并启动 `VoiceInput.exe`。
+4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 `VoiceInput` 权限。</pre>
         </div>
         <p class="closing-meta">
           <span data-i18n="meta_platforms">macOS 14.0+ (Apple Silicon) &amp; Windows 10/11</span> ·
@@ -1225,10 +1353,12 @@
           hero_copy: 'Hold a key to speak, release to type anywhere. Local-first, private push-to-talk voice input for macOS & Windows.',
           btn_mac: 'Download for macOS (.dmg)',
           btn_win: 'Download for Windows (.zip)',
-          hero_left_title: 'Core Arts',
           sk_listen: 'Voice Array', sk_decode: 'Condense', sk_polish: 'AI Polish', sk_edit: 'Tab Rewrite',
-          hero_right_title: 'Live Status',
-          st_phase: 'Phase', st_timer: 'Timer', st_speed: 'Latency', st_guard: 'Vault Guard',
+          inscr_r1: 'Speak at Will', inscr_r2: 'Instant Text', inscr_r3: 'Ward Sealed', inscr_r4: 'Zero Leak',
+          ward_caption: 'FIVE-ELEMENT SANCTUARY WARD',
+          agent_lbl: 'Auto-Install via AI Agent (paste into Antigravity / Claude Code / Cursor)',
+          agent_copy_btn: 'Copy for Agent',
+          agent_prompt: `Install JadeBamboo (VoiceInput) automatically for my machine:\n1. Detect OS (macOS or Windows).\n2. On macOS: run \`curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh\` to download the latest GitHub Release, verify SHA-256, install /Applications/VoiceInput.app, and launch it.\n3. On Windows: download the latest Windows x64 .zip from https://github.com/acshameless/voice-input/releases/latest, verify SHA-256, extract to a local app folder, and launch VoiceInput.exe.\n4. After launching, remind me to enable VoiceInput in macOS System Settings -> Privacy & Security -> Accessibility.`,
           stage_prompt: 'Hold the button on the right to preview the Five-Element waveform and instant text delivery.',
           status_idle: 'Standby',
           status_rec: 'Listening',
@@ -1304,10 +1434,12 @@
           hero_copy: '按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。',
           btn_mac: '下载 macOS 版 (.dmg)',
           btn_win: '下载 Windows 版 (.zip)',
-          hero_left_title: '支持法诀',
           sk_listen: '传音法阵', sk_decode: '凝声成字', sk_polish: '神识润色', sk_edit: '灵识改写',
-          hero_right_title: '法阵灵态',
-          st_phase: '当前法诀', st_timer: '传音计时', st_speed: '落字耗时', st_guard: '禁制护持',
+          inscr_r1: '念起即应', inscr_r2: '瞬息落字', inscr_r3: '禁制护持', inscr_r4: '寸息不泄',
+          ward_caption: '颠倒五行 · 护府禁制大阵',
+          agent_lbl: '给 AI Agent 的自动安装指令（复制到 Antigravity / Claude Code / Cursor 即可自动完成安装）',
+          agent_copy_btn: '复制给 Agent',
+          agent_prompt: `请帮我自动安装「传音符箓 (JadeBamboo / VoiceInput)」：\n1. 检测当前操作系统（macOS 或 Windows）。\n2. 如果是 macOS：在终端执行 \`curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh\`（自动下载最新版、校验 SHA-256、安装到 /Applications/VoiceInput.app 并启动）。\n3. 如果是 Windows：从 https://github.com/acshameless/voice-input/releases/latest 下载最新 Windows x64 .zip 并校验 SHA-256，解压到本地目录并启动 VoiceInput.exe。\n4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 VoiceInput。`,
           stage_prompt: '长按右侧「御诀试音」，现场观摩五行灵根律动与瞬息落字。',
           status_idle: '法阵待命',
           status_rec: '传音法阵',
@@ -1363,10 +1495,10 @@
           p5_t: '土 · 无痕落字', p5_b: '密码框禁制硬拦截、无痕剪贴板标记与按应用自动回车，稳妥归位。',
           priv_title: '禁制护持，寸息不泄',
           priv_sub: '本机优先、零遥测、无隐蔽上传，你的每一句私语皆止步于方寸洞府之内。',
-          priv_1: '<strong>密码框禁制护持</strong>：遇 macOS 安全输入、密码框、1Password、Bitwarden、KeePassXC 与钥匙串，自动闭阵拒录且不留片字缓存。',
-          priv_2: '<strong>无痕落字与五分归眠</strong>：临时粘贴自带无痕标记，不扰剪贴板工具；待机仅 ~<strong>35 MB 内存 / 0% CPU</strong>，本地模型闲置五分钟自动归眠释灵。',
-          priv_3: '<strong>声纹词库独存本机</strong>：18 维声纹印记、常用词库与 15 种口音偏好皆封存本机（向云端大模型附带词库默认关闭）。',
-          priv_4: '<strong>系统密匣与双码验真</strong>：密钥深锁系统钥匙串 / Windows DPAPI 并强制 HTTPS；查探新版兼核 Release Tag、Git Commit 与 SHA-256。',
+          priv_1: '<strong>【玄金锁钥禁】密码框硬拦截</strong>：遇 macOS 安全输入、密码框、1Password、Bitwarden、KeePassXC 与钥匙串，禁制自启、即刻闭阵拒录且不留片字缓存。',
+          priv_2: '<strong>【无痕隐息阵】剪贴板无痕与五分归眠</strong>：临时粘贴自带无痕标记，不扰剪贴板工具；静默待机仅占 ~<strong>35 MB 内存 / 0% CPU</strong>，本地模型闲置五分钟自动归眠释灵。',
+          priv_3: '<strong>【灵识封存阵】声纹词库独存本机</strong>：18 维声纹印记、个人词库与 15 种方言偏好皆深封本机，绝不上云（向大模型附带词库默认关闭）。',
+          priv_4: '<strong>【双印验真诀】系统密匣与双码验真</strong>：密钥深锁系统钥匙串 / Windows DPAPI 并强制 HTTPS；更新校验兼核 Release Tag、Git Commit 与 SHA-256。',
           dl_title: '择器而行，即装即用',
           dl_sub: '免费开源（MIT 协议）。macOS 拖入应用程序即成，Windows 解压即行，亦备一行灵诀直装。',
           install_lbl: 'macOS 终端一行命令直接安装（自动校验 SHA-256）',
@@ -1783,6 +1915,16 @@
       window.addEventListener('pointercancel', endHold);
 
       const installCode = document.getElementById('installCode');
+      const agentCode = document.getElementById('agentCode');
+      const copyAgentBtn = document.getElementById('copyAgentBtn');
+
+      function syncAgentPrompt() {
+        const t = i18n[currentLang];
+        if (agentCode && t.agent_prompt) agentCode.textContent = t.agent_prompt;
+      }
+      syncAgentPrompt();
+      langSelect.addEventListener('change', syncAgentPrompt);
+
       copyBtn.addEventListener('click', async () => {
         const t = i18n[currentLang];
         try {
@@ -1793,6 +1935,19 @@
           copyBtn.textContent = t.copy_fail;
         }
       });
+
+      if (copyAgentBtn && agentCode) {
+        copyAgentBtn.addEventListener('click', async () => {
+          const t = i18n[currentLang];
+          try {
+            await navigator.clipboard.writeText(agentCode.textContent);
+            copyAgentBtn.textContent = t.copied_btn;
+            setTimeout(() => { copyAgentBtn.textContent = i18n[currentLang].agent_copy_btn || i18n.en.agent_copy_btn; }, 1600);
+          } catch {
+            copyAgentBtn.textContent = t.copy_fail;
+          }
+        });
+      }
     })();
   </script>
 </body>

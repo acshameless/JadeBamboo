@@ -96,7 +96,7 @@ public final class FloatingHUDPanel: HUDPresenting {
         emeraldGradient.frame = initialRect
         emeraldTintView.layer?.addSublayer(emeraldGradient)
 
-        // Section 1 (Left Third: 0 ..< 112): Centered Xianxia 4-char skill badge
+        // Section 1 (Left Third: 0 ..< 112): Clean borderless Xianxia skill label + pulsing dot (no inner button box)
         let badgeX = (Self.sectionWidth - Self.badgeWidth) / 2.0
         let statusBadgeView = NSView(frame: NSRect(
             x: badgeX,
@@ -105,10 +105,9 @@ public final class FloatingHUDPanel: HUDPresenting {
             height: Self.badgeHeight
         ))
         statusBadgeView.wantsLayer = true
-        statusBadgeView.layer?.cornerRadius = Self.badgeHeight / 2.0
-        statusBadgeView.layer?.backgroundColor = AtelierTheme.emeraldDeep.withAlphaComponent(0.90).cgColor
-        statusBadgeView.layer?.borderWidth = 0.9
-        statusBadgeView.layer?.borderColor = AtelierTheme.gold.withAlphaComponent(0.60).cgColor
+        statusBadgeView.layer?.backgroundColor = NSColor.clear.cgColor
+        statusBadgeView.layer?.borderWidth = 0
+        statusBadgeView.layer?.borderColor = NSColor.clear.cgColor
 
         let statusDotView = NSView(frame: NSRect(
             x: 10,
@@ -639,8 +638,8 @@ public final class FloatingHUDPanel: HUDPresenting {
     ) {
         statusBadgeLabel.stringValue = title
         statusBadgeLabel.textColor = textColor
-        statusBadgeView.layer?.backgroundColor = fillColor.cgColor
-        statusBadgeView.layer?.borderColor = borderColor.cgColor
+        statusBadgeView.layer?.backgroundColor = NSColor.clear.cgColor
+        statusBadgeView.layer?.borderColor = NSColor.clear.cgColor
         setStatusDot(color: dotColor, pulsing: pulsing)
     }
 

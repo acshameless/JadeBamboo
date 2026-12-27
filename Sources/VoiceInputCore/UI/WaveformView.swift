@@ -44,28 +44,25 @@ public final class WaveformView: NSView {
         case refining
     }
 
-    public static let preferredSize = NSSize(width: 58, height: 28)
+    public static let preferredSize = NSSize(width: 60, height: 28)
 
-    /// 五行灵根（金·木·水·火·土）色阶：温润典雅、与墨玉青竹底色高度契合
-    private static let fiveElementColors: [NSColor] = [
-        NSColor(srgbRed: 231/255, green: 201/255, blue: 131/255, alpha: 1.0), // 金 · Antique Gold
-        NSColor(srgbRed: 52/255,  green: 211/255, blue: 153/255, alpha: 1.0), // 木 · Emerald Jade
-        NSColor(srgbRed: 56/255,  green: 189/255, blue: 248/255, alpha: 1.0), // 水 · Spirit Azure
-        NSColor(srgbRed: 251/255, green: 113/255, blue: 133/255, alpha: 1.0), // 火 · Vermilion Flame
-        NSColor(srgbRed: 245/255, green: 158/255, blue: 11/255,  alpha: 1.0)  // 土 · Amber Ochre
-    ]
+    /// 源自首页墨玉烫金青竹符箓主图的五柱象牙鎏金质感（弃用廉价高饱和彩虹色）
+    private static let goldIvoryTop = NSColor(srgbRed: 248/255, green: 238/255, blue: 210/255, alpha: 1.0)
+    private static let goldIvoryMid = NSColor(srgbRed: 229/255, green: 200/255, blue: 129/255, alpha: 1.0)
+    private static let goldIvoryBot = NSColor(srgbRed: 184/255, green: 145/255, blue: 70/255, alpha: 1.0)
+    private static let goldBorder   = NSColor(srgbRed: 235/255, green: 207/255, blue: 140/255, alpha: 0.95)
 
     private var envelope = WaveformEnvelope()
     private var currentInputRMS: Double = 0.0
     private var mode: Mode = .recording
     private var displayTimer: Timer?
-    private var barLayers: [CALayer] = []
+    private var barLayers: [CAGradientLayer] = []
     private var refiningPhase: Double = 0.0
 
     private let barCount = 5
-    private let barWidth: CGFloat = 5.5
-    private let barSpacing: CGFloat = 6.5
-    private let minBarHeight: CGFloat = 5.5
+    private let barWidth: CGFloat = 6.0
+    private let barSpacing: CGFloat = 6.0
+    private let minBarHeight: CGFloat = 6.0
     private let maxBarHeight: CGFloat = 26.0
 
     private var currentAlpha: CGFloat = 0.92
@@ -97,8 +94,18 @@ public final class WaveformView: NSView {
         let startX = (Self.preferredSize.width - totalWidth) / 2.0
 
         for i in 0..<barCount {
-            let bar = CALayer()
-            bar.cornerRadius = barWidth / 2.0
+            let bar = CAGradientLayer()
+            bar.cornerRadius = 2.0
+            bar.colors = [
+                Self.goldIvoryTop.cgColor,
+                Self.goldIvoryMid.cgColor,
+                Self.goldIvoryBot.cgColor
+            ]
+            bar.locations = [0.0, 0.52, 1.0]
+            bar.startPoint = CGPoint(x: 0.5, y: 1.0)
+            bar.endPoint = CGPoint(x: 0.5, y: 0.0)
+            bar.borderWidth = 0.85
+            bar.borderColor = Self.goldBorder.cgColor
             let x = startX + CGFloat(i) * (barWidth + barSpacing)
             let y = (Self.preferredSize.height - minBarHeight) / 2.0
             bar.frame = CGRect(x: x, y: y, width: barWidth, height: minBarHeight)
@@ -183,13 +190,12 @@ public final class WaveformView: NSView {
             let y = (bounds.height - h) / 2.0
             bar.frame = CGRect(x: bar.frame.origin.x, y: y, width: barWidth, height: h)
 
-            let color = Self.fiveElementColors[index % Self.fiveElementColors.count]
             let intensity = CGFloat(index < levels.count ? levels[index] : 0.0)
-            bar.backgroundColor = color.withAlphaComponent(0.55 + 0.45 * intensity).cgColor
-            bar.shadowColor = color.cgColor
+            bar.opacity = Float(0.72 + 0.28 * intensity)
+            bar.shadowColor = Self.goldIvoryMid.cgColor
             bar.shadowOffset = .zero
-            bar.shadowRadius = 2.0 + intensity * 5.5
-            bar.shadowOpacity = Float(0.22 + intensity * 0.72)
+            bar.shadowRadius = 1.8 + intensity * 4.5
+            bar.shadowOpacity = Float(0.18 + intensity * 0.55)
         }
         CATransaction.commit()
     }
@@ -198,13 +204,9 @@ public final class WaveformView: NSView {
         currentAlpha = alpha
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        for (index, bar) in barLayers.enumerated() {
-            let color = Self.fiveElementColors[index % Self.fiveElementColors.count]
-            bar.backgroundColor = color.withAlphaComponent(alpha).cgColor
-            bar.shadowColor = color.cgColor
-            bar.shadowOffset = .zero
-            bar.shadowRadius = 3.5
-            bar.shadowOpacity = 0.45
+        for bar in barLayers {
+            bar.opacity = Float(alpha)
+            bar.borderColor = Self.goldBorder.withAlphaComponent(alpha).cgColor
         }
         CATransaction.commit()
     }
