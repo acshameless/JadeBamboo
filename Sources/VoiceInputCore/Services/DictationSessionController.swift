@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import Carbon
 import Foundation
 
 @MainActor
@@ -48,12 +49,14 @@ public protocol FocusTracking: AnyObject {
     func currentFrontmostAppPID() -> pid_t?
     func hasEditableTextInputFocus() -> Bool
     func readSelectedText() -> String?
+    func captureSelectedTextViaCopy() async -> String?
     func currentWindowFocusSignature(forPID pid: pid_t) -> WindowFocusSignature?
 }
 
 public extension FocusTracking {
     func hasEditableTextInputFocus() -> Bool { true }
     func readSelectedText() -> String? { nil }
+    func captureSelectedTextViaCopy() async -> String? { readSelectedText() }
     func currentWindowFocusSignature(forPID pid: pid_t) -> WindowFocusSignature? { nil }
 }
 
@@ -152,6 +155,56 @@ public final class WorkspaceFocusTracker: FocusTracking {
         }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.count >= 2 ? trimmed : nil
+    }
+
+    /// Universal selected-text reader for Chrome, Electron (Cursor/VS Code/Slack), WeChat, and WebViews
+    /// where `kAXSelectedTextAttribute` often returns empty. Tries AX first, then safely snapshots
+    /// clipboard, posts a synthetic Cmd+C (tagged so FnKeyMonitor ignores it), reads the copied selection,
+    /// and restores the previous clipboard immediately.
+    public func captureSelectedTextViaCopy() async -> String? {
+        if let axText = readSelectedText() {
+            return axText
+        }
+
+        let pb = NSPasteboard.general
+        let savedString = pb.string(forType: .string)
+        let beforeCount = pb.changeCount
+
+        let source = CGEventSource(stateID: .privateState)
+        let cKeyCode = CGKeyCode(kVK_ANSI_C)
+        guard let down = CGEvent(keyboardEventSource: source, virtualKey: cKeyCode, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: cKeyCode, keyDown: false) else {
+            return nil
+        }
+        down.flags = .maskCommand
+        up.flags = .maskCommand
+        down.setIntegerValueField(.eventSourceUserData, value: VoiceInputEventMarker.syntheticEventTag)
+        up.setIntegerValueField(.eventSourceUserData, value: VoiceInputEventMarker.syntheticEventTag)
+        down.post(tap: .cghidEventTap)
+        up.post(tap: .cghidEventTap)
+
+        // Wait up to 90ms (polling every 15ms) for target app to populate pasteboard
+        var captured: String?
+        for _ in 0..<6 {
+            try? await Task.sleep(nanoseconds: 15_000_000)
+            if pb.changeCount != beforeCount {
+                captured = pb.string(forType: .string)?.trimmingCharacters(in: .whitespacesAndNewlines)
+                break
+            }
+        }
+
+        // Restore previous clipboard text so Command Mode never loses user's clipboard
+        if pb.changeCount != beforeCount {
+            pb.clearContents()
+            if let prev = savedString {
+                pb.setString(prev, forType: .string)
+            }
+        }
+
+        if let text = captured, text.count >= 2 {
+            return text
+        }
+        return nil
     }
 
     /// Captures the focused AX window element and title for the given app PID so switching
@@ -262,7 +315,11 @@ public final class DictationSessionController {
         speechService.onPartialResult = { [weak self] sessionID, text in
             Task { @MainActor [weak self] in
                 guard let self = self, self.activeRecordingID == sessionID else { return }
-                self.hud.updateTranscript(text)
+                if self.inFlightSessions[sessionID]?.isCommandMode == true {
+                    self.hud.updateTranscript("✦ \(text)")
+                } else {
+                    self.hud.updateTranscript(text)
+                }
             }
         }
 
@@ -299,26 +356,35 @@ public final class DictationSessionController {
         startNewSession(handsFreeLocked: true)
     }
 
-    /// Feature #5 (Option C): Press Tab during recording to toggle Voice Command Mode on selected text.
+    /// Voice Command Mode: Press Tab during recording to toggle AI Rewrite on highlighted text.
+    /// Uses AX first, then falls back to universal synthetic Cmd+C so Chrome/Electron/WeChat all work.
     public func handleTabToggleCommandMode() {
         guard let sessionID = activeRecordingID,
-              var session = inFlightSessions[sessionID] else { return }
+              let current = inFlightSessions[sessionID] else { return }
 
-        if session.selectedText == nil {
-            session.selectedText = focusTracker.readSelectedText()
-        }
-        guard let selected = session.selectedText, !selected.isEmpty else {
-            hud.updateTranscript("未检测到选中文本 · 继续普通听写")
+        if current.isCommandMode {
+            inFlightSessions[sessionID]?.isCommandMode = false
+            hud.updateTranscript(L10n.t("hud_listening"))
             return
         }
 
-        session.isCommandMode.toggle()
-        inFlightSessions[sessionID] = session
+        if let existing = current.selectedText, !existing.isEmpty {
+            inFlightSessions[sessionID]?.isCommandMode = true
+            hud.showCommandMode(selectedCharCount: existing.count)
+            return
+        }
 
-        if session.isCommandMode {
-            hud.showCommandMode(selectedCharCount: selected.count)
-        } else {
-            hud.updateTranscript("已切回普通听写模式…")
+        Task { @MainActor [weak self] in
+            guard let self = self, self.activeRecordingID == sessionID else { return }
+            let captured = await self.focusTracker.captureSelectedTextViaCopy()
+            guard self.activeRecordingID == sessionID else { return }
+            guard let selected = captured, !selected.isEmpty else {
+                self.hud.updateTranscript(L10n.t("hud_no_selection"))
+                return
+            }
+            self.inFlightSessions[sessionID]?.selectedText = selected
+            self.inFlightSessions[sessionID]?.isCommandMode = true
+            self.hud.showCommandMode(selectedCharCount: selected.count)
         }
     }
 
