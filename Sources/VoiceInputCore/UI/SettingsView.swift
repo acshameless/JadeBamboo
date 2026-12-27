@@ -980,7 +980,7 @@ public struct AtelierSettingsRootView: View {
                             Button { vm.selectHotkey(key) } label: {
                                 VStack(spacing: 4) {
                                     Text(key.shortLabel).font(.system(size: 13.5, weight: .bold))
-                                    Text(key == .fn ? "Globe" : t("menu_hold")).font(.system(size: 10)).opacity(0.75)
+                                    Text(key == .fn ? t("hotkey_globe") : t("menu_hold")).font(.system(size: 10)).opacity(0.75)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
@@ -1032,14 +1032,14 @@ public struct AtelierSettingsRootView: View {
                     )
                     Divider()
                     prefToggle(
-                        title: "Smart Punctuation (智能标点)",
-                        subtitle: "Adds natural punctuation when LLM refinement is off (automatically skipped in Terminals/IDEs).",
+                        title: t("pref_punct_t"),
+                        subtitle: t("pref_punct_s"),
                         isOn: Binding(get: { vm.smartPunctuationEnabled }, set: { vm.setSmartPunctuation($0) })
                     )
                     Divider()
                     prefToggle(
-                        title: "Capture System Clipboard History (记录系统剪贴板)",
-                        subtitle: "Opt-in: saves non-concealed prior clipboard text before dictation pastes (password-manager concealed items are always skipped).",
+                        title: t("pref_clip_t"),
+                        subtitle: t("pref_clip_s"),
                         isOn: Binding(get: { vm.captureSystemClipboardHistory }, set: { vm.setCaptureSystemClipboardHistory($0) })
                     )
                     Divider()
@@ -1098,10 +1098,7 @@ public struct AtelierSettingsRootView: View {
 
                 Divider()
 
-                Toggle(isOn: Binding(
-                    get: { vm.voiceprintFilterEnabled },
-                    set: { vm.setVoiceprintFilterEnabled($0) }
-                )) {
+                HStack(alignment: .center, spacing: 16) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(t("vp_title")).font(.system(size: 12.5, weight: .medium))
@@ -1118,8 +1115,12 @@ public struct AtelierSettingsRootView: View {
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
+                    Spacer(minLength: 12)
+                    atelierSwitch(isOn: Binding(
+                        get: { vm.voiceprintFilterEnabled },
+                        set: { vm.setVoiceprintFilterEnabled($0) }
+                    ))
                 }
-                .toggleStyle(.switch)
             }
         }
     }
@@ -1258,13 +1259,47 @@ public struct AtelierSettingsRootView: View {
     }
 
     private func prefToggle(title: String, subtitle: String, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
+        HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 12.5, weight: .medium))
                 Text(subtitle).font(.system(size: 11)).foregroundColor(.secondary)
             }
+            Spacer(minLength: 12)
+            atelierSwitch(isOn: isOn)
         }
-        .toggleStyle(.switch)
+    }
+
+    /// Custom Atelier toggle switch — immune to macOS inactive-window greying,
+    /// with unmistakable jade-green ON track, dark translucent OFF track, and crisp alignment.
+    private func atelierSwitch(isOn: Binding<Bool>) -> some View {
+        Button {
+            withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
+                isOn.wrappedValue.toggle()
+            }
+        } label: {
+            ZStack(alignment: isOn.wrappedValue ? .trailing : .leading) {
+                Capsule(style: .continuous)
+                    .fill(isOn.wrappedValue ? statusGreen : Color.primary.opacity(0.18))
+                    .overlay(
+                        Capsule(style: .continuous)
+                            .stroke(
+                                isOn.wrappedValue ? goldBright.opacity(0.55) : cardBorder,
+                                lineWidth: 1
+                            )
+                    )
+                    .frame(width: 40, height: 22)
+
+                Circle()
+                    .fill(Color.white)
+                    .shadow(color: Color.black.opacity(0.25), radius: 1.5, x: 0, y: 1)
+                    .frame(width: 18, height: 18)
+                    .padding(2)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityValue(isOn.wrappedValue ? "On" : "Off")
     }
 
     private func emptyStateCard(icon: String, title: String, subtitle: String) -> some View {

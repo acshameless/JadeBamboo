@@ -221,6 +221,7 @@ public enum L10n {
 
         "ui_lang_label": [.en: "Interface Language", .zhHans: "界面语言", .ja: "表示言語", .ko: "인터페이스 언어", .fr: "Langue de l'interface"],
         "hotkey_eyebrow": [.en: "PUSH-TO-TALK KEY", .zhHans: "传音热键", .ja: "起動キー", .ko: "단축키", .fr: "TOUCHE DICTÉE"],
+        "hotkey_globe": [.en: "Globe", .zhHans: "地球键", .ja: "地球", .ko: "지구본", .fr: "Globe"],
         "hotkey_custom": [.en: "Custom", .zhHans: "自定义", .ja: "カスタム", .ko: "사용자 지정", .fr: "Perso"],
         "hotkey_recording": [.en: "Press Key…", .zhHans: "请按任意键…", .ja: "キーを押す…", .ko: "키 입력…", .fr: "Appuyez…"],
         "hotkey_tip": [
@@ -235,6 +236,10 @@ public enum L10n {
         "pref_auto_enter_s": [.en: "Presses Return automatically after pasting into external fields.", .zhHans: "外部输入框落字后自动发送回车。", .ja: "外部入力欄への貼り付け後に自動で Enter。", .ko: "외부 입력창 붙여넣기 후 자동으로 Enter 전송.", .fr: "Appuie sur Entrée après collage externe."],
         "pref_smart_app_t": [.en: "Smart Per-App Safety", .zhHans: "按应用防误发", .ja: "アプリ別安全制御", .ko: "앱별 자동 안전 제어", .fr: "Sécurité par app"],
         "pref_smart_app_s": [.en: "Skips Auto-Enter in Terminals, IDEs, and Docs; keeps instant send in Chat apps.", .zhHans: "终端、代码编辑器与文档自动关闭回车，聊天软件照常秒发。", .ja: "ターミナル・IDE・文書では自動 Enter を抑止。", .ko: "터미널·IDE·문서에서는 자동 Enter 차단, 채팅 앱만 즉시 전송.", .fr: "Désactive Entrée dans Terminal, IDE et éditeurs."],
+        "pref_punct_t": [.en: "Smart Punctuation", .zhHans: "智能标点", .ja: "スマート句読点", .ko: "스마트 문장부호", .fr: "Ponctuation intelligente"],
+        "pref_punct_s": [.en: "Adds natural punctuation when AI refinement is off (skipped in Terminals & IDEs).", .zhHans: "关闭灵识精修时自动补全句末与停顿标点（终端与代码编辑器自动跳过）。", .ja: "AI 補正オフ時に自然な句読点を自動付与（ターミナル・IDE では除外）。", .ko: "AI 교정이 꺼져 있을 때 자연스러운 문장부호를 자동 추가(터미널·IDE 제외).", .fr: "Ajoute une ponctuation naturelle hors IA (ignoré dans Terminal/IDE)."],
+        "pref_clip_t": [.en: "Capture System Clipboard History", .zhHans: "记录系统剪贴板历史", .ja: "システムクリップボードを記録", .ko: "시스템 클립보드 기록", .fr: "Historique du presse-papiers"],
+        "pref_clip_s": [.en: "Saves prior non-concealed clipboard text before pasting (password managers are always skipped).", .zhHans: "粘贴前自动留存原有剪贴板文本至传音笺（密码管理器隐私内容始终跳过）。", .ja: "貼り付け前のクリップボード履歴を保存（パスワード管理アプリは除外）。", .ko: "붙여넣기 전 기존 클립보드 텍스트를 보관합니다(비밀번호 관리자 항목 제외).", .fr: "Enregistre le presse-papiers avant collage (mots de passe toujours ignorés)."],
         "pref_preview_t": [.en: "Dual-Stage Live Preview", .zhHans: "双阶段实时预览", .ja: "リアルタイム仮表示", .ko: "2단계 실시간 미리보기", .fr: "Aperçu en direct"],
         "pref_preview_s": [.en: "Shows live draft text while recording, then commits the final transcript.", .zhHans: "说话时胶囊实时出字，松手换高精度终稿。", .ja: "録音中に仮テキストを表示し、終了時に確定文を反映。", .ko: "녹음 중 임시 자막 표시 후 완료 시 고정밀 최종본 반영.", .fr: "Affiche un brouillon en direct avant le texte final."],
         "pref_sound_t": [.en: "Subtle Sound Cues", .zhHans: "轻音提示", .ja: "操作音", .ko: "효과음", .fr: "Sons discrets"],
