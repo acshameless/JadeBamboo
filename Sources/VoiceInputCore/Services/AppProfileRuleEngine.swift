@@ -70,8 +70,8 @@ public enum AppProfileRuleEngine {
     }
 
     /// Determines whether Auto-Enter should fire for the target app.
-    /// When `smartProfilesEnabled` is `true`, only explicit Chat/IM apps auto-press Enter;
-    /// Terminals/IDEs, Docs/Mail, and general/browser apps suppress accidental Enter sends.
+    /// When `smartProfilesEnabled` is `true`, Terminals/IDEs and Docs/Mail suppress accidental Enter sends,
+    /// while Chat/IM and general apps (browsers, AI chats, search bars) auto-press Enter.
     public static func shouldAutoPressEnter(
         globalAutoEnter: Bool,
         smartProfilesEnabled: Bool,
@@ -80,9 +80,9 @@ public enum AppProfileRuleEngine {
         guard globalAutoEnter else { return false }
         guard smartProfilesEnabled else { return true }
         switch category {
-        case .chatOrIM:
+        case .chatOrIM, .general:
             return true
-        case .terminalOrIDE, .documentOrMail, .general:
+        case .terminalOrIDE, .documentOrMail:
             return false
         }
     }

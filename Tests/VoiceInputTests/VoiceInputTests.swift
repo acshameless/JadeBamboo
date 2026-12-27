@@ -1223,11 +1223,16 @@ final class VoiceInputTests: XCTestCase {
         let profile = PersonalVoiceProfileStore(defaults: defaults)
         XCTAssertFalse(profile.voiceprintFilterEnabled)
 
-        // 3. Smart Per-App Profiles restricts Auto-Enter to Chat/IM only (not .general / browsers)
-        XCTAssertFalse(AppProfileRuleEngine.shouldAutoPressEnter(
+        // 3. Smart Per-App Profiles blocks Auto-Enter in Terminals/IDEs/Docs while allowing Chat & general apps
+        XCTAssertTrue(AppProfileRuleEngine.shouldAutoPressEnter(
             globalAutoEnter: true,
             smartProfilesEnabled: true,
             category: .general
+        ))
+        XCTAssertFalse(AppProfileRuleEngine.shouldAutoPressEnter(
+            globalAutoEnter: true,
+            smartProfilesEnabled: true,
+            category: .documentOrMail
         ))
 
         // 4. Same-PID window/tab/channel switch is caught by WindowFocusSignature
