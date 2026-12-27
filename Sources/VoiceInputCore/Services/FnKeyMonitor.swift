@@ -373,15 +373,18 @@ public final class FnKeyMonitor {
                 }
                 return nil
             }
+            let isAutoRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
             // Feature #5 (Option C): Pressing Tab while recording toggles Voice Command Mode
             // without cancelling recording or typing a tab into the target app.
+            // Ignore macOS key auto-repeat so holding Tab never strobes/flickers the HUD capsule.
             if !isSynthetic && keyCode == Int64(kVK_Tab) && (stateMachine.isFnDown || stateMachine.isToggleLocked) {
-                DispatchQueue.main.async { [weak self] in
-                    self?.onTabPressed?()
+                if !isAutoRepeat {
+                    DispatchQueue.main.async { [weak self] in
+                        self?.onTabPressed?()
+                    }
                 }
                 return nil
             }
-            let isAutoRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
             let modMask: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate, .maskShift]
             let hasMods = !event.flags.intersection(modMask).isEmpty
             action = stateMachine.handleKeyDown(

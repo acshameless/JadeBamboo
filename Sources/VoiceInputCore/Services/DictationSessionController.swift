@@ -315,8 +315,10 @@ public final class DictationSessionController {
         speechService.onPartialResult = { [weak self] sessionID, text in
             Task { @MainActor [weak self] in
                 guard let self = self, self.activeRecordingID == sessionID else { return }
+                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 if self.inFlightSessions[sessionID]?.isCommandMode == true {
-                    self.hud.updateTranscript("✦ \(text)")
+                    guard !trimmed.isEmpty else { return }
+                    self.hud.updateTranscript("✦ \(trimmed)")
                 } else {
                     self.hud.updateTranscript(text)
                 }
@@ -356,11 +358,14 @@ public final class DictationSessionController {
         startNewSession(handsFreeLocked: true)
     }
 
+    private var isCapturingCommandSelection = false
+
     /// Voice Command Mode: Press Tab during recording to toggle AI Rewrite on highlighted text.
     /// Uses AX first, then falls back to universal synthetic Cmd+C so Chrome/Electron/WeChat all work.
     public func handleTabToggleCommandMode() {
         guard let sessionID = activeRecordingID,
-              let current = inFlightSessions[sessionID] else { return }
+              let current = inFlightSessions[sessionID],
+              !isCapturingCommandSelection else { return }
 
         if current.isCommandMode {
             inFlightSessions[sessionID]?.isCommandMode = false
@@ -374,7 +379,9 @@ public final class DictationSessionController {
             return
         }
 
+        isCapturingCommandSelection = true
         Task { @MainActor [weak self] in
+            defer { self?.isCapturingCommandSelection = false }
             guard let self = self, self.activeRecordingID == sessionID else { return }
             let captured = await self.focusTracker.captureSelectedTextViaCopy()
             guard self.activeRecordingID == sessionID else { return }

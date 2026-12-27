@@ -181,9 +181,10 @@ public final class FloatingHUDPanel: HUDPresenting {
         recordingTimerTask = nil
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
-            textLabel.stringValue = "Listening…"
+            let fallback = L10n.t("hud_listening")
+            textLabel.stringValue = fallback
             textLabel.textColor = AtelierTheme.ivoryMuted
-            animateWidthIfNeeded(for: "Listening…")
+            animateWidthIfNeeded(for: fallback)
         } else {
             textLabel.stringValue = trimmed
             textLabel.textColor = AtelierTheme.ivory
