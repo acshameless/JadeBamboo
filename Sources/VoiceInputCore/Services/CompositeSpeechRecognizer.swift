@@ -69,7 +69,15 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
         case .localWhisper:
             return settings.isLocalWhisperReady ? .localWhisper : .appleSpeech
         case .localQwen3:
-            return LocalQwen3ASRService.isRuntimeInstalled ? .localQwen3 : .appleSpeech
+            // Kick off background daemon warm-up if installed; seamlessly fall back to Local Whisper
+            // or Apple Speech while the 400 MB Qwen3 weights finish downloading/loading so dictation NEVER fails!
+            if LocalQwen3ASRService.isRuntimeInstalled {
+                if localQwen3.isDaemonReady {
+                    return .localQwen3
+                }
+                localQwen3.prewarm()
+            }
+            return settings.isLocalWhisperReady ? .localWhisper : .appleSpeech
         case .whisperAPI:
             return settings.isWhisperASRConfigured ? .whisperAPI : .appleSpeech
         case .appleSpeech:

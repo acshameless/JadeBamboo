@@ -998,11 +998,30 @@ public struct AtelierSettingsRootView: View {
 
     private var preferencesView: some View {
         VStack(alignment: .leading, spacing: 18) {
-            sectionHeader(
-                eyebrow: t("prefs_eyebrow"),
-                title: t("prefs_title"),
-                subtitle: t("prefs_sub")
-            )
+            HStack(alignment: .top, spacing: 12) {
+                sectionHeader(
+                    eyebrow: t("prefs_eyebrow"),
+                    title: t("prefs_title"),
+                    subtitle: t("prefs_sub")
+                )
+                Spacer()
+                HStack(spacing: 6) {
+                    Text(t("ui_lang_label"))
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundColor(.secondary)
+                    Picker("", selection: Binding(
+                        get: { vm.uiLanguage },
+                        set: { vm.selectUILanguage($0) }
+                    )) {
+                        ForEach(AppUILanguage.allCases) { lang in
+                            Text(lang.displayName).tag(lang)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 124)
+                }
+                .padding(.top, 14)
+            }
 
             Picker("", selection: $vm.preferencesSegment) {
                 Text(t("seg_trigger")).tag(0)
@@ -1024,24 +1043,6 @@ public struct AtelierSettingsRootView: View {
 
     private var triggerAndAudioPrefsView: some View {
         VStack(spacing: 14) {
-            atelierCard(highlighted: false) {
-                HStack(spacing: 10) {
-                    Text(t("ui_lang_label"))
-                        .font(.system(size: 13, weight: .semibold))
-                    Spacer()
-                    Picker("", selection: Binding(
-                        get: { vm.uiLanguage },
-                        set: { vm.selectUILanguage($0) }
-                    )) {
-                        ForEach(AppUILanguage.allCases) { lang in
-                            Text(lang.displayName).tag(lang)
-                        }
-                    }
-                    .labelsHidden()
-                    .frame(width: 150)
-                }
-            }
-
             atelierCard(highlighted: false) {
                 VStack(alignment: .leading, spacing: 10) {
                     eyebrowLabel(t("hotkey_eyebrow"))

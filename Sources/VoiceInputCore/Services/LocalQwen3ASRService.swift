@@ -75,8 +75,17 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
     private var receivedProvisionalSessions: Set<UInt64> = []
     private var daemonProcess: Process?
     private var daemonPort: Int = 18282
+    private var daemonReady: Bool = false
     private var idleUnloadWorkItem: DispatchWorkItem?
     private static let idleUnloadSeconds: TimeInterval = 300
+
+    /// True only when the local MLX daemon is running AND has finished loading Qwen3-ASR weights.
+    /// Prevents connection-refused failures while the 400 MB model is still downloading or warming up.
+    public var isDaemonReady: Bool {
+        serverQueue.sync {
+            daemonReady && (daemonProcess?.isRunning == true)
+        }
+    }
 
     public init(
         settings: AppSettings = .shared,
@@ -330,8 +339,29 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
                 try proc.run()
                 self.daemonProcess = proc
                 self.daemonPort = port
+                self.daemonReady = false
+                self.pollDaemonHealth(port: port)
             } catch {
                 NSLog("VoiceInput failed to launch Qwen3-ASR MLX daemon: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func pollDaemonHealth(port: Int) {
+        Task.detached(priority: .utility) { [weak self] in
+            guard let url = URL(string: "http://127.0.0.1:\(port)/health") else { return }
+            for _ in 0..<120 {
+                guard let self = self else { return }
+                let stillSame: Bool = self.serverQueue.sync { self.daemonPort == port && (self.daemonProcess?.isRunning == true) }
+                guard stillSame else { return }
+                if let (data, resp) = try? await self.session.data(from: url),
+                   let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   (json["ready"] as? Bool) == true {
+                    self.serverQueue.sync { self.daemonReady = true }
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
             }
         }
     }
@@ -348,6 +378,7 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
     private func terminateDaemonLocked() {
         idleUnloadWorkItem?.cancel()
         idleUnloadWorkItem = nil
+        daemonReady = false
         if let proc = daemonProcess, proc.isRunning {
             proc.terminate()
         }
@@ -379,37 +410,54 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
 
     private static func writeDaemonScriptIfNeeded() throws {
         let script = """
-        import argparse, json, os, tempfile
+        import argparse, json, os, tempfile, threading
         from http.server import BaseHTTPRequestHandler, HTTPServer
 
         _MODEL = None
+        _READY = False
+        _LOAD_ERR = None
 
-        def get_model(model_id):
-            global _MODEL
-            if _MODEL is None:
+        def load_bg(model_id):
+            global _MODEL, _READY, _LOAD_ERR
+            try:
                 from mlx_audio.stt.utils import load_model
                 _MODEL = load_model(model_id)
-            return _MODEL
+                _READY = True
+            except Exception as e:
+                _LOAD_ERR = str(e)
 
         def main():
             parser = argparse.ArgumentParser()
             parser.add_argument("--port", type=int, default=18282)
             parser.add_argument("--model", type=str, default="mlx-community/Qwen3-ASR-0.6B-4bit")
             args = parser.parse_args()
-            model = get_model(args.model)
+            threading.Thread(target=load_bg, args=(args.model,), daemon=True).start()
 
             class Handler(BaseHTTPRequestHandler):
                 def log_message(self, format, *a):
                     pass
+                def do_GET(self):
+                    if self.path == "/health":
+                        payload = json.dumps({"ready": _READY, "error": _LOAD_ERR}).encode("utf-8")
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/json")
+                        self.send_header("Content-Length", str(len(payload)))
+                        self.end_headers()
+                        self.wfile.write(payload)
+                        return
+                    self.send_response(404); self.end_headers()
                 def do_POST(self):
                     if self.path != "/transcribe":
                         self.send_response(404); self.end_headers(); return
+                    if not _READY or _MODEL is None:
+                        err = json.dumps({"error": _LOAD_ERR or "model loading"}).encode("utf-8")
+                        self.send_response(503); self.end_headers(); self.wfile.write(err); return
                     length = int(self.headers.get("Content-Length", "0"))
                     body = self.rfile.read(length)
                     tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
                     try:
                         tmp.write(body); tmp.close()
-                        result = model.generate(tmp.name)
+                        result = _MODEL.generate(tmp.name)
                         text = getattr(result, "text", str(result)).strip()
                         payload = json.dumps({"text": text}, ensure_ascii=False).encode("utf-8")
                         self.send_response(200)

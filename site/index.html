@@ -584,6 +584,84 @@
       line-height: 1.6;
     }
 
+    /* Five-Element (五行: 金·木·水·火·土) tinted pipeline cards */
+    .pipe-step {
+      padding: 18px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line-light);
+      border-top-width: 3px;
+    }
+    .pipe-step:nth-child(1) { background: rgba(198, 154, 75, 0.11); border-top-color: #C69A4B; } /* 金 */
+    .pipe-step:nth-child(2) { background: rgba(47, 168, 102, 0.10); border-top-color: #2FA866; } /* 木 */
+    .pipe-step:nth-child(3) { background: rgba(56, 189, 248, 0.10); border-top-color: #0284C7; } /* 水 */
+    .pipe-step:nth-child(4) { background: rgba(239, 68, 68, 0.08);  border-top-color: #DC2626; } /* 火 */
+    .pipe-step:nth-child(5) { background: rgba(217, 119, 6, 0.10);  border-top-color: #B45309; } /* 土 */
+
+    /* Interactive 3-section Hero Xianxia overlay (Left Skills | Center 5-Element Aura | Right Status List) */
+    .hero-tri-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 1fr;
+      align-items: center;
+      padding: 24px 30px;
+      pointer-events: none;
+    }
+    .hero-side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(8, 36, 31, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(223, 186, 114, 0.32);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      max-width: 224px;
+    }
+    .hero-side-panel.right {
+      justify-self: end;
+    }
+    .hero-side-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 2px;
+    }
+    .hero-skill-item, .hero-stat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--ivory-muted);
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 180ms ease;
+    }
+    .hero-skill-item.active, .hero-stat-item.active {
+      color: var(--ivory);
+      background: rgba(223, 186, 114, 0.16);
+      border-color: rgba(223, 186, 114, 0.55);
+    }
+    .hero-stat-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--gold-bright);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .hud-bar:nth-child(1) { background: #E7C983; box-shadow: 0 0 8px rgba(231, 201, 131, 0.65); }
+    .hud-bar:nth-child(2) { background: #34D399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
+    .hud-bar:nth-child(3) { background: #38BDF8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.65); }
+    .hud-bar:nth-child(4) { background: #FB7185; box-shadow: 0 0 8px rgba(251, 113, 133, 0.65); }
+    .hud-bar:nth-child(5) { background: #F59E0B; box-shadow: 0 0 8px rgba(245, 158, 11, 0.65); }
+    @media (max-width: 820px) {
+      .hero-tri-overlay { display: none; }
+    }
+
     /* Privacy & Direct Install */
     .clean-list {
       list-style: none;
@@ -933,7 +1011,24 @@
 
         <div class="hero-frame">
           <div class="hero-artwork-wrap">
-            <img class="hero-artwork" src="assets/hero-secession.jpg" alt="Vienna Secession emerald and gold acoustic waveform artwork">
+            <img class="hero-artwork" src="assets/hero-secession.jpg" alt="传音符箓墨玉青竹五行声波法阵">
+            <div class="hero-tri-overlay" aria-hidden="true">
+              <div class="hero-side-panel left">
+                <span class="hero-side-title" data-i18n="hero_left_title">支持法诀</span>
+                <div class="hero-skill-item active" id="skillListen"><span data-i18n="sk_listen">传音法阵</span><span class="hero-stat-val">Fn</span></div>
+                <div class="hero-skill-item" id="skillDecode"><span data-i18n="sk_decode">凝声成字</span><span class="hero-stat-val">MLX</span></div>
+                <div class="hero-skill-item" id="skillPolish"><span data-i18n="sk_polish">神识润色</span><span class="hero-stat-val">AI</span></div>
+                <div class="hero-skill-item" id="skillEdit"><span data-i18n="sk_edit">灵识改写</span><span class="hero-stat-val">Tab</span></div>
+              </div>
+              <div></div>
+              <div class="hero-side-panel right">
+                <span class="hero-side-title" data-i18n="hero_right_title">法阵灵态</span>
+                <div class="hero-stat-item" id="statPhase"><span data-i18n="st_phase">当前法诀</span><span class="hero-stat-val" id="statPhaseVal">待机</span></div>
+                <div class="hero-stat-item" id="statTimer"><span data-i18n="st_timer">传音计时</span><span class="hero-stat-val" id="statTimerVal">00:00.0</span></div>
+                <div class="hero-stat-item" id="statSpeed"><span data-i18n="st_speed">落字耗时</span><span class="hero-stat-val" id="statSpeedVal">190ms</span></div>
+                <div class="hero-stat-item"><span data-i18n="st_guard">禁制护持</span><span class="hero-stat-val">ON</span></div>
+              </div>
+            </div>
             <div class="hud-capsule" id="hudCapsule" aria-live="polite">
               <span class="hud-dot" id="hudDot"></span>
               <div class="hud-waveform" id="hudWaveform" aria-hidden="true">
@@ -943,15 +1038,15 @@
                 <span class="hud-bar"></span>
                 <span class="hud-bar"></span>
               </div>
-              <span class="hud-text muted" id="hudText">Listening…</span>
+              <span class="hud-text muted" id="hudText">00:00.0</span>
             </div>
           </div>
 
           <div class="hero-stage-bar">
-            <div class="stage-preview-text muted" id="stagePreview" data-i18n="stage_prompt">Hold the button on the right to preview the live waveform capsule and conservative AI refinement.</div>
+            <div class="stage-preview-text muted" id="stagePreview" data-i18n="stage_prompt">长按右侧「御诀试音」，现场观摩五行灵根律动与神识落字。</div>
             <div class="stage-actions">
-              <span class="stage-status-note" id="stageStatus" data-i18n="status_idle">IME Ready · Standby</span>
-              <button type="button" class="hold-key" id="holdDemoBtn" data-i18n="hold_btn">Hold to Demo</button>
+              <span class="stage-status-note" id="stageStatus" data-i18n="status_idle">法阵待命</span>
+              <button type="button" class="hold-key" id="holdDemoBtn" data-i18n="hold_btn">御诀试音</button>
             </div>
           </div>
         </div>
@@ -961,22 +1056,24 @@
     <section class="salon" id="atelier">
       <div class="container atelier-grid">
         <div class="atelier-art">
-          <img src="assets/craft-atelier.jpg" alt="Minimalist desk and golden soundwave illustration" loading="lazy">
+          <img src="assets/craft-atelier.jpg?v=2" alt="青竹玉简与五行法阵插画" loading="lazy">
         </div>
 
         <div>
           <div class="salon-head" style="margin-bottom: 24px;">
-            <h2 data-i18n="atelier_title">Top-3 Multilingual Engines That Preserve Your Voice</h2>
-            <p data-i18n="atelier_sub">Auto-Detect seamlessly handles English, Chinese, Japanese, Korean, and French — even mixed in one breath — with parallel clause inference and smart tone punctuation.</p>
+            <h2 data-i18n="atelier_title">四重妙法，各司其职</h2>
+            <p data-i18n="atelier_sub">传音法阵闻声而动，神识润色去芜存菁，传音符笺留痕不失，洞府御制随心而调。</p>
           </div>
 
-          <div class="segmented" role="radiogroup" aria-label="Dictation Scenario">
+          <div class="segmented" role="radiogroup" aria-label="Four Core Pillars">
             <input type="radio" name="scenario" id="sc-mixed" value="mixed" checked>
-            <label for="sc-mixed" data-i18n="sc_mixed_lbl">Code-Switching</label>
+            <label for="sc-mixed" data-i18n="sc_mixed_lbl">传音法阵</label>
             <input type="radio" name="scenario" id="sc-zh" value="zh">
-            <label for="sc-zh" data-i18n="sc_direct_lbl">Instant Direct</label>
+            <label for="sc-zh" data-i18n="sc_direct_lbl">神识润色</label>
             <input type="radio" name="scenario" id="sc-multi" value="multi">
-            <label for="sc-multi" data-i18n="sc_multi_lbl">5 Languages</label>
+            <label for="sc-multi" data-i18n="sc_multi_lbl">传音符笺</label>
+            <input type="radio" name="scenario" id="sc-prefs" value="prefs">
+            <label for="sc-prefs" data-i18n="sc_prefs_lbl">洞府御制</label>
           </div>
 
           <div class="comparison-stack">
@@ -1125,150 +1222,162 @@
           footer_brand: 'JadeBamboo · MIT License',
           nav_demo: 'Demo', nav_features: 'Features', nav_privacy: 'Privacy', nav_download: 'Download',
           hero_title: 'Speak Naturally, Type Effortlessly',
-          hero_copy: 'Local-first, privacy-hardened push-to-talk voice input for macOS & Windows. Built-in Apple Silicon Qwen3-ASR (MLX) & Metal Whisper, LAN ASR nodes, real-time target-language auto-translation, highlight-and-Tab AI rewrite, deterministic engineering unit formatting (100 MHz / 2 GB), password-field protection, and a three-section jade-gold HUD.',
+          hero_copy: 'Hold a key to speak, release to type anywhere. Local-first, private push-to-talk voice input for macOS & Windows.',
           btn_mac: 'Download for macOS (.dmg)',
           btn_win: 'Download for Windows (.zip)',
-          stage_prompt: 'Hold the button on the right to preview the three-section emerald-gold capsule, AI cleanup, and unit formatting.',
-          status_idle: 'IME Ready · Standby',
-          status_rec: 'Voice Array · 00:01.4',
-          status_ref: 'AI Polish · 0.3s',
-          status_paste: 'ABC (Transient Paste)',
+          hero_left_title: 'Core Arts',
+          sk_listen: 'Voice Array', sk_decode: 'Condense', sk_polish: 'AI Polish', sk_edit: 'Tab Rewrite',
+          hero_right_title: 'Live Status',
+          st_phase: 'Phase', st_timer: 'Timer', st_speed: 'Latency', st_guard: 'Vault Guard',
+          stage_prompt: 'Hold the button on the right to preview the Five-Element waveform and instant text delivery.',
+          status_idle: 'Standby',
+          status_rec: 'Listening',
+          status_ref: 'Polishing',
+          status_paste: 'Committing',
           status_done: 'Committed (190ms)',
-          hold_btn: 'Hold to Demo',
-          hud_done: '✓ Committed (190ms) · ⌘V',
-          stream_steps: [
-            "Voice Array · 00:00.4",
-            "Voice Array · 00:00.8",
-            "Voice Array · 00:01.2",
-            "Voice Array · 00:01.6",
-            "Decoding · 0.2s"
-          ],
+          hold_btn: 'Hold to Try',
+          hud_done: '✓ Committed · 190ms',
+          stream_steps: ['00:00.4', '00:00.8', '00:01.2', '00:01.6', '00:02.0'],
           final_refined: "Let's write a Python script to parse JSON data at 100 MHz with 2 GB RAM.",
-          atelier_title: 'On-Device, Cloud & LAN Engines — Zero Lock-In',
-          atelier_sub: 'Auto-Detect handles English, Chinese, Japanese, Korean, and French — plus optional one-click auto-translation into any target language, filler-word cleanup, and highlight + Tab voice rewrite.',
-          sc_mixed_lbl: 'Terms & Units', sc_direct_lbl: 'Auto-Translate', sc_multi_lbl: '5 Languages',
-          sc_raw_hdr: 'Raw Speech Transcript', sc_final_hdr: 'Injected at Cursor',
+          atelier_title: 'Four Pillars, One Seamless Flow',
+          atelier_sub: 'Voice Engine listens on-device, AI Polish refines without altering intent, Transcript Inbox keeps every word safe, and Preferences adapts to every app.',
+          sc_mixed_lbl: 'Voice Engine', sc_direct_lbl: 'AI Polish', sc_multi_lbl: 'Transcript Inbox', sc_prefs_lbl: 'Preferences',
+          sc_raw_hdr: 'Before · Raw Speech / Trigger', sc_final_hdr: 'After · Delivered Result',
           scenarios: {
             mixed: {
-              input: "Uh, let's write a python script to parse jason with 2 gigabytes RAM at 100 megahertz over 5G.",
-              output: "Let's write a Python script to parse JSON with 2 GB RAM at 100 MHz over 5G.",
-              note: 'Deterministic UnitNormalizer + AI Polish trims filler words and formats engineering units while strictly protecting 5G, URLs, paths, and CLI flags.'
+              input: 'Local Qwen3-ASR (MLX) / Offline Metal Whisper / Bonjour LAN Node / Cloud ASR',
+              output: 'Hello! 你好，こんにちは、안녕하세요、Bonjour!',
+              note: 'Three paths at your command: built-in Apple Silicon Qwen3-ASR (400 MB), 3 curated offline Whisper Q5 models, or LAN GPU nodes — fluent across 5 languages and 22 Chinese dialects.'
             },
             zh: {
-              input: 'Target Output: English · Spoken: "嗯，帮我确认一下明早十点的发布计划"',
-              output: 'Please confirm the 10 AM release plan for tomorrow morning.',
-              note: 'Set a Default Target Output Language (EN / ZH / JA / KO / FR) in the menu bar or Voice Engine to speak in one language and paste fluently in another.'
+              input: 'Spoken: "Uh, write a python script for jason at 100 megahertz, 2 gigabytes RAM, 5G."',
+              output: 'Write a Python script for JSON at 100 MHz, 2 GB RAM, 5G.',
+              note: 'Deterministic unit formatting + conservative AI Polish removes filler words and fixes homophones while strictly protecting 5G, URLs, paths, and CLI commands. Highlight + Tab rewrites any selection.'
             },
             multi: {
-              input: 'Auto-Detect · English / 中文 / 日本語 / 한국어 / Français',
-              output: 'Hello! 你好，こんにちは、안녕하세요、Bonjour!',
-              note: 'Built-in Apple Silicon Qwen3-ASR (MLX), Local Metal Whisper (3 curated Q5 models), and LAN/Cloud ASR preserve mixed languages instead of collapsing them.'
+              input: 'Window switched mid-dictation or non-input cursor focused',
+              output: 'Saved to Transcript Inbox (100–500 items) & 40-item Clipboard History — click to copy',
+              note: 'Never loses a single word. Browse Raw vs. Final side-by-side right from the menu bar, and auto-translate into any chosen target output language.'
+            },
+            prefs: {
+              input: 'Any custom push-to-talk key · Double-tap hands-free · Per-App Auto-Enter',
+              output: 'Auto-Enter fires in Chat & Browsers; safely suppressed in Terminals, IDEs & Docs',
+              note: 'Includes 15 regional accents, 18-D on-device speaker voiceprint filtering, and automatic password-field blocking.'
             }
           },
-          craft_title: 'Native Craftsmanship Across macOS & Windows',
-          craft_sub: 'Native SwiftUI / AppKit for macOS 14+ and .NET 8 WPF for Windows 10/11 — ~35 MB idle RAM, custom any-key trigger, double-tap hands-free lock, and password-field hard protection.',
-          f1_title: 'Built-In Qwen3-ASR (MLX), Local Whisper & LAN Nodes',
-          f1_body: 'One-click built-in Apple Silicon Qwen3-ASR (MLX 4-bit ~400 MB, 30 languages & 22 dialects), 3 curated offline Whisper Q5 models (ModelScope / HF-Mirror / Hugging Face), Bonjour LAN GPU servers, plus DashScope / SenseVoice / Groq Cloud.',
-          f2_title: 'Three-Section HUD, Voice Rewrite & Auto-Translation',
-          f2_body: 'A calm emerald-gold capsule separates Skill Badge | Bamboo Waveform + Qi Shimmer | Monospaced Timer. Highlight text in any app and tap Tab to rewrite by voice, or set a Target Output Language to auto-translate on release.',
-          f3_title: 'Per-App Safety, Unit Normalizer & Voiceprint Filter',
-          f3_body: 'Auto-Enter fires in Chat & browsers while safely skipping Terminals, IDEs, and Docs. Deterministic UnitNormalizer formats 100 MHz / 2 GB / 5% while protecting CLI & 5G; 18-D on-device voiceprint drops background speakers.',
-          f4_title: 'Transcript Inbox (100+), Clipboard History & 0ms Cache',
-          f4_body: 'Configurable 100–500 searchable Transcript Inbox (Raw vs. Final) & 40-item Clipboard History accessible right from the menu bar, 15 regional accents, filler-word cleanup, and 0ms LRU LLM cache.',
-          pipe_title: 'Five-Stage Zero-Lag Acoustic Pipeline',
-          pipe_sub: 'Pre-warmed audio graphs, Schmitt-hysteresis VAD, vDSP enhancement, deterministic guardrails, and fail-closed focus safety.',
-          p1_t: '1. Instant Capture', p1_b: 'Any custom key (Fn / Option / Ctrl / F5…) or double-tap hands-free opens the 3-section capsule in 16ms; ESC cancels anytime.',
-          p2_t: '2. vDSP & Voiceprint', p2_b: 'Zero-alloc 16 kHz PCM, 80 Hz high-pass, peak-safe AGC, Schmitt-hysteresis VAD, and 18-D local speaker voiceprint filter.',
-          p3_t: '3. Local / LAN / Cloud ASR', p3_b: 'Built-in Apple Silicon Qwen3-ASR (MLX), resident Metal Whisper, LAN GPU nodes, or Cloud ASR with hallucination filtering.',
-          p4_t: '4. Polish & Units', p4_b: 'Deterministic UnitNormalizer + filler-word cleanup + optional auto-translation / Tab voice rewrite with 0ms LRU cache.',
-          p5_t: '5. Safe Transient Inject', p5_b: 'Password-field hard guard + transient clipboard tags (zero Paste/Raycast/Win+V pollution) + CJK-safe paste & per-app Auto-Enter.',
-          priv_title: 'Transparent Privacy & Password-Field Protection',
-          priv_sub: 'Local-first by default — zero telemetry, hard password-box blocking, and zero hidden uploads.',
-          priv_1: '<strong>Password Box &amp; Credential Manager Hard Guard</strong>: Automatically refuses recording and caching inside macOS Secure Event Input, password fields, 1Password, Bitwarden, KeePassXC, and Keychain.',
-          priv_2: '<strong>Transient Clipboard &amp; 5-Min Auto-Sleep</strong>: Temporary pastes carry macOS Transient / Windows Win+V exclude markers; idles at ~<strong>35 MB RAM / 0% CPU</strong> and auto-sleeps local models after 5 min.',
-          priv_3: '<strong>100% On-Device Voiceprint &amp; 15 Regional Accents</strong>: Your 18-D voiceprint, custom terms, and accent profile stay strictly on-device (sending context to LLM is off by default).',
-          priv_4: '<strong>OS-Native Secret Storage &amp; Verified Releases</strong>: API keys live in macOS Keychain / Windows DPAPI with HTTPS enforcement; models &amp; installers verify pinned SHA-256 hashes + Git commit IDs.',
+          craft_title: 'Restrained, Native Craft Across macOS & Windows',
+          craft_sub: 'Built natively in SwiftUI / AppKit and .NET 8 WPF — ~35 MB idle RAM, zero bloat, engineered for daily focus.',
+          f1_title: 'Three-Path Engine · Local First',
+          f1_body: 'One-click Apple Silicon Qwen3-ASR (MLX) and 3 offline Whisper Q5 models work completely offline, with seamless switching to Bonjour LAN GPU nodes or cloud APIs.',
+          f2_title: 'Three-Section Capsule · Fluid Feedback',
+          f2_body: 'A balanced 1:1:1 emerald-gold capsule separates Active Skill | Five-Element Waveform | Monospaced Timer — clear at a glance without cluttering your screen.',
+          f3_title: 'Context-Aware · Safety Built In',
+          f3_body: 'Auto-Enter respects Terminals, IDEs, and Docs to prevent accidental sends; deterministic unit formatting and 18-D local voiceprint keep technical speech crisp.',
+          f4_title: 'Transcript Inbox · Never Lose a Word',
+          f4_body: '100–500 searchable dictation records and 40 clipboard entries live directly in the menu bar, paired with highlight-and-Tab voice rewrite and target-language translation.',
+          pipe_title: 'Five-Element Acoustic Pipeline',
+          pipe_sub: 'Five tightly tuned stages from key-down to text delivery — fast, deterministic, and fail-closed.',
+          p1_t: 'Metal · Instant Capture', p1_b: 'Any custom key or double-tap hands-free opens the 3-section capsule in 16ms; ESC cancels cleanly anytime.',
+          p2_t: 'Wood · vDSP & Voiceprint', p2_b: 'Zero-alloc 16 kHz PCM, 80 Hz high-pass, peak-safe AGC, hysteresis VAD, and 18-D local voiceprint filtering.',
+          p3_t: 'Water · Local / LAN ASR', p3_b: 'Built-in Qwen3-ASR (MLX), resident Metal Whisper, LAN GPU node, or cloud API with automatic fallback.',
+          p4_t: 'Fire · Polish & Units', p4_b: 'Deterministic unit normalization, filler-word cleanup, optional auto-translation, and 0ms LRU cache.',
+          p5_t: 'Earth · Transient Inject', p5_b: 'Password-field hard block, transient clipboard tags (zero history pollution), CJK-safe paste, and per-app Auto-Enter.',
+          priv_title: 'Strict Privacy & Password-Field Guard',
+          priv_sub: 'Local-first by default — zero telemetry, hard password-box protection, zero hidden uploads.',
+          priv_1: '<strong>Password Box &amp; Vault Hard Guard</strong>: Automatically refuses recording and caching inside macOS Secure Input, password fields, 1Password, Bitwarden, KeePassXC, and Keychain.',
+          priv_2: '<strong>Transient Clipboard &amp; 5-Min Auto-Sleep</strong>: Temporary pastes carry macOS Transient / Windows Win+V exclude markers; idles at ~<strong>35 MB RAM / 0% CPU</strong> and sleeps local models after 5 min.',
+          priv_3: '<strong>100% On-Device Voiceprint &amp; Profile</strong>: Your 18-D speaker voiceprint, custom terms, and accent profile remain strictly on-device.',
+          priv_4: '<strong>OS-Native Secrets &amp; Verified Builds</strong>: API keys stay in macOS Keychain / Windows DPAPI over HTTPS; releases verify SHA-256 hashes and Git commit IDs.',
           dl_title: 'Download & Start Dictating in Seconds',
-          dl_sub: 'Free & open source (MIT License). Drag to Applications on macOS, unzip on Windows, or install with a single terminal command.',
+          dl_sub: 'Free & open source (MIT License). Drag to Applications on macOS, unzip on Windows, or install in one line.',
           install_lbl: 'macOS One-Line Terminal Install (auto SHA-256 verified)',
           copy_btn: 'Copy Command', copied_btn: 'Copied!', copy_fail: 'Copy failed',
           meta_platforms: 'macOS 14.0+ (Apple Silicon) & Windows 10/11'
         },
         zh: {
           htmlLang: 'zh-CN',
-          pageTitle: '青竹传音 — 青竹凝声，念起成章',
-          brand: '青竹传音',
-          footer_brand: '青竹传音 · MIT 开源协议',
+          pageTitle: '传音符箓 — 青竹凝声，念起成章',
+          brand: '传音符箓',
+          footer_brand: '传音符箓 · MIT 开源协议',
           nav_demo: '体验', nav_features: '特性', nav_privacy: '隐私', nav_download: '下载',
           hero_title: '青竹凝声，念起成章',
-          hero_copy: '本地优先、隐私加固的双端语音输入法器（macOS & Windows）。内置 Apple Silicon 千问 Qwen3-ASR (MLX) 与离线 Whisper、局域网算力节点、目标语言自动转译、选中按 Tab 灵识改写、工程单位自动规范化（100 MHz / 2 GB）、密码框硬拦截与三段式墨玉灵韵胶囊。',
+          hero_copy: '按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。',
           btn_mac: '下载 macOS 版 (.dmg)',
           btn_win: '下载 Windows 版 (.zip)',
-          stage_prompt: '按住右侧按钮，体验三段式墨玉烫金胶囊、神识去废话润色与工程单位自动规范化。',
-          status_idle: '拼音输入法 · 待机',
-          status_rec: '传音法阵 · 00:01.4',
-          status_ref: '神识润色 · 0.3s',
-          status_paste: 'ABC (无痕粘贴)',
-          status_done: '落字成章 (190ms)',
-          hold_btn: '按住试听',
-          hud_done: '✓ 落字成章 (190ms) · ⌘V',
-          stream_steps: ['传音法阵 · 00:00.4', '传音法阵 · 00:00.8', '传音法阵 · 00:01.2', '传音法阵 · 00:01.6', '凝声成字 · 0.2s'],
+          hero_left_title: '支持法诀',
+          sk_listen: '传音法阵', sk_decode: '凝声成字', sk_polish: '神识润色', sk_edit: '灵识改写',
+          hero_right_title: '法阵灵态',
+          st_phase: '当前法诀', st_timer: '传音计时', st_speed: '落字耗时', st_guard: '禁制护持',
+          stage_prompt: '长按右侧「御诀试音」，现场观摩五行灵根律动与瞬息落字。',
+          status_idle: '法阵待命',
+          status_rec: '传音法阵',
+          status_ref: '神识润色',
+          status_paste: '无痕落字',
+          status_done: '落字成章 · 190ms',
+          hold_btn: '御诀试音',
+          hud_done: '✓ 落字成章 · 190ms',
+          stream_steps: ['00:00.4', '00:00.8', '00:01.2', '00:01.6', '00:02.0'],
           final_refined: '今天用 Python 写个 JSON 解析脚本，主频 100 MHz、占 2 GB 内存。',
-          atelier_title: '传音法阵 · 神识润色 · 传音符笺 · 洞府御制',
-          atelier_sub: '本机离线、云端接口与局域网节点三路任选；支持五语自动识别与目标输出语言自动转译、自动去口语废话、15 种中外方言口音及选中按 Tab 灵识改写。',
-          sc_mixed_lbl: '去废话+单位', sc_direct_lbl: '自动转译', sc_multi_lbl: '五语混说',
-          sc_raw_hdr: '原始语音转写', sc_final_hdr: '最终落字结果',
+          atelier_title: '四重妙法，各司其职',
+          atelier_sub: '传音法阵闻声而动，神识润色去芜存菁，传音符笺留痕不失，洞府御制随心而调。',
+          sc_mixed_lbl: '传音法阵', sc_direct_lbl: '神识润色', sc_multi_lbl: '传音符笺', sc_prefs_lbl: '洞府御制',
+          sc_raw_hdr: '口述原声 / 触发法诀', sc_final_hdr: '落字成章 / 呈现效果',
           scenarios: {
             mixed: {
-              input: '嗯，那个就是用配森写个杰森脚本，主频一百兆赫兹、需要两个G内存，测试5G基站。',
-              output: '用 Python 写个 JSON 脚本，主频 100 MHz、需要 2 GB 内存，测试 5G 基站。',
-              note: '确定性技术单位规范化 + 神识润色自动去除“嗯/那个/就是”等口语废话，同时严格保护 5G、URL、路径与 CLI 命令不被误改。'
+              input: '本机离线（千问 Qwen3-ASR / Metal Whisper）· 局域网算力节点 · 云端接口三路任选',
+              output: 'Hello! 你好，こんにちは、안녕하세요、Bonjour!',
+              note: 'Apple Silicon 一键内置千问 Qwen3-ASR (MLX) 与三款离线 Whisper Q5，断网亦可识五语混说与 22 种中文方言；加载未毕自动切备用阵眼，绝不误事。'
             },
             zh: {
-              input: '目标输出设为英文 · 口述：“帮我确认一下明早十点的发布计划”',
-              output: 'Please confirm the 10 AM release plan for tomorrow morning.',
-              note: '在菜单栏或「传音法阵」一键指定目标输出语言（中/英/日/韩/法），说中文即可直接落字流畅英文。'
+              input: '口述：“嗯，那个用配森写个杰森脚本，主频一百兆赫兹、两个G内存，测5G基站。”',
+              output: '用 Python 写个 JSON 脚本，主频 100 MHz、2 GB 内存，测 5G 基站。',
+              note: '神识去芜存菁，自动滤除口语废话、规范 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意处选中文本按 Tab 即可开口灵识改写。'
             },
             multi: {
-              input: '自动识别 · 中文 / English / 日本語 / 한국어 / Français',
-              output: 'Hello! 你好，こんにちは、안녕하세요、Bonjour!',
-              note: '内置 Apple Silicon 千问 Qwen3-ASR (MLX) 与三款离线 Whisper Q5 模型，支持中英日韩法五语混说与 22 种中文方言。'
+              input: '切窗失焦或光标未在输入框时，松手自动封存至「传音符笺」与剪贴板旧录',
+              output: '菜单栏一键展开 100–500 条传音符笺与 40 条剪贴板旧录，点即复制还原',
+              note: '原文与润色稿双轨留存，绝不丢字；亦可指定默认目标输出语种，口说中文即刻落字地道英文或日韩法文。'
+            },
+            prefs: {
+              input: '任意自定义热键 · 轻快双击免按连录 · 按应用防误发 · 15 种中外方言口音',
+              output: '聊天与网页松手即发，终端、代码编辑器与文档自动收锋止车，绝不误触',
+              note: '内置 18 维本机声纹滤除旁人杂音，遇密码框与钥匙串自动触发禁制护持，静默退避。'
             }
           },
-          craft_title: '克制、敏锐、恰如其分的双端桌面工艺',
-          craft_sub: 'macOS 14+ 原生 SwiftUI / AppKit 与 Windows 10/11 原生 .NET 8 WPF 双端同源，待机仅 ~35 MB 内存，支持任意自定义按键与轻快双击免按连录。',
-          f1_title: '内置千问 Qwen3-ASR (MLX) · 离线 Whisper · 局域网节点',
-          f1_body: 'Apple Silicon 一键内置千问 Qwen3-ASR（4-bit 约 400 MB，免手动配 Python，中文与方言榜首），同时提供 3 款离线 Whisper Q5（魔搭/HF 镜像一键下）、Bonjour 局域网 GPU 节点及云端接口。',
-          f2_title: '三段式墨玉灵韵胶囊 · 灵识改写 · 自动转译',
-          f2_body: '左区四字法诀（传音法阵/凝声成字/神识润色/落字成章）｜中区青竹声波与灵气流光｜右区纯净等宽计时。任意软件选中文本按 Tab 即可语音改写，并支持默认目标输出语言自动转译。',
-          f3_title: '按应用防误发 · 技术单位规范化 · 本机声纹过滤',
-          f3_body: '聊天软件与浏览器松手自动回车，终端/代码编辑器/文档自动关闭回车防误发；内置确定性单位规范化（100 MHz / 2 GB / 5%）与 18 维本机声纹过滤旁人插话。',
-          f4_title: '传音符笺（100+ 历史）· 剪贴板旧录 · 15 种方言口音',
-          f4_body: '菜单栏一键展开传音符笺与剪贴板历史（点即复制/还原，可配 100–500 条）；支持北方/山东/东北/川渝/粤语/闽南等 15 种中外口音、神识去口语废话与 0ms LRU 缓存。',
-          pipe_title: '从按键到落字的五步声学管线',
-          pipe_sub: '预热音频图、双阈值迟滞 VAD、vDSP 增强、确定性工程护栏与密码框硬拦截。',
-          p1_t: '1. 秒启捕获', p1_b: '支持任意自定义按键与双击免按连录，16ms 弹出三段式墨玉胶囊并等宽计时，ESC 随时中止。',
-          p2_t: '2. vDSP + 声纹', p2_b: '零分配 16 kHz 采集、80 Hz 高通去噪、AGC 自动增益、Schmitt 迟滞 VAD 与本机声纹过滤。',
-          p3_t: '3. 本地/内网/云端', p3_b: '内置 Apple Silicon 千问 MLX、常驻 Metal Whisper、局域网算力机或云端接口，自动滤除幻觉。',
-          p4_t: '4. 润色与单位', p4_b: '确定性单位规范化 + 去除口语废话 + 可选目标语言自动转译 / Tab 灵识改写与 0ms 缓存。',
-          p5_t: '5. 无痕安全落字', p5_b: '密码框硬拦截 + 剪贴板无痕标记（不污染 Paste/Raycast/Win+V）+ CJK 切源与按应用自动回车。',
-          priv_title: '透明的数据边界与密码框禁制护持',
-          priv_sub: '默认 100% 本地优先，零遥测、密码框硬拦截、零隐蔽上传。',
-          priv_1: '<strong>密码框与凭据管理器硬拦截</strong>：在 macOS 安全输入模式、密码输入框、1Password、Bitwarden、KeePassXC 与钥匙串中自动触发「禁制护持」，拒绝录音且零缓存。',
-          priv_2: '<strong>无痕剪贴板与 5 分钟自动休眠</strong>：临时粘贴自动附加 macOS Transient / Windows Win+V 忽略标记；待机仅 ~<strong>35 MB 内存 / 0% CPU</strong>，本地模型闲置 5 分钟自动休眠释放内存。',
-          priv_3: '<strong>100% 本机声纹与 15 种方言画像</strong>：个人 18 维声纹、常用词库与口音偏好仅存本机（向大模型附带本机词库默认关闭，需手动授权）。',
-          priv_4: '<strong>系统级密钥加密与版本双核对</strong>：API Key 存于 macOS 钥匙串或 Windows DPAPI，强制 HTTPS；内置 Release Tag + Git Commit ID 双重查探新版与 SHA-256 完整性校验。',
-          dl_title: '下载安装包，开箱即用',
-          dl_sub: '免费开源（MIT 协议）。macOS 拖入 Applications 即可运行，Windows 解压即用，亦支持终端一行命令安装。',
+          craft_title: '器不在繁，贵在称手',
+          craft_sub: '以 macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，静默待机仅占 ~35 MB 灵力，收放自如。',
+          f1_title: '三路灵枢 · 离线为本',
+          f1_body: '内置千问 Qwen3-ASR (MLX) 与离线 Metal Whisper，断网亦能瞬息成字；亦通局域网算力机与云端接口，诸路皆备，无缝衔接。',
+          f2_title: '墨玉胶囊 · 五行律动',
+          f2_body: '三等分墨玉烫金浮囊，左显法诀、中映金木水火土五行灵波、右计分秒；不喧宾夺主，念起即现，字落即隐。',
+          f3_title: '灵犀识景 · 谨守分寸',
+          f3_body: '善察眼前器物：聊天窗松手即发，终端与代码域自动止车防误；兼备工程单位规整与本机声纹避噪，字字妥帖。',
+          f4_title: '符笺存录 · 温故知新',
+          f4_body: '传音符笺与剪贴板旧录皆纳于顶栏一指之间，百条记录点即复取；选中文字轻叩 Tab 即可凭言改写，省却繁复。',
+          pipe_title: '五行流转，瞬息落字',
+          pipe_sub: '从按诀启阵到落字成章，五道工序环环相扣，疾如电光而稳如磐石。',
+          p1_t: '金 · 启阵捕获', p1_b: '任意自定义键或双击连录，16ms 唤出五行墨玉胶囊，ESC 随时收诀撤回。',
+          p2_t: '木 · 洗髓滤声', p2_b: '零分配 16 kHz 采音、80 Hz 除嗡、防削波增益与本机声纹净音，去噪留真。',
+          p3_t: '水 · 灵枢转译', p3_b: '千问 MLX、常驻 Whisper 与内网算力灵活流转，未就绪时自动回退不断流。',
+          p4_t: '火 · 神识淬炼', p4_b: '确定性单位规整、去口语废话、可选目标语种转译与 0ms 灵识缓存。',
+          p5_t: '土 · 无痕落字', p5_b: '密码框禁制硬拦截、无痕剪贴板标记与按应用自动回车，稳妥归位。',
+          priv_title: '禁制护持，寸息不泄',
+          priv_sub: '本机优先、零遥测、无隐蔽上传，你的每一句私语皆止步于方寸洞府之内。',
+          priv_1: '<strong>密码框禁制护持</strong>：遇 macOS 安全输入、密码框、1Password、Bitwarden、KeePassXC 与钥匙串，自动闭阵拒录且不留片字缓存。',
+          priv_2: '<strong>无痕落字与五分归眠</strong>：临时粘贴自带无痕标记，不扰剪贴板工具；待机仅 ~<strong>35 MB 内存 / 0% CPU</strong>，本地模型闲置五分钟自动归眠释灵。',
+          priv_3: '<strong>声纹词库独存本机</strong>：18 维声纹印记、常用词库与 15 种口音偏好皆封存本机（向云端大模型附带词库默认关闭）。',
+          priv_4: '<strong>系统密匣与双码验真</strong>：密钥深锁系统钥匙串 / Windows DPAPI 并强制 HTTPS；查探新版兼核 Release Tag、Git Commit 与 SHA-256。',
+          dl_title: '择器而行，即装即用',
+          dl_sub: '免费开源（MIT 协议）。macOS 拖入应用程序即成，Windows 解压即行，亦备一行灵诀直装。',
           install_lbl: 'macOS 终端一行命令直接安装（自动校验 SHA-256）',
-          copy_btn: '复制命令', copied_btn: '已复制', copy_fail: '复制失败',
+          copy_btn: '复制灵诀', copied_btn: '已复制', copy_fail: '复制失败',
           meta_platforms: '适用于 macOS 14.0+ (Apple Silicon) & Windows 10/11'
         },
         ja: {
           htmlLang: 'ja',
-          pageTitle: '青竹伝音箋 (JadeBamboo) — 自然に話し、瞬時に入力',
-          brand: '青竹伝音箋',
-          footer_brand: '青竹伝音箋 · MIT ライセンス',
+          pageTitle: '伝音符籙 (JadeBamboo) — 自然に話し、瞬時に入力',
+          brand: '伝音符籙',
+          footer_brand: '伝音符籙 · MIT ライセンス',
           nav_demo: 'デモ', nav_features: '機能', nav_privacy: 'プライバシー', nav_download: 'ダウンロード',
           hero_title: '自然に話し、瞬時に入力',
           hero_copy: 'macOS & Windows 向けの超高速・プライバシー重視のプッシュトゥトーク音声入力。複数アプリでの並列ディクテーション、オンデバイス話者声紋フィルタ、vDSP 音声強化、自動句読点、Qwen3-ASR / ローカル Metal Whisper / SenseVoice に対応。',
@@ -1336,9 +1445,9 @@
         },
         ko: {
           htmlLang: 'ko',
-          pageTitle: '청죽전음전 (JadeBamboo) — 자연스럽게 말하고, 즉시 입력하세요',
-          brand: '청죽전음전',
-          footer_brand: '청죽전음전 · MIT 라이선스',
+          pageTitle: '전음부록 (JadeBamboo) — 자연스럽게 말하고, 즉시 입력하세요',
+          brand: '전음부록',
+          footer_brand: '전음부록 · MIT 라이선스',
           nav_demo: '데모', nav_features: '기능', nav_privacy: '개인정보', nav_download: '다운로드',
           hero_title: '자연스럽게 말하고, 즉시 입력하세요',
           hero_copy: 'macOS 및 Windows용 초고속 프라이버시 음성 입력기. 멀티 앱 동시 받아쓰기, 온디바이스 화자 성문 필터링, 스튜디오 vDSP 오디오 향상, 스마트 문장부호, Qwen3-ASR / 로컬 Metal Whisper / SenseVoice 3대 엔진을 지원합니다.',
@@ -1545,6 +1654,21 @@
       const hudDot = document.getElementById('hudDot');
       const hudText = document.getElementById('hudText');
       const hudBars = Array.from(document.querySelectorAll('#hudWaveform .hud-bar'));
+      const skillEls = {
+        listen: document.getElementById('skillListen'),
+        decode: document.getElementById('skillDecode'),
+        polish: document.getElementById('skillPolish'),
+        edit: document.getElementById('skillEdit')
+      };
+      const statPhaseVal = document.getElementById('statPhaseVal');
+      const statTimerVal = document.getElementById('statTimerVal');
+
+      function setHeroSkill(activeKey, phaseLabel) {
+        Object.entries(skillEls).forEach(([k, el]) => {
+          if (el) el.classList.toggle('active', k === activeKey);
+        });
+        if (statPhaseVal && phaseLabel) statPhaseVal.textContent = phaseLabel;
+      }
 
       const barWeights = [0.5, 0.8, 1.0, 0.75, 0.55];
       let isHolding = false;
@@ -1568,14 +1692,14 @@
           if (calm) {
             const h = 6 + Math.sin(Date.now() / 180 - i * 0.7) * 4 + 4;
             bar.style.height = h.toFixed(1) + 'px';
-            bar.style.opacity = '0.6';
+            bar.style.opacity = '0.68';
             return;
           }
           const level = 0.45 + Math.random() * 0.55;
           const jitter = (Math.random() - 0.5) * 0.08;
           const norm = Math.max(0, Math.min(1, level * barWeights[i] + jitter));
           bar.style.height = (5 + norm * 25).toFixed(1) + 'px';
-          bar.style.opacity = '0.96';
+          bar.style.opacity = '0.98';
         });
       }
 
@@ -1587,10 +1711,12 @@
         idx = 0;
         holdBtn.classList.add('pressed');
         stageStatus.textContent = t.status_rec;
+        setHeroSkill('listen', t.status_rec);
+        if (statTimerVal) statTimerVal.textContent = '00:00.0';
 
         hudDot.className = 'hud-dot pulsing';
         hudText.className = 'hud-text muted';
-        hudText.textContent = 'Listening…';
+        hudText.textContent = '00:00.0';
         hudCapsule.classList.add('visible');
 
         clearInterval(waveTimer);
@@ -1602,6 +1728,8 @@
           if (idx < steps.length) {
             hudText.className = 'hud-text';
             hudText.textContent = steps[idx];
+            if (statTimerVal) statTimerVal.textContent = steps[idx];
+            if (idx >= 3) setHeroSkill('decode', i18n[currentLang].sk_decode || 'Decoding');
             idx += 1;
           }
         }, 280);
@@ -1615,9 +1743,10 @@
         clearInterval(stepTimer);
 
         stageStatus.textContent = t.status_ref;
+        setHeroSkill('polish', t.status_ref);
         hudDot.className = 'hud-dot pulsing refining';
         hudText.className = 'hud-text muted';
-        hudText.textContent = 'Refining…';
+        hudText.textContent = t.status_ref;
 
         clearInterval(waveTimer);
         waveTimer = setInterval(() => animateBars(true, true), 90);
@@ -1636,12 +1765,14 @@
           hudText.className = 'hud-text success';
           hudText.textContent = cur.hud_done;
           stageStatus.textContent = cur.status_done;
+          setHeroSkill('edit', cur.status_done);
         }, 680));
 
         timers.push(setTimeout(() => {
           hudCapsule.classList.remove('visible');
           stageStatus.textContent = i18n[currentLang].status_idle;
-        }, 1600));
+          setHeroSkill('listen', i18n[currentLang].status_idle);
+        }, 1800));
       }
 
       holdBtn.addEventListener('pointerdown', (e) => {
