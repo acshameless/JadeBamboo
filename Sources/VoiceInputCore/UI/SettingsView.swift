@@ -955,21 +955,40 @@ public struct AtelierSettingsRootView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     eyebrowLabel(t("hotkey_eyebrow"))
                     HStack(spacing: 8) {
-                        ForEach(PushToTalkKey.allCases, id: \.rawValue) { key in
-                            let selected = (vm.hotkey == key)
+                        ForEach(PushToTalkKey.presets, id: \.rawValue) { key in
+                            let selected = (vm.hotkey == key && !vm.isRecordingCustomKey)
                             Button { vm.selectHotkey(key) } label: {
                                 VStack(spacing: 4) {
-                                    Text(key.shortLabel).font(.system(size: 14, weight: .bold))
+                                    Text(key.shortLabel).font(.system(size: 13.5, weight: .bold))
                                     Text(key == .fn ? "Globe" : t("menu_hold")).font(.system(size: 10)).opacity(0.75)
                                 }
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
+                                .padding(.vertical, 11)
                                 .background(RoundedRectangle(cornerRadius: 10).fill(selected ? emerald : surfaceTint.opacity(0.55)))
                                 .foregroundColor(selected ? goldBright : .primary)
                                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? goldBright : cardBorder, lineWidth: selected ? 1.5 : 1))
                             }
                             .buttonStyle(.plain)
                         }
+
+                        // Interactive Custom Keycap Recorder
+                        let customSelected = (vm.hotkey == .custom)
+                        Button { vm.toggleRecordCustomHotkey() } label: {
+                            VStack(spacing: 4) {
+                                Text(vm.isRecordingCustomKey
+                                     ? t("hotkey_recording")
+                                     : (vm.customHotkey?.label ?? t("hotkey_custom")))
+                                    .font(.system(size: vm.isRecordingCustomKey ? 11.5 : 13.5, weight: .bold))
+                                    .lineLimit(1)
+                                Text(t("hotkey_custom")).font(.system(size: 10)).opacity(0.75)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 11)
+                            .background(RoundedRectangle(cornerRadius: 10).fill((customSelected || vm.isRecordingCustomKey) ? emerald : surfaceTint.opacity(0.55)))
+                            .foregroundColor((customSelected || vm.isRecordingCustomKey) ? goldBright : .primary)
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(vm.isRecordingCustomKey ? Color.orange : (customSelected ? goldBright : cardBorder), lineWidth: (customSelected || vm.isRecordingCustomKey) ? 1.5 : 1))
+                        }
+                        .buttonStyle(.plain)
                     }
                     Text(t("hotkey_tip"))
                         .font(.system(size: 11))

@@ -14,6 +14,7 @@ public struct FnKeyStateMachine {
     }
 
     public private(set) var hotkey: PushToTalkKey
+    public private(set) var customHotkey: CustomHotkeyConfig?
     public private(set) var isFnDown = false
     public private(set) var isToggleLocked = false
     public private(set) var fnComboTriggered = false
@@ -23,12 +24,25 @@ public struct FnKeyStateMachine {
     private static let doubleTapWindow: TimeInterval = 0.32
     private static let maxShortTapDuration: TimeInterval = 0.25
 
-    public init(hotkey: PushToTalkKey = .defaultKey) {
+    public init(hotkey: PushToTalkKey = .defaultKey, customHotkey: CustomHotkeyConfig? = nil) {
         self.hotkey = hotkey
+        self.customHotkey = customHotkey
     }
 
-    public mutating func setHotkey(_ newHotkey: PushToTalkKey) -> Action {
+    private var isRegularKeyMode: Bool {
+        hotkey == .custom && (customHotkey?.isModifier == false)
+    }
+
+    private var effectiveKeyCode: Int64 {
+        if hotkey == .custom, let cfg = customHotkey {
+            return cfg.keyCode
+        }
+        return hotkey.keyCode
+    }
+
+    public mutating func setHotkey(_ newHotkey: PushToTalkKey, customHotkey: CustomHotkeyConfig? = nil) -> Action {
         hotkey = newHotkey
+        self.customHotkey = customHotkey
         if isFnDown || isToggleLocked {
             isFnDown = false
             isToggleLocked = false
@@ -52,15 +66,71 @@ public struct FnKeyStateMachine {
         fnComboTriggered = false
     }
 
-    /// Handles a keyDown event. Synthetic events (e.g., our own Cmd+V or third-party injected events)
-    /// are passed through without altering hotkey state.
-    public mutating func handleKeyDown(isSynthetic: Bool = false) -> Action {
+    /// Handles a keyDown event. Supports custom non-modifier Push-to-Talk keys (e.g. F5, F13, Backtick)
+    /// while ignoring synthetic events (our own Cmd+V/Cmd+C) and cancelling modifier combos on hardware keys.
+    public mutating func handleKeyDown(
+        keyCode: Int64 = -1,
+        isAutoRepeat: Bool = false,
+        hasModifiers: Bool = false,
+        isSynthetic: Bool = false,
+        timestamp: TimeInterval? = nil
+    ) -> Action {
         guard !isSynthetic else { return .none(suppressEvent: false) }
-        if isFnDown && !fnComboTriggered {
+
+        if isRegularKeyMode && keyCode == effectiveKeyCode {
+            guard !hasModifiers else { return .none(suppressEvent: false) }
+            if isAutoRepeat { return .none(suppressEvent: true) }
+
+            if isToggleLocked {
+                isToggleLocked = false
+                isFnDown = false
+                fnComboTriggered = false
+                lastTapUpTime = 0
+                return .fnUp(suppressEvent: true)
+            }
+            if !isFnDown {
+                isFnDown = true
+                fnComboTriggered = false
+                if let now = timestamp, lastTapUpTime > 0, (now - lastTapUpTime) <= Self.doubleTapWindow {
+                    isToggleLocked = true
+                    lastTapUpTime = 0
+                    lastTapDownTime = 0
+                    return .fnToggleLocked(suppressEvent: true)
+                }
+                lastTapDownTime = timestamp ?? 0
+                return .fnDown(suppressEvent: true)
+            }
+            return .none(suppressEvent: true)
+        }
+
+        if isFnDown && !fnComboTriggered && !isRegularKeyMode {
             fnComboTriggered = true
             return .fnCancel(suppressEvent: false)
         }
         return .none(suppressEvent: false)
+    }
+
+    public mutating func handleKeyUp(
+        keyCode: Int64,
+        isSynthetic: Bool = false,
+        timestamp: TimeInterval? = nil
+    ) -> Action {
+        guard !isSynthetic, isRegularKeyMode, keyCode == effectiveKeyCode else {
+            return .none(suppressEvent: false)
+        }
+        if isToggleLocked {
+            isFnDown = false
+            return .none(suppressEvent: true)
+        }
+        guard isFnDown else { return .none(suppressEvent: true) }
+        isFnDown = false
+        fnComboTriggered = false
+        if let now = timestamp, lastTapDownTime > 0, (now - lastTapDownTime) <= Self.maxShortTapDuration {
+            lastTapUpTime = now
+        } else {
+            lastTapUpTime = 0
+        }
+        return .fnUp(suppressEvent: true)
     }
 
     public mutating func handleFlagsChanged(
@@ -70,7 +140,10 @@ public struct FnKeyStateMachine {
         capsLockActive: Bool = false,
         timestamp: TimeInterval? = nil
     ) -> Action {
-        let isTargetKey = (keyCode == hotkey.keyCode)
+        if isRegularKeyMode {
+            return .none(suppressEvent: false)
+        }
+        let isTargetKey = (keyCode == effectiveKeyCode)
         let isCapsLockKey = (keyCode == Int64(kVK_CapsLock))
         let suppress = hotkey.shouldSuppressFlagsChanged
 
@@ -175,8 +248,8 @@ public final class FnKeyMonitor {
         stop()
     }
 
-    public func setHotkey(_ hotkey: PushToTalkKey) {
-        let action = stateMachine.setHotkey(hotkey)
+    public func setHotkey(_ hotkey: PushToTalkKey, customHotkey: CustomHotkeyConfig? = AppSettings.shared.customHotkey) {
+        let action = stateMachine.setHotkey(hotkey, customHotkey: customHotkey)
         if case .fnCancel = action {
             DispatchQueue.main.async { [weak self] in
                 self?.onFnCancel?()
@@ -203,7 +276,9 @@ public final class FnKeyMonitor {
             stop()
         }
 
-        let eventMask = (1 << CGEventType.flagsChanged.rawValue) | (1 << CGEventType.keyDown.rawValue)
+        let eventMask = (1 << CGEventType.flagsChanged.rawValue)
+            | (1 << CGEventType.keyDown.rawValue)
+            | (1 << CGEventType.keyUp.rawValue)
         let userInfo = Unmanaged.passUnretained(self).toOpaque()
 
         guard let tap = CGEvent.tapCreate(
@@ -306,13 +381,37 @@ public final class FnKeyMonitor {
                 }
                 return nil
             }
-            action = stateMachine.handleKeyDown(isSynthetic: isSynthetic)
+            let isAutoRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+            let modMask: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate, .maskShift]
+            let hasMods = !event.flags.intersection(modMask).isEmpty
+            action = stateMachine.handleKeyDown(
+                keyCode: keyCode,
+                isAutoRepeat: isAutoRepeat,
+                hasModifiers: hasMods,
+                isSynthetic: isSynthetic,
+                timestamp: CFAbsoluteTimeGetCurrent()
+            )
+        case .keyUp:
+            let userData = event.getIntegerValueField(.eventSourceUserData)
+            let sourcePID = event.getIntegerValueField(.eventSourceUnixProcessID)
+            let isSynthetic = (userData == VoiceInputEventMarker.syntheticEventTag) || (sourcePID != 0)
+            let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+            action = stateMachine.handleKeyUp(
+                keyCode: keyCode,
+                isSynthetic: isSynthetic,
+                timestamp: CFAbsoluteTimeGetCurrent()
+            )
         case .flagsChanged:
             let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
             let flags = event.flags
             let targetKey = stateMachine.hotkey
-            let targetFlagPresent = flags.contains(targetKey.modifierFlag)
-            let hasOtherModifiers = !flags.intersection(targetKey.otherModifiersMask).isEmpty
+            let targetModFlag = (targetKey == .custom)
+                ? (stateMachine.customHotkey?.modifierFlag ?? [])
+                : targetKey.modifierFlag
+            let allMods: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate, .maskShift, .maskSecondaryFn]
+            let otherModsMask = allMods.subtracting(targetModFlag)
+            let targetFlagPresent = !targetModFlag.isEmpty && flags.contains(targetModFlag)
+            let hasOtherModifiers = !flags.intersection(otherModsMask).isEmpty
             let capsLockActive = flags.contains(.maskAlphaShift)
             action = stateMachine.handleFlagsChanged(
                 keyCode: keyCode,

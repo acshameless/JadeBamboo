@@ -190,6 +190,8 @@ public enum L10n {
 
         "ui_lang_label": [.en: "Interface Language", .zhHans: "界面语言", .ja: "表示言語", .ko: "인터페이스 언어", .fr: "Langue de l'interface"],
         "hotkey_eyebrow": [.en: "PUSH-TO-TALK KEY", .zhHans: "传音热键", .ja: "起動キー", .ko: "단축키", .fr: "TOUCHE DICTÉE"],
+        "hotkey_custom": [.en: "Custom", .zhHans: "自定义", .ja: "カスタム", .ko: "사용자 지정", .fr: "Perso"],
+        "hotkey_recording": [.en: "Press Key…", .zhHans: "请按任意键…", .ja: "キーを押す…", .ko: "키 입력…", .fr: "Appuyez…"],
         "hotkey_tip": [
             .en: "Hold to speak · Quick double-tap for hands-free · Tab with selection to rewrite.",
             .zhHans: "长按说话 · 轻快双击免按连录 · 选中文字按 Tab 改写。",

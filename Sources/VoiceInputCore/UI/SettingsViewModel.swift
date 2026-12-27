@@ -1,4 +1,5 @@
 import AppKit
+import Carbon
 import SwiftUI
 
 /// Observable state bridge backing the native SwiftUI Atelier Settings window.
@@ -54,6 +55,8 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var activeEngine: ASREngine = .appleSpeech
     @Published public var language: RecognitionLanguage = .auto
     @Published public var hotkey: PushToTalkKey = .fn
+    @Published public var customHotkey: CustomHotkeyConfig? = nil
+    @Published public var isRecordingCustomKey: Bool = false
     @Published public var downloadSource: ModelDownloadSource = .defaultSource
     @Published public var updateStatus: UpdateCheckStatus = .idle
 
@@ -140,6 +143,7 @@ public final class SettingsViewModel: ObservableObject {
     private var settingsObserver: NSObjectProtocol?
     private var historyObserver: NSObjectProtocol?
     private var clipboardObserver: NSObjectProtocol?
+    private var keyCaptureMonitor: Any?
 
     public var onSettingsChanged: (() -> Void)?
     public var onSelectHotkey: ((PushToTalkKey) -> Void)?
@@ -221,6 +225,9 @@ public final class SettingsViewModel: ObservableObject {
         if let observer = clipboardObserver {
             NotificationCenter.default.removeObserver(observer)
         }
+        if let monitor = keyCaptureMonitor {
+            NSEvent.removeMonitor(monitor)
+        }
     }
 
     public func reloadFromSettings() {
@@ -228,6 +235,7 @@ public final class SettingsViewModel: ObservableObject {
         activeEngine = settings.asrEngine
         language = settings.language
         hotkey = settings.pushToTalkKey
+        customHotkey = settings.customHotkey
         downloadSource = settings.modelDownloadSource
 
         runtimeAvailable = LocalASRModelManager.isRuntimeAvailable
@@ -456,6 +464,7 @@ public final class SettingsViewModel: ObservableObject {
         activeEngine = settings.asrEngine
         language = settings.language
         hotkey = settings.pushToTalkKey
+        customHotkey = settings.customHotkey
         downloadSource = settings.modelDownloadSource
         llmEnabled = settings.llmEnabled
         sendVoiceProfileToLLM = settings.sendVoiceProfileToLLM
@@ -520,9 +529,73 @@ public final class SettingsViewModel: ObservableObject {
     }
 
     public func selectHotkey(_ key: PushToTalkKey) {
+        stopRecordingCustomKey()
         hotkey = key
         settings.pushToTalkKey = key
         onSelectHotkey?(key)
+        onSettingsChanged?()
+    }
+
+    public func toggleRecordCustomHotkey() {
+        if isRecordingCustomKey {
+            stopRecordingCustomKey()
+            return
+        }
+        isRecordingCustomKey = true
+        keyCaptureMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
+            guard let self = self else { return event }
+            let code = Int64(event.keyCode)
+
+            // ESC cancels recording
+            if event.type == .keyDown && Int(code) == kVK_Escape {
+                Task { @MainActor [weak self] in self?.stopRecordingCustomKey() }
+                return nil
+            }
+
+            if event.type == .flagsChanged {
+                guard let modFlag = CustomHotkeyConfig.modifierFlag(for: code) else { return event }
+                let nsFlag: NSEvent.ModifierFlags = {
+                    switch modFlag {
+                    case .maskSecondaryFn: return .function
+                    case .maskAlternate: return .option
+                    case .maskCommand: return .command
+                    case .maskControl: return .control
+                    case .maskShift: return .shift
+                    case .maskAlphaShift: return .capsLock
+                    default: return []
+                    }
+                }()
+                // Trigger only on key-down (flag becoming active)
+                guard event.modifierFlags.contains(nsFlag) else { return nil }
+                let label = CustomHotkeyConfig.keyLabel(for: code)
+                let cfg = CustomHotkeyConfig(keyCode: code, isModifier: true, modifierFlagRaw: modFlag.rawValue, label: label)
+                Task { @MainActor [weak self] in self?.applyRecordedCustomHotkey(cfg) }
+                return nil
+            }
+
+            // Regular or function key (F1-F20, Backtick, etc.)
+            let label = CustomHotkeyConfig.keyLabel(for: code, characters: event.charactersIgnoringModifiers)
+            let cfg = CustomHotkeyConfig(keyCode: code, isModifier: false, modifierFlagRaw: 0, label: label)
+            Task { @MainActor [weak self] in self?.applyRecordedCustomHotkey(cfg) }
+            return nil
+        }
+    }
+
+    public func stopRecordingCustomKey() {
+        isRecordingCustomKey = false
+        if let monitor = keyCaptureMonitor {
+            NSEvent.removeMonitor(monitor)
+            keyCaptureMonitor = nil
+        }
+    }
+
+    private func applyRecordedCustomHotkey(_ cfg: CustomHotkeyConfig) {
+        stopRecordingCustomKey()
+        customHotkey = cfg
+        settings.customHotkey = cfg
+        hotkey = .custom
+        settings.pushToTalkKey = .custom
+        onSelectHotkey?(.custom)
         onSettingsChanged?()
     }
 

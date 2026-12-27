@@ -23,6 +23,7 @@ public final class AppSettings {
         public static let language = "VoiceInput.recognitionLanguage"
         public static let uiLanguage = "VoiceInput.uiLanguage"
         public static let pushToTalkKey = "VoiceInput.pushToTalkKey"
+        public static let customHotkey = "VoiceInput.customHotkey"
         public static let asrEngine = "VoiceInput.asrEngine"
         public static let localWhisperModelID = "VoiceInput.localWhisperModelID"
         public static let modelDownloadSource = "VoiceInput.modelDownloadSource"
@@ -104,6 +105,24 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue.rawValue, forKey: Keys.pushToTalkKey)
+            notifySettingsChanged()
+        }
+    }
+
+    public var customHotkey: CustomHotkeyConfig? {
+        get {
+            guard let data = defaults.data(forKey: Keys.customHotkey),
+                  let decoded = try? JSONDecoder().decode(CustomHotkeyConfig.self, from: data) else {
+                return nil
+            }
+            return decoded
+        }
+        set {
+            if let value = newValue, let data = try? JSONEncoder().encode(value) {
+                defaults.set(data, forKey: Keys.customHotkey)
+            } else {
+                defaults.removeObject(forKey: Keys.customHotkey)
+            }
             notifySettingsChanged()
         }
     }

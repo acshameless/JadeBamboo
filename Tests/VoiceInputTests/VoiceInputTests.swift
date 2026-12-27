@@ -1248,4 +1248,14 @@ final class VoiceInputTests: XCTestCase {
             XCTAssertEqual(model.expectedSHA256.count, 64)
         }
     }
+
+    func testCustomNonModifierHotkeyStateMachineF5() {
+        let f5 = CustomHotkeyConfig(keyCode: Int64(kVK_F5), isModifier: false, label: "F5")
+        var sm = FnKeyStateMachine(hotkey: .custom, customHotkey: f5)
+
+        XCTAssertEqual(sm.handleKeyDown(keyCode: Int64(kVK_F5), isAutoRepeat: false, hasModifiers: false, timestamp: 1.0), .fnDown(suppressEvent: true))
+        XCTAssertEqual(sm.handleKeyDown(keyCode: Int64(kVK_F5), isAutoRepeat: true, hasModifiers: false, timestamp: 1.3), .none(suppressEvent: true))
+        XCTAssertEqual(sm.handleKeyUp(keyCode: Int64(kVK_F5), timestamp: 1.6), .fnUp(suppressEvent: true))
+        XCTAssertFalse(sm.isFnDown)
+    }
 }
