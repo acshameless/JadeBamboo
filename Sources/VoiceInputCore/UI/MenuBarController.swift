@@ -39,6 +39,8 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
 
     private var languageMenuItems: [RecognitionLanguage: NSMenuItem] = [:]
     private let languageParent = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private var targetLanguageMenuItems: [TargetOutputLanguage: NSMenuItem] = [:]
+    private let targetLanguageParent = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let llmEnableItem = NSMenuItem(title: "", action: #selector(handleToggleLLM), keyEquivalent: "")
     private let inboxParent = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let recentSubmenu = NSMenu(title: "Inbox")
@@ -158,6 +160,20 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         languageParent.submenu = languageSubmenu
         menu.addItem(languageParent)
 
+        // 1b. Target Output Language (Auto-Translate) switcher
+        targetLanguageParent.image = NSImage(systemSymbolName: "character.book.closed", accessibilityDescription: nil)
+        let targetSubmenu = NSMenu(title: "Output Language")
+        targetSubmenu.autoenablesItems = false
+        for target in TargetOutputLanguage.allCases {
+            let item = NSMenuItem(title: target.localizedLabel, action: #selector(handleSelectTargetLanguage(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = target.rawValue
+            targetSubmenu.addItem(item)
+            targetLanguageMenuItems[target] = item
+        }
+        targetLanguageParent.submenu = targetSubmenu
+        menu.addItem(targetLanguageParent)
+
         // 2. Direct 1-click AI Refinement toggle
         llmEnableItem.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
         llmEnableItem.target = self
@@ -223,11 +239,21 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
             item.isEnabled = !lockControls
         }
 
+        let activeTarget = settings.targetOutputLanguage
+        for (target, item) in targetLanguageMenuItems {
+            item.title = target.localizedLabel
+            item.state = (target == activeTarget) ? .on : .off
+            item.isEnabled = !lockControls
+        }
+
         let lang = settings.uiLanguage
         accessibilityItem.title = L10n.t("perm_ax_grant", lang: lang)
         microphoneItem.title = L10n.t("perm_mic_grant", lang: lang)
         speechItem.title = L10n.t("perm_sr_grant", lang: lang)
         languageParent.title = L10n.t("menu_rec_lang", lang: lang)
+        targetLanguageParent.title = activeTarget == .sameAsSpoken
+            ? L10n.t("menu_target_lang", lang: lang)
+            : "\(L10n.t("menu_target_lang", lang: lang)) · \(activeTarget.localizedLabel)"
         inboxParent.title = L10n.t("menu_inbox", lang: lang)
         settingsItem.title = L10n.t("menu_settings", lang: lang)
         checkUpdatesItem.title = L10n.t("menu_check_updates", lang: lang)
@@ -350,6 +376,16 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         settings.language = lang
         refreshMenuState()
         onSelectLanguage?(lang)
+    }
+
+    @objc private func handleSelectTargetLanguage(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let target = TargetOutputLanguage(rawValue: raw) else { return }
+        settings.targetOutputLanguage = target
+        refreshMenuState()
+        if target != .sameAsSpoken && !settings.isLLMConfigured {
+            onOpenLLMSettings?()
+        }
     }
 
     @objc private func handleToggleLLM() {

@@ -523,7 +523,7 @@ public final class DictationSessionController {
                     return
                 }
                 guard !Task.isCancelled, self.inFlightSessions[sessionID] != nil else { return }
-            } else if self.settings.shouldUseLLM {
+            } else if self.settings.shouldUseLLM || (self.settings.targetOutputLanguage != .sameAsSpoken && self.settings.isLLMConfigured) {
                 self.inFlightSessions[sessionID]?.stage = .refining
                 self.refreshDerivedState()
                 if self.activeRecordingID == nil {
@@ -531,8 +531,13 @@ public final class DictationSessionController {
                 }
 
                 let config = self.settings.llmConfiguration
+                let targetLang = self.settings.targetOutputLanguage
                 do {
-                    finalText = try await self.llmRefiner.refine(text: rawText, configuration: config)
+                    finalText = try await self.llmRefiner.refine(
+                        text: rawText,
+                        configuration: config,
+                        targetOutputLanguage: targetLang
+                    )
                     llmSucceeded = true
                 } catch {
                     // Check cancellation & session identity FIRST so stale cancelled LLM errors

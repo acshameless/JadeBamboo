@@ -75,3 +75,38 @@ public enum RecognitionLanguage: String, CaseIterable, Codable, Sendable {
         return Locale(identifier: "zh-CN")
     }
 }
+
+/// Optional target language to automatically translate/convert dictated text into via LLM.
+/// Default `.sameAsSpoken` preserves whatever language(s) the user spoke.
+public enum TargetOutputLanguage: String, CaseIterable, Codable, Sendable {
+    case sameAsSpoken = "same"
+    case chinese = "zh-CN"
+    case english = "en"
+    case japanese = "ja"
+    case korean = "ko"
+    case french = "fr"
+
+    public static let defaultTarget: TargetOutputLanguage = .sameAsSpoken
+
+    public var localizedLabel: String {
+        switch self {
+        case .sameAsSpoken: return L10n.t("target_lang_same")
+        case .chinese: return L10n.t("rec_lang_zh")
+        case .english: return L10n.t("rec_lang_en")
+        case .japanese: return L10n.t("rec_lang_ja")
+        case .korean: return L10n.t("rec_lang_ko")
+        case .french: return L10n.t("rec_lang_fr")
+        }
+    }
+
+    public var llmLanguageDescription: String? {
+        switch self {
+        case .sameAsSpoken: return nil
+        case .chinese: return "Simplified Chinese (简体中文)"
+        case .english: return "English"
+        case .japanese: return "Japanese (日本語)"
+        case .korean: return "Korean (한국어)"
+        case .french: return "French (Français)"
+        }
+    }
+}

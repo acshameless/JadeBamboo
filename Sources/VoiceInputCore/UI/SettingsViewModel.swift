@@ -54,6 +54,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var uiLanguage: AppUILanguage = .defaultLanguage
     @Published public var activeEngine: ASREngine = .appleSpeech
     @Published public var language: RecognitionLanguage = .auto
+    @Published public var targetOutputLanguage: TargetOutputLanguage = .sameAsSpoken
     @Published public var hotkey: PushToTalkKey = .fn
     @Published public var customHotkey: CustomHotkeyConfig? = nil
     @Published public var isRecordingCustomKey: Bool = false
@@ -266,6 +267,7 @@ public final class SettingsViewModel: ObservableObject {
         }
 
         // LLM & General
+        targetOutputLanguage = settings.targetOutputLanguage
         llmEnabled = settings.llmEnabled
         sendVoiceProfileToLLM = settings.sendVoiceProfileToLLM
         llmBaseURL = settings.llmBaseURL
@@ -293,6 +295,11 @@ public final class SettingsViewModel: ObservableObject {
     public func selectAccentProfile(_ accent: AccentProfile) {
         accentProfile = accent
         PersonalVoiceProfileStore.shared.accent = accent
+    }
+
+    public func selectTargetOutputLanguage(_ target: TargetOutputLanguage) {
+        targetOutputLanguage = target
+        settings.targetOutputLanguage = target
     }
 
     public func setVoiceprintFilterEnabled(_ enabled: Bool) {

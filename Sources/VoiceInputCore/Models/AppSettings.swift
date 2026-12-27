@@ -21,6 +21,7 @@ public final class AppSettings {
 
     public enum Keys {
         public static let language = "VoiceInput.recognitionLanguage"
+        public static let targetOutputLanguage = "VoiceInput.targetOutputLanguage"
         public static let uiLanguage = "VoiceInput.uiLanguage"
         public static let pushToTalkKey = "VoiceInput.pushToTalkKey"
         public static let customHotkey = "VoiceInput.customHotkey"
@@ -123,6 +124,20 @@ public final class AppSettings {
             } else {
                 defaults.removeObject(forKey: Keys.customHotkey)
             }
+            notifySettingsChanged()
+        }
+    }
+
+    public var targetOutputLanguage: TargetOutputLanguage {
+        get {
+            guard let raw = defaults.string(forKey: Keys.targetOutputLanguage),
+                  let target = TargetOutputLanguage(rawValue: raw) else {
+                return .defaultTarget
+            }
+            return target
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: Keys.targetOutputLanguage)
             notifySettingsChanged()
         }
     }

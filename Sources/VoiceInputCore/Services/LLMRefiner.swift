@@ -37,11 +37,16 @@ public enum LLMRefinerError: LocalizedError, Equatable {
 
 public protocol LLMRefining: Sendable {
     func refine(text: String, configuration: LLMConfiguration) async throws -> String
+    func refine(text: String, configuration: LLMConfiguration, targetOutputLanguage: TargetOutputLanguage) async throws -> String
     func executeVoiceCommand(instruction: String, selectedText: String, configuration: LLMConfiguration) async throws -> String
     func testConnection(configuration: LLMConfiguration) async throws -> String
 }
 
 public extension LLMRefining {
+    func refine(text: String, configuration: LLMConfiguration, targetOutputLanguage: TargetOutputLanguage) async throws -> String {
+        try await refine(text: text, configuration: configuration)
+    }
+
     func executeVoiceCommand(instruction: String, selectedText: String, configuration: LLMConfiguration) async throws -> String {
         try await refine(text: "\(instruction)\n\n\(selectedText)", configuration: configuration)
     }
@@ -210,7 +215,11 @@ public final class LLMRefiner: LLMRefining, @unchecked Sendable {
     }
 
     /// Runtime guard to reject obvious non-conservative LLM rewrites, chatty wrappers, or severe truncation.
-    public static func isConservativeOutput(original: String, refined: String) -> Bool {
+    public static func isConservativeOutput(
+        original: String,
+        refined: String,
+        isTranslating: Bool = false
+    ) -> Bool {
         let orig = original.trimmingCharacters(in: .whitespacesAndNewlines)
         let ref = refined.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !ref.isEmpty else { return false }
@@ -224,21 +233,36 @@ public final class LLMRefiner: LLMRefining, @unchecked Sendable {
         // Reject common chatty assistant prefixes
         let forbiddenPrefixes = [
             "here is the corrected",
+            "here is the translation",
             "corrected text:",
             "sure,",
             "修正后的文本",
             "修改后的文本",
-            "以下是修正"
+            "以下是修正",
+            "以下是翻译"
         ]
         let lowerRef = ref.lowercased()
         for prefix in forbiddenPrefixes where lowerRef.hasPrefix(prefix) {
             return false
         }
 
-        // Length ratio guard: allow short phonetic CJK -> English expansions (e.g. "配森" -> "Python"),
-        // while blocking severe truncation (< 45%) or bloated rewrites (> 2.6x for normal sentences).
         let origCount = orig.count
         let refCount = ref.count
+        if isTranslating {
+            // Cross-script translation (e.g., ZH <-> EN) naturally changes character count significantly.
+            if origCount >= 10 {
+                let ratio = Double(refCount) / Double(origCount)
+                if ratio < 0.12 || ratio > 8.0 {
+                    return false
+                }
+            } else if refCount > max(origCount * 10, 96) {
+                return false
+            }
+            return true
+        }
+
+        // Length ratio guard: allow short phonetic CJK -> English expansions (e.g. "配森" -> "Python"),
+        // while blocking severe truncation (< 45%) or bloated rewrites (> 2.6x for normal sentences).
         if origCount >= 10 {
             let ratio = Double(refCount) / Double(origCount)
             if ratio < 0.45 || ratio > 2.6 {
@@ -251,12 +275,39 @@ public final class LLMRefiner: LLMRefining, @unchecked Sendable {
         return true
     }
 
+    public static func translationSystemPrompt(for targetLanguage: TargetOutputLanguage) -> String {
+        let langName = targetLanguage.llmLanguageDescription ?? "the original language"
+        return """
+        You are a real-time speech-to-text refiner and translator.
+
+        Rules:
+        1. Fix any obvious ASR homophone mistakes, misrecognized technical terms, and remove meaningless spoken filler words (e.g. 嗯、啊、呃、那个、就是说、um、uh、like).
+        2. Translate and output the entire message naturally and fluently in \(langName).
+        3. If the input is already in \(langName), keep it in \(langName) while fixing ASR errors, punctuation, and filler words.
+        4. Preserve technical terms, code identifiers, product names, and the speaker's exact meaning and tone.
+        5. Output ONLY the final text in \(langName) with no explanations, quotes, prefixes, or markdown formatting.
+        """
+    }
+
     public func refine(text: String, configuration: LLMConfiguration) async throws -> String {
+        try await refine(
+            text: text,
+            configuration: configuration,
+            targetOutputLanguage: .sameAsSpoken
+        )
+    }
+
+    public func refine(
+        text: String,
+        configuration: LLMConfiguration,
+        targetOutputLanguage: TargetOutputLanguage
+    ) async throws -> String {
         try await refine(
             text: text,
             baseURL: configuration.baseURL,
             apiKey: configuration.apiKey,
-            model: configuration.model
+            model: configuration.model,
+            targetOutputLanguage: targetOutputLanguage
         )
     }
 
@@ -300,12 +351,13 @@ public final class LLMRefiner: LLMRefining, @unchecked Sendable {
         text: String,
         baseURL: String,
         apiKey: String,
-        model: String
+        model: String,
+        targetOutputLanguage: TargetOutputLanguage = .sameAsSpoken
     ) async throws -> String {
         let trimmedInput = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedInput.isEmpty else { return text }
 
-        // 0ms true LRU cache hit keyed by endpoint, model, opt-in privacy context, and input text
+        // 0ms true LRU cache hit keyed by endpoint, model, target language, opt-in privacy context, and input text
         let contextFingerprint: String
         if AppSettings.shared.sendVoiceProfileToLLM {
             let vocabContext = (AppSettings.shared.customVocabularyTerms + PersonalVoiceProfileStore.shared.topLearnedTerms(limit: 15)).joined(separator: ",")
@@ -313,19 +365,23 @@ public final class LLMRefiner: LLMRefining, @unchecked Sendable {
         } else {
             contextFingerprint = "strict-local"
         }
-        let cacheKey = "\(baseURL)|\(model)|\(contextFingerprint)|\(trimmedInput)"
+        let cacheKey = "\(baseURL)|\(model)|\(targetOutputLanguage.rawValue)|\(contextFingerprint)|\(trimmedInput)"
         if let cached = readCache(for: cacheKey) {
             return cached
         }
 
+        let isTranslating = (targetOutputLanguage != .sameAsSpoken)
+        let promptOverride: String? = isTranslating ? Self.translationSystemPrompt(for: targetOutputLanguage) : nil
         let refined = try await sendChatCompletion(
             userContent: trimmedInput,
             baseURL: baseURL,
             apiKey: apiKey,
-            model: model
+            model: model,
+            systemPromptOverride: promptOverride,
+            maxTokensOverride: isTranslating ? max(256, trimmedInput.count * 5) : nil
         )
 
-        guard Self.isConservativeOutput(original: trimmedInput, refined: refined) else {
+        guard Self.isConservativeOutput(original: trimmedInput, refined: refined, isTranslating: isTranslating) else {
             throw LLMRefinerError.suspiciousRewrite
         }
 

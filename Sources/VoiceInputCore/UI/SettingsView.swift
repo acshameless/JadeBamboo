@@ -142,7 +142,14 @@ public struct AtelierSettingsRootView: View {
                         .overlay(RoundedRectangle(cornerRadius: 4).stroke(gold.opacity(0.45), lineWidth: 0.75))
                 }
 
-                Text("\(localizedLangLabel(vm.language))  ·  \(vm.llmEnabled ? t("sidebar_ai_on") : t("sidebar_direct"))")
+                let langSummary: String = {
+                    let src = localizedLangLabel(vm.language)
+                    if vm.targetOutputLanguage == .sameAsSpoken {
+                        return src
+                    }
+                    return "\(src) → \(vm.targetOutputLanguage.localizedLabel)"
+                }()
+                Text("\(langSummary)  ·  \(vm.llmEnabled ? t("sidebar_ai_on") : t("sidebar_direct"))")
                     .font(.system(size: 10.5))
                     .foregroundColor(ivory.opacity(0.62))
             }
@@ -245,6 +252,40 @@ public struct AtelierSettingsRootView: View {
                                 .overlay(Capsule().stroke(selected ? gold.opacity(0.75) : cardBorder, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                eyebrowLabel(t("target_lang_eyebrow"))
+                HStack(spacing: 6) {
+                    ForEach(TargetOutputLanguage.allCases, id: \.rawValue) { target in
+                        let selected = (vm.targetOutputLanguage == target)
+                        Button {
+                            vm.selectTargetOutputLanguage(target)
+                        } label: {
+                            Text(target.localizedLabel)
+                                .font(.system(size: 12, weight: selected ? .semibold : .regular))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(selected ? emerald : cardSurface))
+                                .foregroundColor(selected ? goldBright : .primary)
+                                .overlay(Capsule().stroke(selected ? gold.opacity(0.75) : cardBorder, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                if vm.targetOutputLanguage != .sameAsSpoken && !AppSettings.shared.isLLMConfigured {
+                    HStack(spacing: 8) {
+                        Text(t("target_lang_need_llm"))
+                            .font(.system(size: 11))
+                            .foregroundColor(goldAccent)
+                        Button(t("target_lang_go_llm")) {
+                            vm.selectedTab = .llm
+                        }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(goldBright)
                     }
                 }
             }

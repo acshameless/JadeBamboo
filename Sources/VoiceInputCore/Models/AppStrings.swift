@@ -66,6 +66,10 @@ public enum L10n {
         "rec_lang_ja": [.en: "Japanese", .zhHans: "日语", .ja: "日本語", .ko: "일본어", .fr: "Japonais"],
         "rec_lang_ko": [.en: "Korean", .zhHans: "韩语", .ja: "韓国語", .ko: "한국어", .fr: "Coréen"],
         "rec_lang_fr": [.en: "French", .zhHans: "法语", .ja: "フランス語", .ko: "프랑스어", .fr: "Français"],
+        "target_lang_eyebrow": [.en: "TARGET OUTPUT LANGUAGE", .zhHans: "目标输出语言（自动转译）", .ja: "出力言語（自動翻訳）", .ko: "목표 출력 언어 (자동 번역)", .fr: "LANGUE DE SORTIE (TRADUCTION)"],
+        "target_lang_same": [.en: "Same as Spoken", .zhHans: "跟随原语", .ja: "話した言語のまま", .ko: "말한 언어 그대로", .fr: "Langue parlée"],
+        "target_lang_need_llm": [.en: "Configure an AI API key in AI & Commands to enable auto-translation.", .zhHans: "需先在「神识润色」中配置大模型 API Key 方可自动转译。", .ja: "自動翻訳には AI 補正タブで API キーを設定してください。", .ko: "자동 번역을 사용하려면 AI 교정 탭에서 API 키를 설정하세요.", .fr: "Configurez une clé API dans IA & Commandes pour traduire."],
+        "target_lang_go_llm": [.en: "Configure AI →", .zhHans: "前往配置 →", .ja: "設定へ →", .ko: "설정하기 →", .fr: "Configurer →"],
 
         // Permission Warnings (Menu Bar & Alerts)
         "perm_ax_needed": [.en: "Accessibility Permission Needed", .zhHans: "需授予辅助功能权限", .ja: "アクセシビリティ権限が必要です", .ko: "손쉬운 사용 권한이 필요합니다", .fr: "Autorisation d'accessibilité requise"],
@@ -85,6 +89,7 @@ public enum L10n {
         // Menu Bar
         "menu_hold": [.en: "Hold", .zhHans: "按住", .ja: "長押し", .ko: "길게 누름", .fr: "Maintenir"],
         "menu_rec_lang": [.en: "Recognition Language", .zhHans: "听音语种", .ja: "認識言語", .ko: "인식 언어", .fr: "Langue de dictée"],
+        "menu_target_lang": [.en: "Output Language", .zhHans: "目标输出语言", .ja: "出力言語", .ko: "출력 언어", .fr: "Langue de sortie"],
         "menu_ai_refine": [.en: "AI Refinement", .zhHans: "神识润色", .ja: "AI 保守補正", .ko: "AI 보수 교정", .fr: "Affinage IA"],
         "menu_inbox": [.en: "Inbox & Clipboard", .zhHans: "传音符笺（点即复制）", .ja: "履歴・クリップボード", .ko: "기록·클립보드", .fr: "Historique & Copie"],
         "menu_clipboard_header": [.en: "Clipboard History", .zhHans: "── 剪贴板旧录（点即还原）──", .ja: "── クリップボード履歴 ──", .ko: "── 클립보드 기록 ──", .fr: "── Presse-papiers ──"],
