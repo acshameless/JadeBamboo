@@ -1,4 +1,5 @@
-APP_NAME := VoiceInput
+APP_NAME := JadeBamboo
+BIN_TARGET := VoiceInput
 BUNDLE_ID := com.voiceinput.app
 BUILD_DIR := build
 APP_BUNDLE := $(BUILD_DIR)/$(APP_NAME).app
@@ -9,7 +10,7 @@ INSTALL_DIR := /Applications
 CODESIGN_IDENTITY ?= -
 
 SWIFT_BUILD_DIR := .build/release
-EXECUTABLE := $(SWIFT_BUILD_DIR)/$(APP_NAME)
+EXECUTABLE := $(SWIFT_BUILD_DIR)/$(BIN_TARGET)
 
 .PHONY: all build run install clean test
 
@@ -25,6 +26,7 @@ build:
 		/usr/libexec/PlistBuddy -c "Set :CFBundleGitCommit $$GIT_SHA" "$(CONTENTS_DIR)/Info.plist" 2>/dev/null || \
 		/usr/libexec/PlistBuddy -c "Add :CFBundleGitCommit string $$GIT_SHA" "$(CONTENTS_DIR)/Info.plist"
 	@cp Resources/AppIcon.icns "$(RESOURCES_DIR)/AppIcon.icns"
+	@if [ -d Resources/Bars ]; then cp -R Resources/Bars "$(RESOURCES_DIR)/Bars"; fi
 	@cp LICENSE "$(RESOURCES_DIR)/LICENSE"
 	@chmod +x "$(MACOS_DIR)/$(APP_NAME)"
 	codesign --force --deep --sign "$(CODESIGN_IDENTITY)" \
@@ -35,11 +37,13 @@ build:
 
 run: build
 	@pkill -x "$(APP_NAME)" 2>/dev/null || true
+	@pkill -x "VoiceInput" 2>/dev/null || true
 	open "$(APP_BUNDLE)"
 
 install: build
 	@pkill -x "$(APP_NAME)" 2>/dev/null || true
-	rm -rf "$(INSTALL_DIR)/$(APP_NAME).app"
+	@pkill -x "VoiceInput" 2>/dev/null || true
+	rm -rf "$(INSTALL_DIR)/$(APP_NAME).app" "$(INSTALL_DIR)/VoiceInput.app"
 	cp -R "$(APP_BUNDLE)" "$(INSTALL_DIR)/$(APP_NAME).app"
 	@echo "Installed to $(INSTALL_DIR)/$(APP_NAME).app"
 

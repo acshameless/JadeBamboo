@@ -10,7 +10,7 @@
 
 Ultra-fast, privacy-first push-to-talk voice input for **macOS 14+** (SwiftUI / AppKit) and **Windows 10/11** (.NET 8 WPF).
 
-🌐 **Website**: [https://voice.shameless.top](https://voice.shameless.top) · 📦 **Releases**: [GitHub Releases](https://github.com/acshameless/voice-input/releases/latest)
+🌐 **Website**: [https://voice.shameless.top](https://voice.shameless.top) · 📦 **Releases**: [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)
 
 Hold **`Fn`** (or your chosen Push-to-Talk key such as **`Right ⌥`** / **`Right ⌘`** / **`Right Ctrl`**) to dictate anywhere, watch live `vDSP` waveform feedback in a sleek floating capsule HUD, and release to inject punctuated, refined text into the focused input field.
 
@@ -46,7 +46,7 @@ Hold **`Fn`** (or your chosen Push-to-Talk key such as **`Right ⌥`** / **`Righ
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
 ```
 
-Or download `VoiceInput-v*-macOS-arm64.dmg` (or `VoiceInput-v*-Windows-x64.zip` for Windows 10/11) from [GitHub Releases](https://github.com/acshameless/voice-input/releases/latest) and verify `SHA256SUMS.txt`:
+Or download `VoiceInput-v*-macOS-arm64.dmg` (or `VoiceInput-v*-Windows-x64.zip` for Windows 10/11) from [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) and verify `SHA256SUMS.txt`:
 
 ```bash
 shasum -a 256 -c SHA256SUMS.txt

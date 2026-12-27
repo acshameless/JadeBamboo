@@ -82,25 +82,25 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "marketing_version=${MARKETING_VERSION}" >> "$GITHUB_OUTPUT"
           echo "is_prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
-          echo "artifact_name=VoiceInput-v${SAFE_VERSION}-macOS-arm64" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=JadeBamboo-v${SAFE_VERSION}-macOS-arm64" >> "$GITHUB_OUTPUT"
 
-      - name: Build signed VoiceInput.app
+      - name: Build signed JadeBamboo.app
         env:
           MARKETING_VERSION: ${{ steps.version.outputs.marketing_version }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
           make build
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${MARKETING_VERSION}" build/VoiceInput.app/Contents/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" build/VoiceInput.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${MARKETING_VERSION}" build/JadeBamboo.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" build/JadeBamboo.app/Contents/Info.plist
           SHORT_SHA="${GITHUB_SHA:0:7}"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleGitCommit ${SHORT_SHA}" build/VoiceInput.app/Contents/Info.plist 2>/dev/null || \
-            /usr/libexec/PlistBuddy -c "Add :CFBundleGitCommit string ${SHORT_SHA}" build/VoiceInput.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleGitCommit ${SHORT_SHA}" build/JadeBamboo.app/Contents/Info.plist 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleGitCommit string ${SHORT_SHA}" build/JadeBamboo.app/Contents/Info.plist
           codesign --force --deep --sign - \
             --identifier com.voiceinput.app \
             --entitlements Resources/VoiceInput.entitlements \
-            build/VoiceInput.app
-          codesign --verify --deep --strict --verbose=2 build/VoiceInput.app
+            build/JadeBamboo.app
+          codesign --verify --deep --strict --verbose=2 build/JadeBamboo.app
 
       - name: Package ZIP and DMG
         env:
@@ -111,18 +111,18 @@ jobs:
           mkdir -p dist dmg-staging zip-staging
 
           SAFE_VERSION="${VERSION//+/.}"
-          ZIP_NAME="VoiceInput-v${SAFE_VERSION}-macOS-arm64.zip"
-          DMG_NAME="VoiceInput-v${SAFE_VERSION}-macOS-arm64.dmg"
+          ZIP_NAME="JadeBamboo-v${SAFE_VERSION}-macOS-arm64.zip"
+          DMG_NAME="JadeBamboo-v${SAFE_VERSION}-macOS-arm64.dmg"
 
-          cp -R build/VoiceInput.app zip-staging/
+          cp -R build/JadeBamboo.app zip-staging/
           cp LICENSE zip-staging/LICENSE
           ditto -c -k --sequesterRsrc zip-staging "dist/${ZIP_NAME}"
 
-          cp -R build/VoiceInput.app dmg-staging/
+          cp -R build/JadeBamboo.app dmg-staging/
           cp LICENSE dmg-staging/LICENSE
           ln -s /Applications dmg-staging/Applications
           hdiutil create \
-            -volname "VoiceInput ${MARKETING_VERSION}" \
+            -volname "JadeBamboo ${MARKETING_VERSION}" \
             -srcfolder dmg-staging \
             -ov -format UDZO \
             "dist/${DMG_NAME}"
@@ -171,13 +171,13 @@ jobs:
         run: |
           mkdir dist-win
           $safeVersion = $env:VERSION -replace '\+', '.'
-          $zipPath = "dist-win/VoiceInput-v$safeVersion-Windows-x64.zip"
-          Compress-Archive -Path build-win/VoiceInput.exe -DestinationPath $zipPath -Force
+          $zipPath = "dist-win/JadeBamboo-v$safeVersion-Windows-x64.zip"
+          Compress-Archive -Path build-win/JadeBamboo.exe -DestinationPath $zipPath -Force
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: VoiceInput-Windows-x64
+          name: JadeBamboo-Windows-x64
           path: dist-win/*
           if-no-files-found: error
 
@@ -204,7 +204,7 @@ jobs:
       - name: Download Windows build artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: VoiceInput-Windows-x64
+          name: JadeBamboo-Windows-x64
           path: dist
 
       - name: Update combined SHA256SUMS
@@ -243,11 +243,11 @@ jobs:
               exit 1
             fi
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --title "VoiceInput ${TAG}" --notes-file "$NOTES" "${PRERELEASE_ARGS[@]}"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --title "JadeBamboo ${TAG}" --notes-file "$NOTES" "${PRERELEASE_ARGS[@]}"
           else
             gh release create "$TAG" dist/* \
               --repo "$GITHUB_REPOSITORY" \
-              --title "VoiceInput ${TAG}" \
+              --title "JadeBamboo ${TAG}" \
               --notes-file "$NOTES" \
               --generate-notes \
               "${PRERELEASE_ARGS[@]}"

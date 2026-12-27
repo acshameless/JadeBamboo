@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>VoiceInput</string>
+    <string>JadeBamboo</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
@@ -13,9 +13,9 @@
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>VoiceInput</string>
+    <string>JadeBamboo</string>
     <key>CFBundleDisplayName</key>
-    <string>VoiceInput</string>
+    <string>JadeBamboo</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -31,8 +31,8 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>VoiceInput requires microphone access to capture your speech for voice dictation.</string>
+    <string>JadeBamboo requires microphone access to capture your speech for voice dictation.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>VoiceInput uses Apple Speech Recognition to transcribe your speech in real time.</string>
+    <string>JadeBamboo uses Apple Speech Recognition to transcribe your speech in real time.</string>
 </dict>
 </plist>

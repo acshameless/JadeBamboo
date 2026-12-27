@@ -10,7 +10,7 @@
 
 为 **macOS 14+**（原生 SwiftUI / AppKit）与 **Windows 10/11**（原生 .NET 8 WPF）打造的极速、隐私优先语音输入法器。
 
-🌐 **官网**：[https://voice.shameless.top/?lang=zh](https://voice.shameless.top/?lang=zh) · 📦 **下载发布版**：[GitHub Releases](https://github.com/acshameless/voice-input/releases/latest) · 📖 **深度指南**：[docs/GUIDE.md](docs/GUIDE.md)
+🌐 **官网**：[https://voice.shameless.top/?lang=zh](https://voice.shameless.top/?lang=zh) · 📦 **下载发布版**：[GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) · 📖 **深度指南**：[docs/GUIDE.md](docs/GUIDE.md)
 
 按住 **`Fn`**（或自定义的 **`右 Option`** / **`右 Command`** / **`右 Ctrl`**）随时随地说话，在底部 46px 祖母绿烫金悬浮胶囊中实时查看 `vDSP` 声波，松手即刻智能标点并注入当前输入框。
 
@@ -46,7 +46,7 @@
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
 ```
 
-也可前往 [GitHub Releases](https://github.com/acshameless/voice-input/releases/latest) 直接下载 macOS `.dmg` 或 Windows `.zip` 安装包。
+也可前往 [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) 直接下载 macOS `.dmg` 或 Windows `.zip` 安装包。
 
 > **macOS 首次启动提示**：社区版本为本地自签名，如系统提示无法验证开发者，校验 SHA-256 后可执行：
 > ```bash

@@ -335,44 +335,50 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Floating Capsule HUD inside the Hero Artwork */
+    /* Real 1:1 3-Section Capsule HUD positioned cleanly in the stage bar (bottom-left, never occluding artwork) */
     .hud-capsule {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) scale(0.92);
-      opacity: 0;
-      pointer-events: none;
-      height: 56px;
-      padding: 0 20px 0 16px;
-      border-radius: 28px;
-      background-color: rgba(10, 32, 28, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(223, 186, 114, 0.48);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
-      display: inline-flex;
+      height: 46px;
+      border-radius: 23px;
+      background: linear-gradient(180deg, rgba(17, 68, 58, 0.96) 0%, rgba(11, 46, 38, 0.98) 100%);
+      border: 1.2px solid rgba(229, 200, 129, 0.72);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+      display: inline-grid;
+      grid-template-columns: 108px 1px 108px 1px minmax(108px, auto);
       align-items: center;
-      gap: 12px;
-      max-width: calc(100% - 32px);
-      transition: transform 240ms var(--ease-out), opacity 220ms var(--ease-out);
+      padding: 0 4px;
+      flex-shrink: 0;
     }
 
-    .hud-capsule.visible {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
+    .hud-sec-left {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 20px;
+      background-color: rgba(229, 200, 129, 0.32);
     }
 
     .hud-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background-color: var(--status-red);
-      box-shadow: 0 0 10px var(--status-red);
+      background-color: var(--gold-bright);
+      box-shadow: 0 0 8px var(--gold-bright);
       flex-shrink: 0;
     }
 
     .hud-dot.pulsing {
+      background-color: var(--status-red);
+      box-shadow: 0 0 10px var(--status-red);
       animation: dotPulse 1.1s ease-in-out infinite;
     }
 
@@ -392,31 +398,32 @@
     }
 
     .hud-waveform {
-      width: 44px;
       height: 32px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 10px;
     }
 
     .hud-bar {
-      width: 5.5px;
-      height: 6px;
-      border-radius: 3px;
-      background-color: var(--ivory);
+      width: 9px;
+      height: 12px;
+      border-radius: 2px;
+      object-fit: fill;
+      display: block;
+      filter: drop-shadow(0 0 4px rgba(229, 200, 129, 0.35));
       transition: height 80ms linear, opacity 180ms var(--ease-out);
     }
 
     .hud-text {
-      font-size: var(--text-sm);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
       font-weight: 500;
       color: var(--ivory);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 132px;
-      max-width: 440px;
+      text-align: center;
+      padding: 0 12px;
     }
 
     .hud-text.muted { color: var(--ivory-muted); }
@@ -706,10 +713,11 @@
     .hero-tri-overlay {
       position: absolute;
       inset: 0;
+      z-index: 2;
       display: grid;
-      grid-template-columns: 1fr 1.5fr 1fr;
+      grid-template-columns: 1fr 1.65fr 1fr;
       align-items: center;
-      padding: 28px 42px;
+      padding: 28px 36px;
       pointer-events: none;
     }
     .hero-inscription {
@@ -722,23 +730,18 @@
       justify-self: end;
       text-align: right;
     }
+    .hero-inscription .inscr-head {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      color: rgba(229, 200, 129, 0.52);
+      margin-bottom: 2px;
+    }
     .hero-inscription span {
       font-family: var(--font-display);
-      font-size: 0.95rem;
-      letter-spacing: 0.22em;
-      color: rgba(235, 207, 140, 0.78);
-      text-shadow: 0 2px 10px rgba(4, 18, 15, 0.65);
-    }
-
-    /* Hero-matched inlaid antique-gold & ivory carved talisman bars */
-    .hud-bar {
-      width: 6px;
-      height: 6px;
-      border-radius: 2px;
-      background: linear-gradient(180deg, #FAF3E0 0%, #E5C881 52%, #B89146 100%);
-      border: 1px solid rgba(235, 207, 140, 0.92);
-      box-shadow: 0 0 8px rgba(229, 200, 129, 0.45);
-      transition: height 80ms linear, opacity 180ms var(--ease-out);
+      font-size: 0.92rem;
+      letter-spacing: 0.18em;
+      color: rgba(238, 214, 152, 0.84);
+      text-shadow: 0 2px 10px rgba(4, 18, 15, 0.72);
     }
 
     /* Protective Formation Ward Section — 四象镇守 · 图文合一 */
@@ -823,7 +826,6 @@
     }
 
     @media (max-width: 880px) {
-      .hero-tri-overlay { display: none; }
       .wuxing-radial-stage, .ward-radial-grid {
         grid-template-columns: 1fr;
         grid-template-rows: auto;
@@ -845,6 +847,9 @@
         grid-row: auto;
         text-align: left;
       }
+    }
+    @media (max-width: 620px) {
+      .hero-tri-overlay { display: none; }
     }
 
     /* Privacy & Direct Install */
@@ -1186,10 +1191,10 @@
         <h1 data-i18n="hero_title">Speak Naturally, Type Effortlessly</h1>
         <p class="hero-copy" data-i18n="hero_copy">Ultra-fast, privacy-first push-to-talk voice input for macOS &amp; Windows. Hold to dictate with concurrent multi-app support, on-device speaker voiceprint filtering, studio vDSP audio enhancement, smart punctuation, and Top-3 multilingual ASR engines (Qwen3-ASR, Local Metal Whisper, SenseVoice).</p>
         <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-          <a class="btn-gold" href="https://github.com/acshameless/voice-input/releases/latest" target="_blank" rel="noopener" data-i18n="btn_mac">
+          <a class="btn-gold" href="https://github.com/acshameless/JadeBamboo/releases/latest" target="_blank" rel="noopener" data-i18n="btn_mac">
             Download for macOS (.dmg)
           </a>
-          <a class="btn-gold" style="background:transparent; color:var(--gold-bright); border:1px solid var(--gold);" href="https://github.com/acshameless/voice-input/releases/latest" target="_blank" rel="noopener" data-i18n="btn_win">
+          <a class="btn-gold" style="background:transparent; color:var(--gold-bright); border:1px solid var(--gold);" href="https://github.com/acshameless/JadeBamboo/releases/latest" target="_blank" rel="noopener" data-i18n="btn_win">
             Download for Windows (.zip)
           </a>
         </div>
@@ -1199,36 +1204,43 @@
             <img class="hero-artwork" src="assets/hero-secession.jpg" alt="传音符箓墨玉青竹五行声波法阵">
             <div class="hero-tri-overlay" aria-hidden="true">
               <div class="hero-inscription left">
-                <span data-i18n="sk_listen">传音法阵</span>
-                <span data-i18n="sk_decode">凝声成字</span>
-                <span data-i18n="sk_polish">神识润色</span>
-                <span data-i18n="sk_edit">灵识改写</span>
+                <span class="inscr-head" data-i18n="inscr_l_hdr">法诀 · 传音</span>
+                <span data-i18n="sk_listen">◇ 传音法阵</span>
+                <span data-i18n="sk_decode">◇ 凝声成字</span>
+                <span data-i18n="sk_polish">◇ 神识润色</span>
+                <span data-i18n="sk_edit">◇ 灵识改写</span>
               </div>
               <div></div>
               <div class="hero-inscription right">
-                <span data-i18n="inscr_r1">念起即应</span>
-                <span data-i18n="inscr_r2">瞬息落字</span>
-                <span data-i18n="inscr_r3">禁制护持</span>
-                <span data-i18n="inscr_r4">寸息不泄</span>
+                <span class="inscr-head" data-i18n="inscr_r_hdr">灵态 · 落字</span>
+                <span data-i18n="inscr_r1">念起即应 ◇</span>
+                <span data-i18n="inscr_r2">瞬息落字 ◇</span>
+                <span data-i18n="inscr_r3">禁制护持 ◇</span>
+                <span data-i18n="inscr_r4">寸息不泄 ◇</span>
               </div>
-            </div>
-            <div class="hud-capsule" id="hudCapsule" aria-live="polite">
-              <span class="hud-dot" id="hudDot"></span>
-              <div class="hud-waveform" id="hudWaveform" aria-hidden="true">
-                <span class="hud-bar"></span>
-                <span class="hud-bar"></span>
-                <span class="hud-bar"></span>
-                <span class="hud-bar"></span>
-                <span class="hud-bar"></span>
-              </div>
-              <span class="hud-text muted" id="hudText">00:00.0</span>
             </div>
           </div>
 
           <div class="hero-stage-bar">
-            <div class="stage-preview-text muted" id="stagePreview" data-i18n="stage_prompt">长按右侧「御诀试音」，现场观摩五行灵根律动与神识落字。</div>
+            <div class="hud-capsule" id="hudCapsule" aria-live="polite">
+              <div class="hud-sec-left">
+                <span class="hud-dot" id="hudDot"></span>
+                <span id="hudSkill">传音法阵</span>
+              </div>
+              <span class="hud-divider" aria-hidden="true"></span>
+              <div class="hud-waveform" id="hudWaveform" aria-hidden="true">
+                <img class="hud-bar" src="assets/bars/bar_1.png" alt="">
+                <img class="hud-bar" src="assets/bars/bar_2.png" alt="">
+                <img class="hud-bar" src="assets/bars/bar_3.png" alt="">
+                <img class="hud-bar" src="assets/bars/bar_4.png" alt="">
+                <img class="hud-bar" src="assets/bars/bar_5.png" alt="">
+              </div>
+              <span class="hud-divider" aria-hidden="true"></span>
+              <span class="hud-text muted" id="hudText">00:00.0</span>
+            </div>
+            <div class="stage-preview-text muted" id="stagePreview" data-i18n="stage_prompt">长按右侧「御诀试音」，现场体验三段式墨玉胶囊与瞬息落字。</div>
             <div class="stage-actions">
-              <span class="stage-status-note" id="stageStatus" data-i18n="status_idle">法阵待命</span>
+              <span class="stage-status-note" id="stageStatus" data-i18n="status_idle" style="display:none;">法阵待命</span>
               <button type="button" class="hold-key" id="holdDemoBtn" data-i18n="hold_btn">御诀试音</button>
             </div>
           </div>
@@ -1449,10 +1461,10 @@
         <h2 data-i18n="dl_title">Download &amp; Start Dictating in Seconds</h2>
         <p data-i18n="dl_sub">Free &amp; open source (MIT License). Drag to Applications on macOS, unzip on Windows, or install with a single terminal command.</p>
         <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-          <a class="btn-gold" href="https://github.com/acshameless/voice-input/releases/latest" target="_blank" rel="noopener" data-i18n="btn_mac">
+          <a class="btn-gold" href="https://github.com/acshameless/JadeBamboo/releases/latest" target="_blank" rel="noopener" data-i18n="btn_mac">
             Download for macOS (.dmg)
           </a>
-          <a class="btn-gold" style="background:transparent; color:var(--gold-bright); border:1px solid var(--gold);" href="https://github.com/acshameless/voice-input/releases/latest" target="_blank" rel="noopener" data-i18n="btn_win">
+          <a class="btn-gold" style="background:transparent; color:var(--gold-bright); border:1px solid var(--gold);" href="https://github.com/acshameless/JadeBamboo/releases/latest" target="_blank" rel="noopener" data-i18n="btn_win">
             Download for Windows (.zip)
           </a>
         </div>
@@ -1461,26 +1473,26 @@
             <span data-i18n="install_lbl">macOS One-Line Terminal Install (auto SHA-256 verified)</span>
             <button type="button" class="copy-trigger" id="copyCmdBtn" data-i18n="copy_btn">Copy Command</button>
           </div>
-          <pre class="install-code" id="installCode">curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh</pre>
+          <pre class="install-code" id="installCode">curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh</pre>
         </div>
         <div class="install-box" style="max-width: 720px; margin: 16px auto 0; text-align: left;">
           <div class="install-head">
             <span data-i18n="agent_lbl">给 AI Agent 的自动安装指令（复制到 Antigravity / Claude Code / Cursor 即可自动完成安装）</span>
             <button type="button" class="copy-trigger" id="copyAgentBtn" data-i18n="agent_copy_btn">复制给 Agent</button>
           </div>
-          <pre class="install-code" id="agentCode" style="white-space: pre-wrap; line-height: 1.55;">请帮我自动安装「传音符箓 (JadeBamboo / VoiceInput)」：
+          <pre class="install-code" id="agentCode" style="white-space: pre-wrap; line-height: 1.55;">请帮我自动安装「传音符箓 (JadeBamboo)」：
 1. 检测当前操作系统（macOS 或 Windows）。
-2. 如果是 macOS：在终端执行 `curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh`（脚本会自动从 GitHub Releases 下载最新版、校验 SHA-256、安装到 `/Applications/VoiceInput.app` 并启动）。
-3. 如果是 Windows：从 `https://github.com/acshameless/voice-input/releases/latest` 下载最新的 Windows x64 `.zip` 安装包并校验 SHA-256，解压到本地应用目录并启动 `VoiceInput.exe`。
-4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 `VoiceInput` 权限。</pre>
+2. 如果是 macOS：在终端执行 `curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh`（脚本会自动从 GitHub Releases 下载最新版、校验 SHA-256、安装到 `/Applications/JadeBamboo.app` 并启动）。
+3. 如果是 Windows：从 `https://github.com/acshameless/JadeBamboo/releases/latest` 下载最新的 Windows x64 `.zip` 安装包并校验 SHA-256，解压到本地应用目录并启动 `JadeBamboo.exe`。
+4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 `JadeBamboo` 权限。</pre>
         </div>
         <p class="closing-meta">
           <span data-i18n="meta_platforms">macOS 14.0+ (Apple Silicon) &amp; Windows 10/11</span> ·
-          <a href="https://github.com/acshameless/voice-input" target="_blank" rel="noopener">GitHub</a> ·
-          <a href="https://github.com/acshameless/voice-input/blob/main/README.zh-CN.md" target="_blank" rel="noopener">中文文档</a> ·
-          <a href="https://github.com/acshameless/voice-input/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a> ·
-          <a href="https://github.com/acshameless/voice-input/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a> ·
-          <a href="https://github.com/acshameless/voice-input/blob/main/README.fr.md" target="_blank" rel="noopener">Français</a>
+          <a href="https://github.com/acshameless/JadeBamboo" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.zh-CN.md" target="_blank" rel="noopener">中文文档</a> ·
+          <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a> ·
+          <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a> ·
+          <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.fr.md" target="_blank" rel="noopener">Français</a>
         </p>
       </div>
     </section>
@@ -1490,13 +1502,13 @@
     <div class="container footer-inner">
       <span data-i18n="footer_brand">JadeBamboo · MIT License</span>
       <div class="footer-links">
-        <a href="https://github.com/acshameless/voice-input" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/acshameless/voice-input/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/acshameless/voice-input/blob/main/README.md" target="_blank" rel="noopener">English</a>
-        <a href="https://github.com/acshameless/voice-input/blob/main/README.zh-CN.md" target="_blank" rel="noopener">中文</a>
-        <a href="https://github.com/acshameless/voice-input/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a>
-        <a href="https://github.com/acshameless/voice-input/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a>
-        <a href="https://github.com/acshameless/voice-input/blob/main/README.fr.md" target="_blank" rel="noopener">Français</a>
+        <a href="https://github.com/acshameless/JadeBamboo" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/acshameless/JadeBamboo/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.md" target="_blank" rel="noopener">English</a>
+        <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.zh-CN.md" target="_blank" rel="noopener">中文</a>
+        <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a>
+        <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a>
+        <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.fr.md" target="_blank" rel="noopener">Français</a>
       </div>
     </div>
   </footer>
@@ -1514,12 +1526,14 @@
           hero_copy: 'Hold a key to speak, release to type anywhere. Local-first, private push-to-talk voice input for macOS & Windows.',
           btn_mac: 'Download for macOS (.dmg)',
           btn_win: 'Download for Windows (.zip)',
-          sk_listen: 'Voice Array', sk_decode: 'Condense', sk_polish: 'AI Polish', sk_edit: 'Tab Rewrite',
-          inscr_r1: 'Speak at Will', inscr_r2: 'Instant Text', inscr_r3: 'Ward Sealed', inscr_r4: 'Zero Leak',
+          inscr_l_hdr: 'ARTS · COMMANDS',
+          sk_listen: '◇ Voice Array', sk_decode: '◇ Condense', sk_polish: '◇ AI Polish', sk_edit: '◇ Tab Rewrite',
+          inscr_r_hdr: 'STATES · FLOW',
+          inscr_r1: 'Speak at Will ◇', inscr_r2: 'Instant Text ◇', inscr_r3: 'Ward Sealed ◇', inscr_r4: 'Zero Leak ◇',
           ward_caption: 'FIVE-ELEMENT SANCTUARY WARD',
           agent_lbl: 'Auto-Install via AI Agent (paste into Antigravity / Claude Code / Cursor)',
           agent_copy_btn: 'Copy for Agent',
-          agent_prompt: `Install JadeBamboo (VoiceInput) automatically for my machine:\n1. Detect OS (macOS or Windows).\n2. On macOS: run \`curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh\` to download the latest GitHub Release, verify SHA-256, install /Applications/VoiceInput.app, and launch it.\n3. On Windows: download the latest Windows x64 .zip from https://github.com/acshameless/voice-input/releases/latest, verify SHA-256, extract to a local app folder, and launch VoiceInput.exe.\n4. After launching, remind me to enable VoiceInput in macOS System Settings -> Privacy & Security -> Accessibility.`,
+          agent_prompt: `Install JadeBamboo automatically for my machine:\n1. Detect OS (macOS or Windows).\n2. On macOS: run \`curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh\` to download the latest GitHub Release, verify SHA-256, install /Applications/JadeBamboo.app, and launch it.\n3. On Windows: download the latest Windows x64 .zip from https://github.com/acshameless/JadeBamboo/releases/latest, verify SHA-256, extract to a local app folder, and launch JadeBamboo.exe.\n4. After launching, remind me to enable JadeBamboo in macOS System Settings -> Privacy & Security -> Accessibility.`,
           stage_prompt: 'Hold the button on the right to preview the Five-Element waveform and instant text delivery.',
           status_idle: 'Standby',
           status_rec: 'Listening',
@@ -1602,12 +1616,14 @@
           hero_copy: '按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。',
           btn_mac: '下载 macOS 版 (.dmg)',
           btn_win: '下载 Windows 版 (.zip)',
-          sk_listen: '传音法阵', sk_decode: '凝声成字', sk_polish: '神识润色', sk_edit: '灵识改写',
-          inscr_r1: '念起即应', inscr_r2: '瞬息落字', inscr_r3: '禁制护持', inscr_r4: '寸息不泄',
+          inscr_l_hdr: '法诀 · 传音',
+          sk_listen: '◇ 传音法阵', sk_decode: '◇ 凝声成字', sk_polish: '◇ 神识润色', sk_edit: '◇ 灵识改写',
+          inscr_r_hdr: '灵态 · 落字',
+          inscr_r1: '念起即应 ◇', inscr_r2: '瞬息落字 ◇', inscr_r3: '禁制护持 ◇', inscr_r4: '寸息不泄 ◇',
           ward_caption: '颠倒五行 · 护府禁制大阵',
           agent_lbl: '给 AI Agent 的自动安装指令（复制到 Antigravity / Claude Code / Cursor 即可自动完成安装）',
           agent_copy_btn: '复制给 Agent',
-          agent_prompt: `请帮我自动安装「传音符箓 (JadeBamboo / VoiceInput)」：\n1. 检测当前操作系统（macOS 或 Windows）。\n2. 如果是 macOS：在终端执行 \`curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh\`（自动下载最新版、校验 SHA-256、安装到 /Applications/VoiceInput.app 并启动）。\n3. 如果是 Windows：从 https://github.com/acshameless/voice-input/releases/latest 下载最新 Windows x64 .zip 并校验 SHA-256，解压到本地目录并启动 VoiceInput.exe。\n4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 VoiceInput。`,
+          agent_prompt: `请帮我自动安装「传音符箓 (JadeBamboo)」：\n1. 检测当前操作系统（macOS 或 Windows）。\n2. 如果是 macOS：在终端执行 \`curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh\`（自动下载最新版、校验 SHA-256、安装到 /Applications/JadeBamboo.app 并启动）。\n3. 如果是 Windows：从 https://github.com/acshameless/JadeBamboo/releases/latest 下载最新 Windows x64 .zip 并校验 SHA-256，解压到本地目录并启动 JadeBamboo.exe。\n4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 JadeBamboo。`,
           stage_prompt: '长按右侧「御诀试音」，现场观摩五行灵根律动与瞬息落字。',
           status_idle: '法阵待命',
           status_rec: '传音法阵',
@@ -1959,25 +1975,15 @@
       const holdBtn = document.getElementById('holdDemoBtn');
       const hudCapsule = document.getElementById('hudCapsule');
       const hudDot = document.getElementById('hudDot');
+      const hudSkill = document.getElementById('hudSkill');
       const hudText = document.getElementById('hudText');
       const hudBars = Array.from(document.querySelectorAll('#hudWaveform .hud-bar'));
-      const skillEls = {
-        listen: document.getElementById('skillListen'),
-        decode: document.getElementById('skillDecode'),
-        polish: document.getElementById('skillPolish'),
-        edit: document.getElementById('skillEdit')
-      };
-      const statPhaseVal = document.getElementById('statPhaseVal');
-      const statTimerVal = document.getElementById('statTimerVal');
 
       function setHeroSkill(activeKey, phaseLabel) {
-        Object.entries(skillEls).forEach(([k, el]) => {
-          if (el) el.classList.toggle('active', k === activeKey);
-        });
-        if (statPhaseVal && phaseLabel) statPhaseVal.textContent = phaseLabel;
+        if (hudSkill && phaseLabel) hudSkill.textContent = phaseLabel;
       }
 
-      const barWeights = [0.5, 0.8, 1.0, 0.75, 0.55];
+      const barWeights = [0.55, 0.80, 1.0, 0.78, 0.55];
       let isHolding = false;
       let waveTimer = null;
       let stepTimer = null;
@@ -1992,23 +1998,24 @@
       function animateBars(active, calm) {
         hudBars.forEach((bar, i) => {
           if (!active) {
-            bar.style.height = '5px';
-            bar.style.opacity = '0.5';
+            bar.style.height = (10 + barWeights[i] * 14).toFixed(1) + 'px';
+            bar.style.opacity = '0.82';
             return;
           }
           if (calm) {
-            const h = 6 + Math.sin(Date.now() / 180 - i * 0.7) * 4 + 4;
+            const h = 10 + Math.sin(Date.now() / 180 - i * 0.7) * 5 + 7;
             bar.style.height = h.toFixed(1) + 'px';
-            bar.style.opacity = '0.68';
+            bar.style.opacity = '0.88';
             return;
           }
           const level = 0.45 + Math.random() * 0.55;
           const jitter = (Math.random() - 0.5) * 0.08;
           const norm = Math.max(0, Math.min(1, level * barWeights[i] + jitter));
-          bar.style.height = (5 + norm * 25).toFixed(1) + 'px';
-          bar.style.opacity = '0.98';
+          bar.style.height = (9 + norm * 21).toFixed(1) + 'px';
+          bar.style.opacity = '1';
         });
       }
+      animateBars(false, false);
 
       function startHold() {
         if (isHolding) return;
@@ -2019,12 +2026,10 @@
         holdBtn.classList.add('pressed');
         stageStatus.textContent = t.status_rec;
         setHeroSkill('listen', t.status_rec);
-        if (statTimerVal) statTimerVal.textContent = '00:00.0';
 
         hudDot.className = 'hud-dot pulsing';
-        hudText.className = 'hud-text muted';
+        hudText.className = 'hud-text';
         hudText.textContent = '00:00.0';
-        hudCapsule.classList.add('visible');
 
         clearInterval(waveTimer);
         waveTimer = setInterval(() => animateBars(true, false), 75);
@@ -2035,8 +2040,6 @@
           if (idx < steps.length) {
             hudText.className = 'hud-text';
             hudText.textContent = steps[idx];
-            if (statTimerVal) statTimerVal.textContent = steps[idx];
-            if (idx >= 3) setHeroSkill('decode', i18n[currentLang].sk_decode || 'Decoding');
             idx += 1;
           }
         }, 280);
@@ -2053,14 +2056,10 @@
         setHeroSkill('polish', t.status_ref);
         hudDot.className = 'hud-dot pulsing refining';
         hudText.className = 'hud-text muted';
-        hudText.textContent = t.status_ref;
+        hudText.textContent = '0.2s';
 
         clearInterval(waveTimer);
         waveTimer = setInterval(() => animateBars(true, true), 90);
-
-        timers.push(setTimeout(() => {
-          stageStatus.textContent = i18n[currentLang].status_paste;
-        }, 380));
 
         timers.push(setTimeout(() => {
           const cur = i18n[currentLang];
@@ -2070,16 +2069,17 @@
           stagePreview.textContent = cur.final_refined;
           hudDot.className = 'hud-dot success';
           hudText.className = 'hud-text success';
-          hudText.textContent = cur.hud_done;
-          stageStatus.textContent = cur.status_done;
-          setHeroSkill('edit', cur.status_done);
-        }, 680));
+          hudText.textContent = '190ms';
+          setHeroSkill('done', cur.status_done.split(' ')[0]);
+        }, 650));
 
         timers.push(setTimeout(() => {
-          hudCapsule.classList.remove('visible');
-          stageStatus.textContent = i18n[currentLang].status_idle;
-          setHeroSkill('listen', i18n[currentLang].status_idle);
-        }, 1800));
+          const cur = i18n[currentLang];
+          hudDot.className = 'hud-dot';
+          hudText.className = 'hud-text muted';
+          hudText.textContent = '00:00.0';
+          setHeroSkill('listen', cur.status_rec);
+        }, 2200));
       }
 
       holdBtn.addEventListener('pointerdown', (e) => {

@@ -44,9 +44,9 @@ public final class WaveformView: NSView {
         case refining
     }
 
-    public static let preferredSize = NSSize(width: 60, height: 28)
+    public static let preferredSize = NSSize(width: 72, height: 32)
 
-    /// 源自首页墨玉烫金青竹符箓主图的五柱象牙鎏金质感（弃用廉价高饱和彩虹色）
+    /// 源自首页墨玉烫金青竹符箓主图的五柱真实纹路（运行时从 Bundle/Resources/Bars/bar_1..5.png 加载；测试环境回退鎏金渐变）
     private static let goldIvoryTop = NSColor(srgbRed: 248/255, green: 238/255, blue: 210/255, alpha: 1.0)
     private static let goldIvoryMid = NSColor(srgbRed: 229/255, green: 200/255, blue: 129/255, alpha: 1.0)
     private static let goldIvoryBot = NSColor(srgbRed: 184/255, green: 145/255, blue: 70/255, alpha: 1.0)
@@ -56,14 +56,14 @@ public final class WaveformView: NSView {
     private var currentInputRMS: Double = 0.0
     private var mode: Mode = .recording
     private var displayTimer: Timer?
-    private var barLayers: [CAGradientLayer] = []
+    private var barLayers: [CALayer] = []
     private var refiningPhase: Double = 0.0
 
     private let barCount = 5
-    private let barWidth: CGFloat = 6.0
-    private let barSpacing: CGFloat = 6.0
-    private let minBarHeight: CGFloat = 6.0
-    private let maxBarHeight: CGFloat = 26.0
+    private let barWidth: CGFloat = 9.0
+    private let barSpacing: CGFloat = 5.0
+    private let minBarHeight: CGFloat = 8.0
+    private let maxBarHeight: CGFloat = 30.0
 
     private var currentAlpha: CGFloat = 0.92
 
@@ -94,25 +94,48 @@ public final class WaveformView: NSView {
         let startX = (Self.preferredSize.width - totalWidth) / 2.0
 
         for i in 0..<barCount {
-            let bar = CAGradientLayer()
-            bar.cornerRadius = 2.0
-            bar.colors = [
-                Self.goldIvoryTop.cgColor,
-                Self.goldIvoryMid.cgColor,
-                Self.goldIvoryBot.cgColor
-            ]
-            bar.locations = [0.0, 0.52, 1.0]
-            bar.startPoint = CGPoint(x: 0.5, y: 1.0)
-            bar.endPoint = CGPoint(x: 0.5, y: 0.0)
-            bar.borderWidth = 0.85
-            bar.borderColor = Self.goldBorder.cgColor
             let x = startX + CGFloat(i) * (barWidth + barSpacing)
             let y = (Self.preferredSize.height - minBarHeight) / 2.0
-            bar.frame = CGRect(x: x, y: y, width: barWidth, height: minBarHeight)
-            layer?.addSublayer(bar)
-            barLayers.append(bar)
+            let frame = CGRect(x: x, y: y, width: barWidth, height: minBarHeight)
+
+            if let cgImg = Self.loadHeroBarCGImage(index: i + 1) {
+                let bar = CALayer()
+                bar.frame = frame
+                bar.contents = cgImg
+                bar.contentsGravity = .resize
+                bar.contentsScale = NSScreen.main?.backingScaleFactor ?? 2.0
+                bar.cornerRadius = 2.0
+                bar.masksToBounds = true
+                layer?.addSublayer(bar)
+                barLayers.append(bar)
+            } else {
+                let bar = CAGradientLayer()
+                bar.cornerRadius = 2.0
+                bar.colors = [
+                    Self.goldIvoryTop.cgColor,
+                    Self.goldIvoryMid.cgColor,
+                    Self.goldIvoryBot.cgColor
+                ]
+                bar.locations = [0.0, 0.52, 1.0]
+                bar.startPoint = CGPoint(x: 0.5, y: 1.0)
+                bar.endPoint = CGPoint(x: 0.5, y: 0.0)
+                bar.borderWidth = 0.85
+                bar.borderColor = Self.goldBorder.cgColor
+                bar.frame = frame
+                layer?.addSublayer(bar)
+                barLayers.append(bar)
+            }
         }
         updateBarColors(alpha: currentAlpha)
+    }
+
+    private static func loadHeroBarCGImage(index: Int) -> CGImage? {
+        let name = "bar_\(index)"
+        let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Bars")
+            ?? Bundle.main.url(forResource: name, withExtension: "png")
+        guard let url, let img = NSImage(contentsOf: url) else { return nil }
+        var rect = CGRect(origin: .zero, size: img.size)
+        return img.cgImage(forProposedRect: &rect, context: nil, hints: nil)
     }
 
     public func startAnimating() {
@@ -206,7 +229,9 @@ public final class WaveformView: NSView {
         CATransaction.setDisableActions(true)
         for bar in barLayers {
             bar.opacity = Float(alpha)
-            bar.borderColor = Self.goldBorder.withAlphaComponent(alpha).cgColor
+            if bar is CAGradientLayer {
+                bar.borderColor = Self.goldBorder.withAlphaComponent(alpha).cgColor
+            }
         }
         CATransaction.commit()
     }

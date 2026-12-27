@@ -12,9 +12,9 @@ public enum UpdateCheckStatus: Equatable, Sendable {
 /// Lightweight, zero-telemetry GitHub Releases + main commit ID update checker.
 public final class UpdateChecker: @unchecked Sendable {
     public static let shared = UpdateChecker()
-    public static let releasesAPIURL = URL(string: "https://api.github.com/repos/acshameless/voice-input/releases/latest")!
-    public static let mainCommitAPIURL = URL(string: "https://api.github.com/repos/acshameless/voice-input/commits/main")!
-    public static let releasesPageURL = URL(string: "https://github.com/acshameless/voice-input/releases/latest")!
+    public static let releasesAPIURL = URL(string: "https://api.github.com/repos/acshameless/JadeBamboo/releases/latest")!
+    public static let mainCommitAPIURL = URL(string: "https://api.github.com/repos/acshameless/JadeBamboo/commits/main")!
+    public static let releasesPageURL = URL(string: "https://github.com/acshameless/JadeBamboo/releases/latest")!
 
     public static var currentVersion: String {
         (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.9.1"
@@ -47,12 +47,12 @@ public final class UpdateChecker: @unchecked Sendable {
         let localCommit = Self.currentCommit
 
         // Fetch latest main commit SHA in parallel (best-effort)
-        let remoteMainCommit = await fetchLatestMainCommit(userAgent: "VoiceInput/\(current)")
+        let remoteMainCommit = await fetchLatestMainCommit(userAgent: "JadeBamboo/\(current)")
 
         // 1. Primary: GitHub Releases JSON API
         var req = URLRequest(url: Self.releasesAPIURL)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        req.setValue("VoiceInput/\(current)", forHTTPHeaderField: "User-Agent")
+        req.setValue("JadeBamboo/\(current)", forHTTPHeaderField: "User-Agent")
 
         if let (data, response) = try? await session.data(for: req),
            let http = response as? HTTPURLResponse,
@@ -76,7 +76,7 @@ public final class UpdateChecker: @unchecked Sendable {
         // 2. Fallback: Follow /releases/latest HTML redirect (zero API rate limits!)
         var htmlReq = URLRequest(url: Self.releasesPageURL)
         htmlReq.httpMethod = "HEAD"
-        htmlReq.setValue("VoiceInput/\(current)", forHTTPHeaderField: "User-Agent")
+        htmlReq.setValue("JadeBamboo/\(current)", forHTTPHeaderField: "User-Agent")
 
         if let (_, response) = try? await session.data(for: htmlReq),
            let finalURL = response.url {

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="acshameless/voice-input"
-APP_NAME="VoiceInput.app"
+REPO="acshameless/JadeBamboo"
+APP_NAME="JadeBamboo.app"
 INSTALL_DIR="/Applications"
 
 if [ "$(uname -s)" != "Darwin" ]; then
-  echo "Error: VoiceInput only supports macOS 14.0+." >&2
+  echo "Error: JadeBamboo only supports macOS 14.0+." >&2
   exit 1
 fi
 
@@ -16,7 +16,7 @@ if [ "$ARCH" != "arm64" ]; then
   exit 1
 fi
 
-echo "Fetching latest VoiceInput release from github.com/${REPO}..."
+echo "Fetching latest JadeBamboo release from github.com/${REPO}..."
 RELEASE_JSON="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest")"
 
 ZIP_URL="$(echo "$RELEASE_JSON" | grep -Eo 'https://[^"]+macOS-arm64\.zip' | head -n 1)"
@@ -43,17 +43,18 @@ fi
 echo "Extracting ${APP_NAME}..."
 ditto -x -k "$ZIP_FILE" "${TMP_DIR}/extracted"
 
-APP_SRC="$(find "${TMP_DIR}/extracted" -maxdepth 2 -name "${APP_NAME}" -type d | head -n 1)"
+APP_SRC="$(find "${TMP_DIR}/extracted" -maxdepth 2 \( -name "${APP_NAME}" -o -name "VoiceInput.app" \) -type d | head -n 1)"
 if [ -z "$APP_SRC" ]; then
   echo "Error: ${APP_NAME} not found inside archive." >&2
   exit 1
 fi
 
+pkill -x JadeBamboo 2>/dev/null || true
 pkill -x VoiceInput 2>/dev/null || true
-rm -rf "${INSTALL_DIR}/${APP_NAME}"
+rm -rf "${INSTALL_DIR}/${APP_NAME}" "${INSTALL_DIR}/VoiceInput.app"
 cp -R "$APP_SRC" "${INSTALL_DIR}/${APP_NAME}"
 xattr -dr com.apple.quarantine "${INSTALL_DIR}/${APP_NAME}" 2>/dev/null || true
 
-echo "Installed to ${INSTALL_DIR}/${APP_NAME}. Launching VoiceInput..."
+echo "Installed to ${INSTALL_DIR}/${APP_NAME}. Launching JadeBamboo..."
 open "${INSTALL_DIR}/${APP_NAME}"
-echo "Done! Check the microphone icon in your menu bar."
+echo "Done! Check the JadeBamboo icon in your menu bar."
