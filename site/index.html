@@ -658,43 +658,37 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      width: 310px;
-      height: 310px;
+      width: 316px;
+      height: 316px;
       margin: 0 auto;
     }
-    .wuxing-vortex-svg {
-      position: absolute;
-      inset: 0;
+    .wuxing-bg-art {
       width: 100%;
       height: 100%;
-      overflow: visible;
-    }
-    .wuxing-bars-core {
-      position: relative;
-      z-index: 2;
-      width: 148px;
-      height: 148px;
+      object-fit: cover;
       border-radius: 50%;
-      background: radial-gradient(circle at 50% 45%, #114338 0%, #07221C 76%, #051814 100%);
-      border: 1.8px solid rgba(229, 200, 129, 0.85);
-      box-shadow: 0 0 36px rgba(198, 154, 75, 0.28), inset 0 0 22px rgba(0, 0, 0, 0.55);
+      display: block;
+    }
+    .wuxing-bars-overlay {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 0 18px;
+      pointer-events: none;
     }
-    .wuxing-bars-core img {
-      width: 14px;
+    .wuxing-bars-overlay img {
+      width: 12px;
       border-radius: 2px;
       object-fit: fill;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
     }
-    .wuxing-bars-core img:nth-child(1) { height: 42px; }
-    .wuxing-bars-core img:nth-child(2) { height: 64px; }
-    .wuxing-bars-core img:nth-child(3) { height: 88px; }
-    .wuxing-bars-core img:nth-child(4) { height: 64px; }
-    .wuxing-bars-core img:nth-child(5) { height: 42px; }
+    .wuxing-bars-overlay img:nth-child(1) { height: 34px; }
+    .wuxing-bars-overlay img:nth-child(2) { height: 52px; }
+    .wuxing-bars-overlay img:nth-child(3) { height: 72px; }
+    .wuxing-bars-overlay img:nth-child(4) { height: 52px; }
+    .wuxing-bars-overlay img:nth-child(5) { height: 34px; }
     .wuxing-node {
       display: flex;
       align-items: flex-start;
@@ -1131,21 +1125,28 @@
         aspect-ratio: 4 / 3;
       }
       .hud-capsule {
-        height: 42px;
-        bottom: 12px;
-        padding: 0 14px 0 12px;
-        gap: 8px;
-        border-radius: 21px;
-        max-width: calc(100% - 20px);
+        width: 100%;
+        height: 44px;
+        border-radius: 22px;
+        grid-template-columns: 1fr 1px 1fr 1px 1fr;
+        padding: 0 4px;
+      }
+      .hud-sec-left {
+        font-size: 0.76rem;
+        gap: 5px;
+        padding: 0 4px;
       }
       .hud-waveform {
-        width: 34px;
-        height: 24px;
+        height: 28px;
+        gap: 4px;
+        padding: 0 6px;
+      }
+      .hud-bar {
+        width: 7px;
       }
       .hud-text {
-        font-size: 0.85rem;
-        min-width: 72px;
-        max-width: 185px;
+        font-size: 0.76rem;
+        padding: 0 6px;
       }
       .hero-stage-bar {
         flex-direction: column;
@@ -1155,43 +1156,82 @@
       }
       .stage-preview-text {
         flex: none;
-        font-size: 0.92rem;
+        font-size: 0.85rem;
+        white-space: normal;
+        text-align: center;
         min-height: 0;
       }
       .stage-actions {
         width: 100%;
-        justify-content: space-between;
+        justify-content: center;
         gap: 10px;
       }
       .hold-key {
-        flex: 1 1 auto;
+        width: 100%;
         height: 44px;
       }
       .salon {
-        padding: 56px 0;
+        padding: 52px 0;
       }
       .salon-head {
-        margin-bottom: 28px;
+        margin-bottom: 24px;
       }
       .salon-head p {
-        font-size: 0.95rem;
+        font-size: 0.92rem;
       }
       .segmented {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         width: 100%;
+        border-radius: 14px;
+        padding: 5px;
+        gap: 5px;
       }
       .segmented label {
         text-align: center;
-        padding: 10px 6px;
-        font-size: 0.8125rem;
+        padding: 9px 6px;
+        font-size: 0.82rem;
+        border-radius: 10px;
+      }
+      .pillar-card {
+        min-height: 160px;
+        padding: 18px 16px;
+      }
+      .pillar-card-body {
+        font-size: 0.86rem;
+      }
+      .xianxia-interlude {
+        padding: 40px 0;
+      }
+      .interlude-inner {
+        padding: 24px 18px;
+      }
+      .interlude-verse {
+        font-size: 1.28rem;
+        letter-spacing: 0.08em;
+      }
+      .interlude-sub {
+        font-size: 0.85rem;
+      }
+      .wuxing-center-hub {
+        width: 260px;
+        height: 260px;
+      }
+      .wuxing-bars-overlay img { width: 10px; }
+      .wuxing-bars-overlay img:nth-child(1),
+      .wuxing-bars-overlay img:nth-child(5) { height: 28px; }
+      .wuxing-bars-overlay img:nth-child(2),
+      .wuxing-bars-overlay img:nth-child(4) { height: 42px; }
+      .wuxing-bars-overlay img:nth-child(3) { height: 58px; }
+      .ward-sanctuary {
+        padding: 54px 0;
       }
       .folio-item,
       .pipe-step {
         padding: 18px 16px;
       }
       .clean-list li {
-        font-size: 0.95rem;
+        font-size: 0.92rem;
       }
       .install-head {
         padding: 10px 14px;
@@ -1200,9 +1240,7 @@
       }
       .copy-trigger {
         flex-shrink: 0;
-        padding: 6px 10px;
-        border: 1px solid rgba(223, 186, 114, 0.35);
-        border-radius: 6px;
+        padding: 5px 10px;
       }
       .install-code {
         padding: 14px;
@@ -1210,13 +1248,22 @@
         line-height: 1.55;
       }
       .closing-band {
-        padding: 64px 0;
+        padding: 56px 0;
       }
       .closing-band p {
-        font-size: 0.95rem;
+        font-size: 0.92rem;
       }
       .site-footer {
         padding: 24px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+      }
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+      .footer-links {
+        justify-content: center;
+        gap: 14px;
       }
       .footer-inner {
         justify-content: center;
@@ -1436,8 +1483,9 @@
             </div>
           </div>
 
-          <div class="wuxing-center-hub" style="width:210px; height:210px;">
-            <div class="wuxing-bars-core" style="width:188px; height:188px;" aria-label="五柱青竹音律核心">
+          <div class="wuxing-center-hub">
+            <img class="wuxing-bg-art" src="assets/wuxing-array.jpg?v=2" alt="五行流转圆阵图" loading="lazy">
+            <div class="wuxing-bars-overlay" aria-label="五柱青竹音律核心">
               <img src="assets/bars/bar_1.png" alt="金柱音律">
               <img src="assets/bars/bar_2.png" alt="木柱音律">
               <img src="assets/bars/bar_3.png" alt="水柱音律">
