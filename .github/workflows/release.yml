@@ -155,6 +155,9 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Run Windows Unit & Chaos Tests
+        run: dotnet test windows/Tests/JadeBamboo.Windows.Tests.csproj -c Release --verbosity normal
+
       - name: Publish Single-File Windows EXE
         run: |
           dotnet publish windows/VoiceInput.Windows.csproj `
