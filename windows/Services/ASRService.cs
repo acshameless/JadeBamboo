@@ -29,6 +29,7 @@ public sealed class ASRService : IDisposable
     private Process? _serverProcess;
     private int _serverPort = 18181;
     private System.Threading.Timer? _idleSleepTimer;
+    private long _timerGeneration;
 
     public static string LocalModelPath => Path.Combine(AppSettings.ModelsDir, LocalModelFilename);
 
@@ -42,18 +43,25 @@ public sealed class ASRService : IDisposable
         return null;
     }
 
-    public void ShutdownLocalServer()
+    public void ShutdownLocalServer(long? expectedGeneration = null)
     {
+        System.Threading.Timer? oldTimer;
+        Process? oldProc;
         lock (_serverLock)
         {
-            _idleSleepTimer?.Dispose();
+            if (expectedGeneration.HasValue && expectedGeneration.Value != _timerGeneration)
+                return;
+            _timerGeneration++;
+            oldTimer = _idleSleepTimer;
             _idleSleepTimer = null;
-            if (_serverProcess != null && !_serverProcess.HasExited)
-            {
-                try { _serverProcess.Kill(entireProcessTree: true); } catch { }
-            }
-            _serverProcess?.Dispose();
+            oldProc = _serverProcess;
             _serverProcess = null;
+        }
+        try { oldTimer?.Dispose(); } catch { }
+        if (oldProc != null)
+        {
+            try { if (!oldProc.HasExited) oldProc.Kill(entireProcessTree: true); } catch { }
+            try { oldProc.Dispose(); } catch { }
         }
     }
 
@@ -341,33 +349,47 @@ public sealed class ASRService : IDisposable
     {
         var serverBin = FindWhisperServer();
         if (serverBin == null) return false;
+        System.Threading.Timer? oldTimer;
+        Process? exitedProc = null;
+        bool running;
         lock (_serverLock)
         {
-            _idleSleepTimer?.Dispose();
-            _idleSleepTimer = new System.Threading.Timer(_ => ShutdownLocalServer(), null, TimeSpan.FromMinutes(5), Timeout.InfiniteTimeSpan);
-            if (_serverProcess != null && !_serverProcess.HasExited) return true;
-
-            _serverPort = Random.Shared.Next(18100, 18900);
-            var psi = new ProcessStartInfo
+            long gen = ++_timerGeneration;
+            oldTimer = _idleSleepTimer;
+            _idleSleepTimer = new System.Threading.Timer(_ => ShutdownLocalServer(gen), null, TimeSpan.FromMinutes(5), Timeout.InfiniteTimeSpan);
+            if (_serverProcess != null && !_serverProcess.HasExited)
             {
-                FileName = serverBin,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-            psi.ArgumentList.Add("-m"); psi.ArgumentList.Add(LocalModelPath);
-            psi.ArgumentList.Add("-l"); psi.ArgumentList.Add("auto");
-            psi.ArgumentList.Add("--host"); psi.ArgumentList.Add("127.0.0.1");
-            psi.ArgumentList.Add("--port"); psi.ArgumentList.Add(_serverPort.ToString());
-            psi.ArgumentList.Add("-t"); psi.ArgumentList.Add(Math.Clamp(Environment.ProcessorCount / 2, 2, 4).ToString());
-            psi.ArgumentList.Add("--flash-attn");
-            psi.ArgumentList.Add("-bo"); psi.ArgumentList.Add("1");
-            psi.ArgumentList.Add("-bs"); psi.ArgumentList.Add("1");
-            psi.ArgumentList.Add("-nf");
-            psi.ArgumentList.Add("-nt");
-            psi.ArgumentList.Add("-sns");
-            _serverProcess = Process.Start(psi);
-            return _serverProcess != null;
+                running = true;
+            }
+            else
+            {
+                exitedProc = _serverProcess;
+                _serverProcess = null;
+                _serverPort = Random.Shared.Next(18100, 18900);
+                var psi = new ProcessStartInfo
+                {
+                    FileName = serverBin,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+                psi.ArgumentList.Add("-m"); psi.ArgumentList.Add(LocalModelPath);
+                psi.ArgumentList.Add("-l"); psi.ArgumentList.Add("auto");
+                psi.ArgumentList.Add("--host"); psi.ArgumentList.Add("127.0.0.1");
+                psi.ArgumentList.Add("--port"); psi.ArgumentList.Add(_serverPort.ToString());
+                psi.ArgumentList.Add("-t"); psi.ArgumentList.Add(Math.Clamp(Environment.ProcessorCount / 2, 2, 4).ToString());
+                psi.ArgumentList.Add("--flash-attn");
+                psi.ArgumentList.Add("-bo"); psi.ArgumentList.Add("1");
+                psi.ArgumentList.Add("-bs"); psi.ArgumentList.Add("1");
+                psi.ArgumentList.Add("-nf");
+                psi.ArgumentList.Add("-nt");
+                psi.ArgumentList.Add("-sns");
+                _serverProcess = Process.Start(psi);
+                running = _serverProcess != null;
+            }
         }
+        try { oldTimer?.Dispose(); } catch { }
+        try { exitedProc?.Dispose(); } catch { }
+        return running;
     }
 
     private async Task<string> TranscribeViaResidentServerAsync(byte[] wavData, string lang, string[] customTerms, CancellationToken ct)
@@ -398,19 +420,35 @@ public sealed class ASRService : IDisposable
         return text.Replace("[BLANK_AUDIO]", "").Replace("(blank audio)", "").Trim();
     }
 
+    public static bool IsPrivateOrLoopbackHost(string host)
+    {
+        var h = host.Trim().Trim('[', ']');
+        if (h.Equals("localhost", StringComparison.OrdinalIgnoreCase)) return true;
+        if (IPAddress.TryParse(h, out var ip))
+        {
+            if (IPAddress.IsLoopback(ip)) return true;
+            if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+            var bytes = ip.GetAddressBytes();
+            if (bytes.Length == 4)
+            {
+                if (bytes[0] == 10) return true;
+                if (bytes[0] == 127) return true;
+                if (bytes[0] == 192 && bytes[1] == 168) return true;
+                if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) return true;
+            }
+        }
+        return false;
+    }
+
     public static Uri ValidateEndpoint(string baseUrl, string suffix)
     {
         var trimmed = baseUrl.Trim().TrimEnd('/');
         var full = trimmed.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) ? trimmed : trimmed + suffix;
         if (!Uri.TryCreate(full, UriKind.Absolute, out var uri))
             throw new InvalidOperationException("Invalid API Base URL.");
-        bool isLocalOrLan = uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
-            || uri.Host == "127.0.0.1"
-            || uri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
-            || uri.Host.StartsWith("192.168.", StringComparison.Ordinal)
-            || uri.Host.StartsWith("10.", StringComparison.Ordinal);
+        bool isLocalOrLan = IsPrivateOrLoopbackHost(uri.Host);
         if (uri.Scheme != Uri.UriSchemeHttps && !(uri.Scheme == Uri.UriSchemeHttp && isLocalOrLan))
-            throw new InvalidOperationException("Remote API URL must use HTTPS (HTTP is only allowed for localhost or private LAN endpoints).");
+            throw new InvalidOperationException("Remote API URL must use HTTPS (HTTP is only allowed for localhost or private RFC1918 IP endpoints).");
         return uri;
     }
 }

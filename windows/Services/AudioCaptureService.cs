@@ -21,55 +21,72 @@ public sealed class AudioCaptureService : IDisposable
 
     public void Start()
     {
+        WaveInEvent? oldWaveIn;
         lock (_lock)
         {
-            StopLocked();
+            oldWaveIn = DetachLocked();
+        }
+        DisposeWaveInSafe(oldWaveIn);
+
+        var newWaveIn = new WaveInEvent
+        {
+            WaveFormat = new WaveFormat(TargetSampleRate, 16, 1),
+            BufferMilliseconds = 32
+        };
+        newWaveIn.DataAvailable += HandleDataAvailable;
+
+        lock (_lock)
+        {
             _samples.Clear();
-            _waveIn = new WaveInEvent
-            {
-                WaveFormat = new WaveFormat(TargetSampleRate, 16, 1),
-                BufferMilliseconds = 32
-            };
-            _waveIn.DataAvailable += HandleDataAvailable;
-            _waveIn.StartRecording();
+            _waveIn = newWaveIn;
             _isRecording = true;
         }
+        newWaveIn.StartRecording();
     }
 
-    /// Atomically snapshots and stops the current recording session synchronously on the caller's thread
-    /// so an immediate subsequent hotkey press never clobbers or steals samples from this session.
+    /// Atomically snapshots and stops the current recording session without holding _lock during NAudio Dispose
+    /// (prevents deadlock with NAudio's capture callback thread).
     public short[] StopAndCaptureRaw()
     {
+        short[] raw;
+        WaveInEvent? oldWaveIn;
         lock (_lock)
         {
-            var raw = _samples.ToArray();
-            StopLocked();
+            raw = _samples.ToArray();
+            oldWaveIn = DetachLocked();
             _samples.Clear();
-            return raw;
         }
+        DisposeWaveInSafe(oldWaveIn);
+        return raw;
     }
 
     public short[] StopAndTrim() => TrimSilence(StopAndCaptureRaw());
 
     public void Cancel()
     {
+        WaveInEvent? oldWaveIn;
         lock (_lock)
         {
-            StopLocked();
+            oldWaveIn = DetachLocked();
             _samples.Clear();
         }
+        DisposeWaveInSafe(oldWaveIn);
     }
 
-    private void StopLocked()
+    private WaveInEvent? DetachLocked()
     {
         _isRecording = false;
-        if (_waveIn != null)
-        {
-            _waveIn.DataAvailable -= HandleDataAvailable;
-            try { _waveIn.StopRecording(); } catch { }
-            _waveIn.Dispose();
-            _waveIn = null;
-        }
+        var w = _waveIn;
+        _waveIn = null;
+        return w;
+    }
+
+    private void DisposeWaveInSafe(WaveInEvent? waveIn)
+    {
+        if (waveIn == null) return;
+        waveIn.DataAvailable -= HandleDataAvailable;
+        try { waveIn.StopRecording(); } catch { }
+        try { waveIn.Dispose(); } catch { }
     }
 
     private void HandleDataAvailable(object? sender, WaveInEventArgs e)

@@ -38,7 +38,7 @@
 ### macOS (터미널 한 줄 설치)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh
 ```
 
 Windows(`.zip`) 및 macOS(`.dmg`) 설치 파일은 [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)에서 다운로드할 수 있습니다.

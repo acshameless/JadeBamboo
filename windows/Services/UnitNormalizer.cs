@@ -32,15 +32,18 @@ public static class UnitNormalizer
         new Regex(@"`[^`]+`", RegexOptions.Compiled),
         new Regex(@"""[^""]+""", RegexOptions.Compiled),
         new Regex(@"“[^”]+”", RegexOptions.Compiled),
+        new Regex(@"「[^」]+」", RegexOptions.Compiled),
         new Regex(@"https?://[^\s，。！？；、]+", RegexOptions.Compiled),
         new Regex(@"[A-Za-z]:\\[^\s，。！？；、]+", RegexOptions.Compiled),
-        new Regex(@"(?<![A-Za-z0-9_])(?:git|curl|docker|kubectl|npm|npx|cargo|dotnet|python3?|pip3?|pytest|ssh|scp)\s+[^，。！？；、\n]+", RegexOptions.Compiled),
+        new Regex(@"(?<![A-Za-z0-9_])(?:/[A-Za-z0-9._~-]+){2,}", RegexOptions.Compiled),
+        new Regex(@"(?<![A-Za-z0-9_])(?:git|curl|docker|kubectl|npm|npx|pnpm|yarn|cargo|dotnet|swift|brew|python3?|pip3?|pytest|ssh|scp|sudo|chmod|rm|ls|cd)\s+[^，。！？；、\n]+", RegexOptions.Compiled),
         new Regex(@"(?<!\S)--?[A-Za-z][A-Za-z0-9_-]*", RegexOptions.Compiled)
     ];
 
     private const string CnNum = "[0-9零〇一二两三四五六七八九十百千万亿点.]";
 
     private static readonly Regex PercentRegex = new($"百分之({CnNum}{{1,14}})", RegexOptions.Compiled);
+    private static readonly Regex VersionRegex = new($@"(?<![A-Za-z0-9_第几])({CnNum}{{1,10}})\s*(版本|版)(?![A-Za-z0-9_])", RegexOptions.Compiled);
     private static readonly Regex MeasureRegex = new(
         $@"(?<![A-Za-z0-9_第几])({CnNum}{{1,18}})(?:\s*(?:到|至|~|～|-)\s*({CnNum}{{1,18}}))?\s*(?:个\s*)?({string.Join("|", UnitMap.Select(u => Regex.Escape(u.Spoken)))}|[Gg])(?![A-Za-z0-9_])",
         RegexOptions.Compiled);
@@ -49,8 +52,30 @@ public static class UnitNormalizer
     {
         if (string.IsNullOrEmpty(text)) return text;
         var result = NormalizePercentages(text);
+        result = NormalizeVersions(result);
         result = NormalizeMeasurements(result);
         return result;
+    }
+
+    private static string NormalizeVersions(string text)
+    {
+        var spans = LiteralSpans(text);
+        var matches = VersionRegex.Matches(text);
+        if (matches.Count == 0) return text;
+        var sb = new StringBuilder(text);
+        for (int i = matches.Count - 1; i >= 0; i--)
+        {
+            var m = matches[i];
+            if (OverlapsAny(m.Index, m.Length, spans)) continue;
+            var raw = m.Groups[1].Value;
+            if (!raw.Contains('点') && !raw.Contains('.')) continue;
+            var num = ParseNumber(raw);
+            if (num == null) continue;
+            var suffix = m.Groups[2].Value;
+            sb.Remove(m.Index, m.Length);
+            sb.Insert(m.Index, $"{num} {suffix}");
+        }
+        return sb.ToString();
     }
 
     private static List<(int Start, int End)> LiteralSpans(string text)

@@ -54,8 +54,21 @@ public static class SmartPunctuator
                 .ToArray();
             if (lines.Length > 1)
             {
-                text = string.Join("，", lines.Select((l, i) =>
-                    i < lines.Length - 1 && (TerminalChars.Contains(l[^1]) || l[^1] == '，') ? l : l));
+                var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var seg = lines[i];
+                    sb.Append(seg);
+                    if (i < lines.Length - 1)
+                    {
+                        char last = seg[^1];
+                        if (!TerminalChars.Contains(last) && last != '，' && last != ',')
+                        {
+                            sb.Append('，');
+                        }
+                    }
+                }
+                text = sb.ToString();
             }
 
             if (text.Length >= 14)

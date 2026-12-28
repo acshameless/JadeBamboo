@@ -229,10 +229,31 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                 }
             }
 
+            var configObserver: NSObjectProtocol?
+            configObserver = NotificationCenter.default.addObserver(
+                forName: .AVAudioEngineConfigurationChange,
+                object: engine,
+                queue: nil
+            ) { [weak self] _ in
+                guard let self = self else { return }
+                if let obs = configObserver {
+                    NotificationCenter.default.removeObserver(obs)
+                    configObserver = nil
+                }
+                self.stateQueue.async {
+                    guard self.activeSessionID == sessionID, self.isRecording else { return }
+                    self.reusableEngine = nil
+                    NSLog("JadeBamboo: Audio device configuration changed during recording session \(sessionID); invalidating engine.")
+                }
+            }
+
             engine.prepare()
             do {
                 try engine.start()
             } catch {
+                if let obs = configObserver {
+                    NotificationCenter.default.removeObserver(obs)
+                }
                 inputNode.removeTap(onBus: 0)
                 engine.stop()
                 self.reusableEngine = nil

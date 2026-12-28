@@ -22,9 +22,9 @@
   - **#1 千问 Qwen3-ASR（阿里云百炼 DashScope）** — 中/英/日/韩/法混说识别准确率榜首。
   - **#2 本地离线 Whisper Large v3 Turbo Q5** — 常驻 `whisper-server` + Apple Silicon Metal Flash-Attention，闲置 5 分钟自动休眠释放约 700 MB 内存；支持 **魔搭 ModelScope** / **HF-Mirror** / **Hugging Face** 三源一键下载。
   - **#3 极速云端 ASR** — 支持硅基流动 SenseVoiceSmall、Groq Whisper、OpenAI 及任意 OpenAI 兼容接口。
-  - **多语段并行 Auto-Detect**：按自然停顿切分并并行推理，中英日韩法混说各自还原对应母语文字，速度提升 2x–5x。
+  - **多语段自动语种识别**：按自然停顿切分语段，中英日韩法混说各自还原对应母语文字。
 - **录音棚级本机 `vDSP` 前端 + 声纹识别过滤旁人语音**：
-  - 耗时 < 0.8ms 的本地 Apple Accelerate `vDSP` 处理：消除直流偏置、80 Hz 高通滤除低频嗡声、防削波自动增益（AGC）大幅提升轻声与远场识别率。
+  - 低延迟 16 kHz PCM 采集与 Apple Accelerate `vDSP` 处理：消除直流偏置、80 Hz 高通滤除低频嗡声、防削波自动增益（AGC）大幅提升轻声与远场识别率。
   - **100% 本地声纹过滤**：持续学习你的 18 维共振峰声纹，累计说话 3 次后自动激活，精准过滤旁人插话与背景人声。
 - **多应用真并发听写**：
   - 上一条还在转录或 AI 精修时，可**立即再次按键**在当前应用或切换至另一应用开始新录音。
@@ -43,15 +43,12 @@
 ### macOS 一行终端安装（自动校验 SHA-256）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh
 ```
 
-也可前往 [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) 直接下载 macOS `.dmg` 或 Windows `.zip` 安装包。
+也可前往 [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) 直接下载 `JadeBamboo-v*-macOS-arm64.dmg` 或 `JadeBamboo-v*-Windows-x64.zip` 安装包。
 
-> **macOS 首次启动提示**：社区版本为本地自签名，如系统提示无法验证开发者，校验 SHA-256 后可执行：
-> ```bash
-> xattr -dr com.apple.quarantine /Applications/VoiceInput.app
-> ```
+> **macOS 首次启动提示**：社区版本为本地自签名，校验 SHA-256 后，在 `/Applications/JadeBamboo.app` 上右键选择「打开」或在「系统设置 → 隐私与安全性」中点击仍要打开即可。
 
 ---
 

@@ -22,9 +22,9 @@ Hold **`Fn`** (or your chosen Push-to-Talk key such as **`Right ⌥`** / **`Righ
   - **#1 Qwen3-ASR (Alibaba DashScope)** — top-ranked multilingual & code-switching accuracy across EN / ZH / JA / KO / FR.
   - **#2 Local Offline Whisper Large v3 Turbo Q5** — resident `whisper-server` with Apple Silicon Metal Flash-Attention, 5-minute idle auto-sleep (reclaims ~700 MB RAM), and one-click model downloads from **ModelScope**, **HF-Mirror**, or **Hugging Face**.
   - **#3 Ultra-Fast Cloud ASR** — SiliconFlow SenseVoiceSmall, Groq Whisper, OpenAI, or any OpenAI-compatible `/audio/transcriptions` server.
-  - **Parallel Multi-Clause Auto-Detect**: Splits natural pauses and dispatches clauses in parallel so mixed-language speech (e.g. English + Chinese + Japanese + Korean + French) decodes 2x–5x faster without collapsing into a single language.
+  - **Multi-Clause Auto-Detect**: Splits natural pauses so mixed-language speech (EN / ZH / JA / KO / FR) decodes cleanly per clause without collapsing into a single language.
 - **On-Device Studio `vDSP` Front-End & Speaker Voiceprint Filter**:
-  - Zero-allocation PCM capture with `< 0.8ms` Apple Accelerate `vDSP` processing: DC offset removal, 80 Hz high-pass filter (strips AC hum & fan rumble), and peak-safe Automatic Gain Control (AGC).
+  - Low-latency 16 kHz PCM capture with Apple Accelerate `vDSP` processing: DC offset removal, 80 Hz high-pass filter (strips AC hum & fan rumble), and peak-safe Automatic Gain Control (AGC).
   - **100% Local Speaker Voiceprint**: Learns your 18-dimensional acoustic voiceprint locally after 3 dictations and automatically filters out interrupting background speakers before transcription.
 - **True Concurrent Multi-App Dictation**:
   - Press your hotkey again immediately even while the previous dictation is still transcribing or refining — in the **same app** or after switching to **another app**.
@@ -43,19 +43,16 @@ Hold **`Fn`** (or your chosen Push-to-Talk key such as **`Right ⌥`** / **`Righ
 ### macOS (Apple Silicon, One-Line Terminal Install)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh
 ```
 
-Or download `VoiceInput-v*-macOS-arm64.dmg` (or `VoiceInput-v*-Windows-x64.zip` for Windows 10/11) from [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) and verify `SHA256SUMS.txt`:
+Or download `JadeBamboo-v*-macOS-arm64.dmg` (or `JadeBamboo-v*-Windows-x64.zip` for Windows 10/11) from [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) and verify `SHA256SUMS.txt`:
 
 ```bash
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-> **macOS Gatekeeper note**: Community builds are ad-hoc signed (`codesign --sign -`). After verifying the SHA-256 checksum, if Gatekeeper blocks first launch, run:
-> ```bash
-> xattr -dr com.apple.quarantine /Applications/VoiceInput.app
-> ```
+> **macOS Gatekeeper note**: Community builds are ad-hoc signed (`codesign --sign -`). After verifying the SHA-256 checksum, right-click `/Applications/JadeBamboo.app` → **Open** (or approve in **System Settings → Privacy & Security**).
 
 ---
 
@@ -64,9 +61,9 @@ shasum -a 256 -c SHA256SUMS.txt
 ### macOS 14+ (Swift Package Manager)
 
 ```bash
-make build    # Build signed build/VoiceInput.app
+make build    # Build signed build/JadeBamboo.app
 make run      # Build and launch
-make install  # Install to /Applications/VoiceInput.app
+make install  # Install to /Applications/JadeBamboo.app
 make test     # Run unit tests
 make clean    # Clean build artifacts
 ```
@@ -75,7 +72,7 @@ make clean    # Clean build artifacts
 
 ```powershell
 cd windows
-dotnet publish VoiceInput.Windows.csproj -c Release -r win-x64 --self-contained false
+dotnet publish VoiceInput.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
 ---

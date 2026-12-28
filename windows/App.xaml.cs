@@ -25,9 +25,29 @@ public partial class App : System.Windows.Application
     private readonly object _recordingLock = new();
     private IntPtr _boundWindow;
     private bool _isRecording;
+    private Mutex? _singleInstanceMutex;
+    private bool _ownsSingleInstanceMutex;
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Single-instance guard with AbandonedMutexException recovery (avoids JD3-008 crash-relaunch brick)
+        _singleInstanceMutex = new Mutex(false, @"Local\JadeBambooSingleInstance");
+        try
+        {
+            _ownsSingleInstanceMutex = _singleInstanceMutex.WaitOne(0, false);
+        }
+        catch (AbandonedMutexException)
+        {
+            _ownsSingleInstanceMutex = true;
+        }
+        if (!_ownsSingleInstanceMutex)
+        {
+            _singleInstanceMutex.Dispose();
+            _singleInstanceMutex = null;
+            Shutdown(0);
+            return;
+        }
+
         base.OnStartup(e);
         _hud = new FloatingHudWindow();
 
@@ -49,6 +69,11 @@ public partial class App : System.Windows.Application
         _audio.Dispose();
         _asr.Dispose();
         _trayIcon?.Dispose();
+        if (_ownsSingleInstanceMutex && _singleInstanceMutex != null)
+        {
+            try { _singleInstanceMutex.ReleaseMutex(); } catch { }
+        }
+        _singleInstanceMutex?.Dispose();
         base.OnExit(e);
     }
 
@@ -57,11 +82,11 @@ public partial class App : System.Windows.Application
         var menu = new ContextMenuStrip();
         menu.Items.Add("Settings…", null, (_, _) => OpenSettings());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Quit VoiceInput", null, (_, _) => Shutdown());
+        menu.Items.Add("Quit JadeBamboo", null, (_, _) => Shutdown());
 
         _trayIcon = new NotifyIcon
         {
-            Text = "VoiceInput Atelier — Hold Push-to-Talk to Dictate",
+            Text = "JadeBamboo — Hold Push-to-Talk to Dictate",
             Icon = SystemIcons.Information,
             ContextMenuStrip = menu,
             Visible = true

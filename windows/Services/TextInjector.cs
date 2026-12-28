@@ -40,7 +40,20 @@ public sealed class TextInjector
     [StructLayout(LayoutKind.Explicit)]
     private struct InputUnion
     {
+        [FieldOffset(0)] public MOUSEINPUT mi;
         [FieldOffset(0)] public KEYBDINPUT ki;
+        [FieldOffset(0)] public HARDWAREINPUT hi;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MOUSEINPUT
+    {
+        public int dx;
+        public int dy;
+        public uint mouseData;
+        public uint dwFlags;
+        public uint time;
+        public IntPtr dwExtraInfo;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -52,6 +65,17 @@ public sealed class TextInjector
         public uint time;
         public IntPtr dwExtraInfo;
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct HARDWAREINPUT
+    {
+        public uint uMsg;
+        public ushort wParamL;
+        public ushort wParamH;
+    }
+
+    /// Exposed for unit/E2E verification: must equal 40 bytes on x64 and 28 bytes on x86.
+    public static int InputStructSize => Marshal.SizeOf<INPUT>();
 
     private static readonly HashSet<string> BlockedCredentialProcesses = new(StringComparer.OrdinalIgnoreCase)
     {

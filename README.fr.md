@@ -38,7 +38,7 @@ Maintenez **`Fn`** (ou **`Option droite`** / **`Command droite`** / **`Ctrl droi
 ### macOS (installation en une ligne)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh
 ```
 
 Les installateurs macOS (`.dmg`) et Windows (`.zip`) sont disponibles sur [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest).

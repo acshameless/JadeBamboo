@@ -79,9 +79,9 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var cloudModel: String = "qwen3-asr-flash"
     @Published public var showCloudKey: Bool = false
 
-    // Dedicated LAN Node fields (local/RFC1918 OpenAI-compatible Whisper server)
-    @Published public var lanBaseURL: String = "http://192.168.1.50:8080/v1"
-    @Published public var lanAPIKey: String = "lan"
+    // Dedicated LAN Node fields (local/RFC1918 OpenAI-compatible Whisper server — blank by default to prevent accidental LAN audio exfiltration, JD4-004)
+    @Published public var lanBaseURL: String = ""
+    @Published public var lanAPIKey: String = ""
     @Published public var lanModel: String = "whisper-1"
     @Published public var showLANKey: Bool = false
 
@@ -315,7 +315,8 @@ public final class SettingsViewModel: ObservableObject {
         isInstallingQwen3 = true
         let source = downloadSource
         setASRStatus("Installing isolated Apple Silicon MLX runtime for Qwen3-ASR…")
-        Task {
+        Task { [weak self] in
+            guard let self else { return }
             do {
                 try await LocalQwen3ASRService.installRuntime(source: source) { [weak self] msg in
                     Task { @MainActor [weak self] in

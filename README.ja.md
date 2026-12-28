@@ -38,7 +38,7 @@
 ### macOS（ターミナル1行インストール）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/voice-input/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh
 ```
 
 Windows 版（`.zip`）および macOS 版（`.dmg`）は [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) からダウンロードできます。

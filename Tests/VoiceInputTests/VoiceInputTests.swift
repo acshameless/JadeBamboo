@@ -1320,4 +1320,27 @@ final class VoiceInputTests: XCTestCase {
         XCTAssertTrue(silence.withUnsafeBufferPointer { vad.processFrame(samples16k: $0).isSpeech })
         XCTAssertFalse(silence.withUnsafeBufferPointer { vad.processFrame(samples16k: $0).isSpeech })
     }
+
+    func testPrivateHostValidationRejectsSpoofedDNSNamesJD4002() {
+        XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("localhost"))
+        XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("127.0.0.1"))
+        XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("::1"))
+        XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("10.0.0.5"))
+        XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("172.16.0.1"))
+        XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("192.168.1.50"))
+
+        // Spoofed DNS names with 4 numeric labels or prefixes MUST be rejected
+        XCTAssertFalse(LANASRDiscoveryService.isPrivateOrLoopbackHost("10.1.1.1.evil.com"))
+        XCTAssertFalse(LANASRDiscoveryService.isPrivateOrLoopbackHost("192.168.1.1.attacker.cn"))
+        XCTAssertFalse(LANASRDiscoveryService.isPrivateOrLoopbackHost("10.evil.com"))
+        XCTAssertFalse(LANASRDiscoveryService.isPrivateOrLoopbackHost("evil.local"))
+        XCTAssertFalse(LANASRDiscoveryService.isPrivateOrLoopbackHost("172.32.0.1"))
+        XCTAssertFalse(LANASRDiscoveryService.isPrivateOrLoopbackHost("8.8.8.8"))
+    }
+
+    @MainActor
+    func testLANNodeDefaultURLIsBlankToPreventAccidentalExfiltrationJD4004() {
+        let vm = SettingsViewModel()
+        XCTAssertEqual(vm.lanBaseURL, "")
+    }
 }

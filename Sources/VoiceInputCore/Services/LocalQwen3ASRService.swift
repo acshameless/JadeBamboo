@@ -153,12 +153,14 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
         if [ -z "$UV_BIN" ] && [ -x "/opt/homebrew/bin/uv" ]; then UV_BIN="/opt/homebrew/bin/uv"; fi
         if [ -z "$UV_BIN" ]; then
           TMP_D="$(mktemp -d)"
+          trap 'rm -rf "$TMP_D"' EXIT
           GH_URL="https://github.com/astral-sh/uv/releases/latest/download/uv-aarch64-apple-darwin.tar.gz"
-          curl -fsSL --connect-timeout 15 "https://ghfast.top/$GH_URL" -o "$TMP_D/uv.tgz" || curl -fsSL --connect-timeout 20 "$GH_URL" -o "$TMP_D/uv.tgz"
-          tar -xzf "$TMP_D/uv.tgz" -C "$TMP_D"
+          curl -fsSL --connect-timeout 15 --max-time 90 "$GH_URL" -o "$TMP_D/uv-aarch64-apple-darwin.tar.gz"
+          curl -fsSL --connect-timeout 15 --max-time 30 "${GH_URL}.sha256" -o "$TMP_D/uv-aarch64-apple-darwin.tar.gz.sha256"
+          (cd "$TMP_D" && shasum -a 256 -c uv-aarch64-apple-darwin.tar.gz.sha256)
+          tar -xzf "$TMP_D/uv-aarch64-apple-darwin.tar.gz" -C "$TMP_D"
           mv "$TMP_D"/uv-aarch64-apple-darwin/uv "$BIN_DIR/uv"
           chmod +x "$BIN_DIR/uv"
-          rm -rf "$TMP_D"
           UV_BIN="$BIN_DIR/uv"
         fi
 
@@ -181,11 +183,13 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
                 proc.standardOutput = pipe
                 do {
                     try proc.run()
+                    // Drain pipe BEFORE waitUntilExit to prevent classic 16-64KB pipe buffer deadlock (JD2-001)
+                    let outData = pipe.fileHandleForReading.readDataToEndOfFile()
                     proc.waitUntilExit()
                     if proc.terminationStatus == 0 {
                         cont.resume()
                     } else {
-                        let out = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+                        let out = String(data: outData, encoding: .utf8) ?? ""
                         cont.resume(throwing: LocalQwen3Error.bootstrapFailed(String(out.suffix(300))))
                     }
                 } catch {

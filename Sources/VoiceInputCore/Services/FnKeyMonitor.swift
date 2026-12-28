@@ -331,7 +331,8 @@ public final class FnKeyMonitor {
         }
         eventTap = nil
         runLoopSource = nil
-        stateMachine = FnKeyStateMachine(hotkey: stateMachine.hotkey)
+        // Preserve customHotkey across tap restart/recovery (fixes JD4-006)
+        stateMachine = FnKeyStateMachine(hotkey: stateMachine.hotkey, customHotkey: stateMachine.customHotkey)
     }
 
     private func notifyTapStatus(_ active: Bool) {
