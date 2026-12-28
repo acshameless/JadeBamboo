@@ -5,161 +5,244 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>传音符箓 (JadeBamboo) — 青竹凝声，念起成章</title>
   <meta name="description" content="按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Serif+KR:wght@500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="apple-touch-icon" href="favicon.png?v=2">
   <style>
     :root {
       --emerald: #0B2E26;
-      --emerald-deep: #071F1A;
-      --emerald-mid: #103D33;
+      --emerald-deep: #061D18;
+      --emerald-mid: #103F35;
       --parchment: #F6F2E9;
-      --parchment-tint: #EFE9DB;
+      --parchment-tint: #EEE7D8;
       --card-bg: #FBF8F1;
       --gold: #C69A4B;
       --gold-bright: #E5C881;
-      --gold-ink: #8C6624;
-      --ivory: #F5F0E4;
-      --ivory-muted: rgba(245, 240, 228, 0.74);
+      --gold-ink: #84601E;
+      --ivory: #F6F1E5;
+      --ivory-muted: rgba(246, 241, 229, 0.76);
       --ink: #17231F;
-      --ink-muted: #52615B;
+      --ink-muted: #505F59;
       --line-dark: rgba(229, 200, 129, 0.24);
       --line-light: rgba(11, 46, 38, 0.12);
       --status-red: #F05252;
       --status-green: #38C97E;
-      --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+
+      --font-display: 'Cormorant Garamond', 'Noto Serif SC', 'Noto Serif JP', 'Noto Serif KR', 'Songti SC', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --text-heading: clamp(1.75rem, 3.1vw, 2.5rem);
+      --text-body: 0.98rem;
+      --text-sm: 0.85rem;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    html { scroll-behavior: smooth; background-color: var(--emerald-deep); -webkit-font-smoothing: antialiased; }
     body {
       font-family: var(--font-sans);
-      background: var(--parchment);
+      font-size: var(--text-body);
+      background-color: var(--parchment);
       color: var(--ink);
       line-height: 1.65;
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
+    button { font-family: inherit; }
 
-    .container { width: 100%; max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 28px; }
 
-    /* Header */
+    /* ================================================================
+       Header (Bleeds seamlessly over Hero at y = 0, glass on scroll)
+       ================================================================ */
     .site-header {
-      position: sticky; top: 0; z-index: 60; height: 64px;
-      background: rgba(7, 31, 26, 0.94);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line-dark);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 80; height: 64px;
+      border-bottom: 1px solid transparent;
+      transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
+    }
+    .site-header.scrolled, .site-header.menu-open {
+      background: rgba(6, 29, 24, 0.92);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom-color: var(--line-dark);
     }
     .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand {
       display: inline-flex; align-items: center; gap: 10px;
-      font-family: var(--font-display); font-size: 1.22rem; font-weight: 600;
-      color: var(--ivory); letter-spacing: 0.06em;
+      font-family: var(--font-display); font-size: 1.38rem; font-weight: 700;
+      color: var(--ivory); letter-spacing: 0.06em; white-space: nowrap;
     }
     .brand img { width: 32px; height: 32px; border-radius: 7px; }
-    .header-right { display: flex; align-items: center; gap: 22px; }
-    .nav-links { list-style: none; display: flex; gap: 22px; font-size: 0.9rem; color: var(--ivory-muted); }
+    .header-right { display: flex; align-items: center; gap: 24px; }
+    .nav-links { list-style: none; display: flex; align-items: center; gap: 24px; font-size: var(--text-sm); color: var(--ivory-muted); }
+    .nav-links a { transition: color 160ms var(--ease); white-space: nowrap; }
     .nav-links a:hover { color: var(--gold-bright); }
     .lang-select {
-      appearance: none; background: rgba(229, 200, 129, 0.1); color: var(--gold-bright);
-      border: 1px solid rgba(229, 200, 129, 0.35); border-radius: 999px;
-      padding: 5px 14px; font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      background-color: rgba(229, 200, 129, 0.1);
+      color: var(--gold-bright); border: 1px solid rgba(229, 200, 129, 0.42); border-radius: 999px;
+      padding: 5px 14px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; outline: none;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .lang-select:hover, .lang-select:focus { background-color: rgba(229, 200, 129, 0.22); border-color: var(--gold-bright); }
+    .lang-select option { background: var(--emerald-deep); color: var(--ivory); }
+
+    .mobile-menu-btn {
+      display: none; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid rgba(229, 200, 129, 0.35); background: rgba(229, 200, 129, 0.08);
+      color: var(--gold-bright); cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none; position: fixed; top: 64px; left: 0; right: 0; z-index: 75;
+      background: rgba(6, 29, 24, 0.97); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line-dark); padding: 14px 24px 18px;
+    }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer ul { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .mobile-drawer a {
+      display: block; padding: 10px 14px; border-radius: 8px; text-align: center;
+      font-size: 0.9rem; color: var(--ivory); background: rgba(229, 200, 129, 0.08);
+      border: 1px solid rgba(229, 200, 129, 0.2);
     }
 
-    /* Section 1: Hero */
+    /* ================================================================
+       Section 1: Hero — Compact Above-the-Fold Imperial Jade Stage
+       ================================================================ */
     .hero {
-      background: radial-gradient(ellipse at 50% 0%, #103F34 0%, var(--emerald) 55%, var(--emerald-deep) 100%);
-      color: var(--ivory); padding: 68px 0 76px; text-align: center;
+      background:
+        radial-gradient(64% 48% at 50% 10%, rgba(198, 154, 75, 0.14) 0%, rgba(11, 46, 38, 0) 70%),
+        linear-gradient(180deg, #0D3930 0%, #092B24 58%, #061D18 100%);
+      color: var(--ivory);
+      padding: 84px 0 46px;
+      text-align: center;
     }
     .hero h1 {
-      font-family: var(--font-display); font-size: clamp(2.15rem, 4.6vw, 3.3rem);
-      font-weight: 600; letter-spacing: 0.06em; line-height: 1.2; margin-bottom: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(2.15rem, 4.3vw, 3.35rem);
+      font-weight: 600; letter-spacing: 0.05em; line-height: 1.14;
+      color: var(--ivory); margin-bottom: 10px; text-wrap: balance;
     }
-    .hero-sub { max-width: 56ch; margin: 0 auto 28px; font-size: 1.04rem; color: var(--ivory-muted); }
-    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+    .hero-sub {
+      max-width: 68ch; margin: 0 auto 20px;
+      font-size: 0.96rem; color: var(--ivory-muted); line-height: 1.55; text-wrap: balance;
+    }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
     .btn-primary, .btn-secondary {
       display: inline-flex; align-items: center; justify-content: center;
-      height: 46px; padding: 0 24px; border-radius: 999px;
-      font-size: 0.94rem; font-weight: 600;
-      transition: transform 150ms var(--ease), background-color 150ms var(--ease);
+      height: 44px; padding: 0 24px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: 600;
+      transition: transform 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease);
     }
-    .btn-primary { background: var(--gold); color: var(--emerald-deep); }
+    .btn-primary {
+      background: var(--gold); color: var(--emerald-deep);
+      border: 1px solid rgba(255, 245, 220, 0.35);
+    }
     .btn-primary:hover { background: var(--gold-bright); transform: translateY(-1px); }
-    .btn-secondary { background: transparent; color: var(--gold-bright); border: 1px solid rgba(229, 200, 129, 0.55); }
-    .btn-secondary:hover { background: rgba(229, 200, 129, 0.12); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(229, 200, 129, 0.06); color: var(--gold-bright);
+      border: 1px solid rgba(229, 200, 129, 0.52);
+    }
+    .btn-secondary:hover { background: rgba(229, 200, 129, 0.16); transform: translateY(-1px); }
 
-    /* Hero Stage: Bespoke 1-2-3-2-1 Bamboo-Node & Bamboo-Leaf Lacquer Canvas */
+    /* Hero Stage: Real Secession Emerald & Painted Bamboo Wreath + Live 1-2-3-2-1 Embossed Bamboo Pillars */
     .hero-stage {
-      max-width: 940px; margin: 0 auto;
-      border: 1px solid rgba(229, 200, 129, 0.34); border-radius: 12px;
+      max-width: 900px; margin: 0 auto;
+      border: 1px solid rgba(229, 200, 129, 0.34); border-radius: 10px;
       overflow: hidden; background: var(--emerald-deep);
-      box-shadow: 0 30px 76px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.48);
     }
-    .hero-canvas-wrap {
-      position: relative; width: 100%; aspect-ratio: 16 / 9;
-      background: radial-gradient(circle at 50% 48%, #134A3E 0%, #0A2D25 60%, #061D18 100%);
-      overflow: hidden;
+    .hero-art-wrap {
+      position: relative; width: 100%; aspect-ratio: 2 / 1;
+      background: #0C342B; overflow: hidden;
     }
-    .hero-canvas-svg { width: 100%; height: 100%; display: block; }
-    .hero-node-label {
-      font-family: var(--font-display); font-size: 15px; letter-spacing: 0.16em;
-      fill: rgba(238, 214, 152, 0.82); transition: fill 220ms ease;
-    }
-    .hero-node-label.lit { fill: #FFF8E6; filter: drop-shadow(0 0 8px rgba(229, 200, 129, 0.9)); }
-    .hero-node-head { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.28em; fill: rgba(229, 200, 129, 0.52); }
+    .hero-bg-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Centered Controls Bar (Capsule + Hold Button ONLY — zero clutter) */
+    /* 5 Real Embossed Ivory-Gold-Jade 1-2-3-2-1 Bamboo-Node Pillars Centered Inside the Inner Golden Ring */
+    .hero-pillars {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      gap: clamp(5px, 1.35vw, 15px);
+      pointer-events: none; z-index: 2;
+    }
+    .hero-pillar {
+      height: var(--h); width: auto;
+      object-fit: contain; display: block;
+      filter: drop-shadow(0 6px 14px rgba(2, 16, 12, 0.62));
+      transform-origin: center center;
+      transition: transform 95ms linear, filter 180ms var(--ease);
+      will-change: transform;
+    }
+    .hero-pillar:nth-child(1), .hero-pillar:nth-child(5) { --h: 19.5%; }
+    .hero-pillar:nth-child(2), .hero-pillar:nth-child(4) { --h: 32%; }
+    .hero-pillar:nth-child(3) { --h: 44.5%; }
+    .hero-pillar.active-glow {
+      filter: drop-shadow(0 0 14px rgba(229, 200, 129, 0.72)) drop-shadow(0 6px 14px rgba(2, 16, 12, 0.55));
+    }
+
+    /* Branching Golden Bamboo Veins + 8 Crisp High-Contrast Four-Character Inscriptions */
+    .hero-inscr-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 3;
+    }
+    .vein-path {
+      fill: none; stroke: #DFBA72; stroke-opacity: 0.42; stroke-width: 1.35;
+      transition: stroke-opacity 200ms var(--ease), stroke-width 200ms var(--ease);
+    }
+    .vein-path.lit { stroke: #FFF6DC; stroke-opacity: 0.92; stroke-width: 2; }
+    .vein-node { fill: #E5C881; opacity: 0.72; transition: opacity 200ms var(--ease); }
+    .vein-node.lit { fill: #FFFDF4; opacity: 1; }
+    .inscr-head {
+      font-family: var(--font-sans); font-size: 16px; font-weight: 600;
+      letter-spacing: 0.24em; fill: rgba(236, 212, 152, 0.72);
+    }
+    .inscr-label {
+      font-family: var(--font-display); font-size: 24px; font-weight: 600;
+      letter-spacing: 0.16em; fill: rgba(246, 236, 206, 0.92);
+      transition: fill 200ms var(--ease);
+    }
+    .inscr-label.lit { fill: #FFFDF7; filter: drop-shadow(0 0 10px rgba(229, 200, 129, 0.95)); }
+
+    /* Centered Interactive Controls Bar (ONLY Real 3-Section Capsule + Hold Button) */
     .hero-controls {
       display: flex; align-items: center; justify-content: center; gap: 18px;
-      padding: 18px 22px; border-top: 1px solid var(--line-dark);
-      background: rgba(7, 31, 26, 0.96); flex-wrap: wrap;
+      padding: 15px 22px; border-top: 1px solid var(--line-dark);
+      background: rgba(6, 29, 24, 0.96); flex-wrap: wrap;
     }
     .capsule {
       height: 46px; border-radius: 23px;
-      background: linear-gradient(180deg, #11443A 0%, #0B2E26 100%);
-      border: 1.2px solid rgba(229, 200, 129, 0.75);
-      display: inline-grid; grid-template-columns: 108px 1px 112px 1px 104px;
+      background: linear-gradient(180deg, #11453B 0%, #0A2C24 100%);
+      border: 1.2px solid rgba(229, 200, 129, 0.76);
+      display: inline-grid; grid-template-columns: 112px 1px 112px 1px 104px;
       align-items: center; padding: 0 4px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
     }
     .cap-left {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      font-size: 0.8rem; font-weight: 600; color: var(--gold-bright); white-space: nowrap;
+      font-size: 0.8125rem; font-weight: 600; color: var(--gold-bright); white-space: nowrap;
     }
     .cap-dot {
       width: 7px; height: 7px; border-radius: 50%;
-      background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright);
+      background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); flex-shrink: 0;
     }
     .cap-dot.rec { background: var(--status-red); box-shadow: 0 0 10px var(--status-red); animation: pulse 1s ease-in-out infinite; }
     .cap-dot.ref { background: var(--gold-bright); box-shadow: 0 0 10px var(--gold-bright); animation: pulse 0.9s ease-in-out infinite; }
     .cap-dot.done { background: var(--status-green); box-shadow: 0 0 10px var(--status-green); }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
     .cap-div { width: 1px; height: 20px; background: rgba(229, 200, 129, 0.32); }
-
-    /* 1-2-3-2-1 Segmented Bamboo-Node Bars (shared by Capsule & WuXing Core) */
-    .bamboo-eq {
-      display: flex; align-items: center; justify-content: center; gap: 5px; height: 32px;
+    .cap-wave {
+      height: 32px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 8px;
     }
-    .bamboo-col {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; transition: transform 80ms linear, filter 180ms ease;
-    }
-    .bamboo-seg {
-      width: 8px; height: 7px; border-radius: 2px;
-      background: linear-gradient(180deg, #FAF3E0 0%, #E5C881 55%, #B89146 100%);
-      border: 0.8px solid rgba(245, 224, 168, 0.95);
-      box-shadow: inset 0 0 0 1px rgba(11, 46, 38, 0.25), 0 0 5px rgba(229, 200, 129, 0.35);
-      position: relative;
-    }
-    .bamboo-seg::after {
-      content: ""; position: absolute; left: 2px; right: 2px; top: 2px; bottom: 2px;
-      background: rgba(15, 74, 60, 0.55); border-radius: 1px;
+    .cap-bar {
+      width: 8px; height: 14px; object-fit: contain; display: block;
+      filter: drop-shadow(0 0 4px rgba(229, 200, 129, 0.4));
+      transition: height 85ms linear, opacity 180ms var(--ease);
     }
     .cap-time {
-      font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500;
-      color: var(--ivory-muted); text-align: center;
+      font-variant-numeric: tabular-nums; font-size: 0.84rem; font-weight: 600;
+      letter-spacing: 0.04em; color: var(--ivory-muted); text-align: center;
     }
     .cap-time.live { color: var(--ivory); }
     .cap-time.done { color: #7EE2A8; }
@@ -169,257 +252,444 @@
       border: 1px solid var(--gold); background: rgba(198, 154, 75, 0.16);
       color: var(--ivory); font-size: 0.9rem; font-weight: 600; cursor: pointer;
       user-select: none; -webkit-user-select: none; touch-action: none;
-      transition: all 140ms var(--ease);
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
     }
     .hold-btn:hover { background: rgba(198, 154, 75, 0.28); }
     .hold-btn.pressed { background: var(--gold); color: var(--emerald-deep); transform: scale(0.97); }
 
-    /* Shared Light Sections */
-    .section { padding: 80px 0; border-top: 1px solid var(--line-light); }
-    .section-head { text-align: center; max-width: 60ch; margin: 0 auto 44px; }
+    /* ================================================================
+       Shared Light Parchment Sections
+       ================================================================ */
+    .section { padding: 84px 0; border-top: 1px solid var(--line-light); background: var(--parchment); }
+    .section-head { text-align: center; max-width: 60ch; margin: 0 auto 38px; }
     .section-head h2 {
-      font-family: var(--font-display); font-size: clamp(1.7rem, 3.1vw, 2.4rem);
-      font-weight: 600; color: var(--ink); margin-bottom: 12px; letter-spacing: 0.04em;
+      font-family: var(--font-display); font-size: var(--text-heading);
+      font-weight: 600; color: var(--ink); margin-bottom: 10px; letter-spacing: 0.04em; line-height: 1.18;
     }
-    .section-head p { font-size: 0.98rem; color: var(--ink-muted); }
+    .section-head p { font-size: var(--text-body); color: var(--ink-muted); }
 
-    /* Section 2: Merged 四脉灵根 · 灵眼之树 (Tight, Unified 图文合一) */
-    .roots-showcase {
-      display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center;
+    /* ================================================================
+       Section 2: 四脉灵根 · 灵眼之树 (True 图文合一 — Seamless Tree Growing
+       Directly Into 4 Mineral-Colored Root Columns, Zero Floating Pills!)
+       ================================================================ */
+    .spirit-fusion { max-width: 1040px; margin: 0 auto; }
+    .spirit-tree-stage {
+      position: relative; max-width: 720px; margin: 0 auto;
     }
-    .tree-wrap {
-      position: relative; padding: 10px;
-      background: var(--parchment-tint); border: 1px solid var(--line-light); border-radius: 10px;
+    .spirit-tree-art-box {
+      overflow: visible;
     }
-    .tree-wrap img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
-    .root-pin {
+    .spirit-tree-img {
+      width: 100%; height: auto;
+      display: block;
+    }
+    /* Subtle jewel-like glowing root nodes on the 4 painted roots (NO oversized pills covering artwork!) */
+    .root-gem {
       position: absolute; transform: translate(-50%, -50%);
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px;
-      background: rgba(8, 36, 31, 0.9); border: 1px solid rgba(229, 200, 129, 0.55);
-      color: var(--ivory); font-size: 0.74rem; font-weight: 600; cursor: pointer;
-      transition: all 180ms var(--ease); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--gem-c); border: 2px solid #FBF8F1;
+      box-shadow: 0 0 0 3px rgba(11, 46, 38, 0.22), 0 3px 10px rgba(0, 0, 0, 0.28);
+      cursor: pointer; padding: 0;
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
     }
-    .root-pin:hover, .root-pin.active {
-      background: var(--emerald); border-color: var(--gold-bright); color: var(--gold-bright);
-      transform: translate(-50%, -50%) scale(1.08);
-      box-shadow: 0 0 0 4px rgba(229, 200, 129, 0.24), 0 6px 18px rgba(0, 0, 0, 0.35);
+    .root-gem:hover, .root-gem.active {
+      transform: translate(-50%, -50%) scale(1.32);
+      box-shadow: 0 0 0 6px var(--gem-ring), 0 4px 14px rgba(0, 0, 0, 0.34);
     }
-    .pin-dot { width: 7px; height: 7px; border-radius: 50%; }
-    .root-cards { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Delicate SVG Root Veins Starting Right at the Painted Root Tips and Flowing Into the 4 Columns */
+    .root-veins-svg {
+      display: block; width: 100%; height: 64px; margin-top: -28px; position: relative; z-index: 2;
+      pointer-events: none; overflow: visible;
+    }
+    .root-vein {
+      fill: none; stroke-width: 1.5; stroke-opacity: 0.36;
+      transition: stroke-opacity 200ms var(--ease), stroke-width 200ms var(--ease);
+    }
+    .root-vein.active { stroke-opacity: 0.92; stroke-width: 2.3; }
+
+    /* Unified 4-Column Root Capability Deck Directly Beneath the Tree */
+    .roots-deck {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    }
     .root-card {
-      padding: 14px 18px; border-radius: 10px;
-      background: var(--parchment-tint); border: 1px solid var(--line-light);
-      border-left: 3px solid transparent; cursor: pointer;
-      transition: all 180ms var(--ease);
+      padding: 20px 18px; border-radius: 10px;
+      background: var(--parchment-tint);
+      border: 1px solid var(--line-light);
+      border-top: 3px solid var(--rc-accent);
+      cursor: pointer; text-align: left;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease), box-shadow 180ms var(--ease);
     }
     .root-card:hover, .root-card.active {
-      background: var(--card-bg); border-color: rgba(198, 154, 75, 0.5);
-      box-shadow: 0 8px 22px rgba(11, 46, 38, 0.08); transform: translateX(3px);
+      background: var(--card-bg);
+      border-color: rgba(198, 154, 75, 0.55);
+      border-top-color: var(--rc-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(11, 46, 38, 0.09);
     }
-    .root-card[data-root="wood"].active  { border-left-color: #2E8B63; }
-    .root-card[data-root="fire"].active  { border-left-color: #C85A3F; }
-    .root-card[data-root="water"].active { border-left-color: #2C6E91; }
-    .root-card[data-root="earth"].active { border-left-color: #B47B3A; }
-    .root-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-    .root-card-top h3 { font-family: var(--font-display); font-size: 1.06rem; font-weight: 600; color: var(--ink); }
-    .root-tag { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(11, 46, 38, 0.08); color: var(--emerald); }
-    .root-card p { font-size: 0.85rem; color: var(--ink-muted); line-height: 1.58; }
+    .root-card[data-root="wood"]  { --rc-accent: #2E8B63; }
+    .root-card[data-root="fire"]  { --rc-accent: #C85A3F; }
+    .root-card[data-root="water"] { --rc-accent: #2C6E91; }
+    .root-card[data-root="earth"] { --rc-accent: #B47B3A; }
+    .root-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+    .root-seal {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 0.9rem; font-weight: 700;
+      color: var(--ivory); background: var(--rc-accent);
+    }
+    .root-card h3 {
+      font-family: var(--font-display); font-size: 1.14rem; font-weight: 700;
+      color: var(--ink); line-height: 1.25;
+    }
+    .root-card-motto {
+      font-size: var(--text-sm); font-weight: 600; color: var(--gold-ink); margin-bottom: 8px;
+    }
+    .root-card p { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.6; }
 
-    /* Interlude Banner */
+    /* ================================================================
+       Xianxia Panoramic Interlude Banner
+       ================================================================ */
     .interlude {
-      background: radial-gradient(ellipse at 50% 50%, #0F3D33 0%, #07221C 68%, #041512 100%);
+      position: relative;
+      background: radial-gradient(ellipse at 50% 50%, #104036 0%, #07221C 68%, #041512 100%);
       border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark);
-      padding: 56px 0; text-align: center;
+      padding: 58px 0; text-align: center; overflow: hidden;
+    }
+    .interlude-bg-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; opacity: 0.34;
     }
     .interlude-box {
-      max-width: 760px; margin: 0 auto; padding: 32px 36px;
-      border: 1px solid rgba(229, 200, 129, 0.34); background: rgba(6, 26, 22, 0.55);
+      position: relative; z-index: 2; max-width: 760px; margin: 0 auto;
+      padding: 32px 36px; border: 1px solid rgba(229, 200, 129, 0.34);
+      background: rgba(6, 26, 22, 0.56); backdrop-filter: blur(6px);
     }
-    .interlude-tag { display: inline-block; font-size: 0.76rem; letter-spacing: 0.32em; color: var(--gold-bright); margin-bottom: 12px; }
+    .interlude-tag {
+      display: inline-block; font-size: var(--text-sm); letter-spacing: 0.3em;
+      color: var(--gold-bright); margin-bottom: 12px;
+    }
     .interlude-verse {
-      font-family: var(--font-display); font-size: clamp(1.45rem, 3vw, 2.15rem);
+      font-family: var(--font-display); font-size: clamp(1.45rem, 3vw, 2.2rem);
       font-weight: 600; letter-spacing: 0.14em; color: var(--ivory); margin-bottom: 10px;
     }
-    .interlude-sub { font-size: 0.94rem; letter-spacing: 0.08em; color: var(--ivory-muted); }
+    .interlude-sub { font-size: var(--text-body); letter-spacing: 0.07em; color: var(--ivory-muted); }
 
-    /* Section 3: TRUE Circular Orbit 五行流转 + Rhythmic 1-2-3-2-1 Bamboo-Node Core */
+    /* ================================================================
+       Section 3: 五行流转，瞬息落字 (True Circular Pentagon Orbit +
+       Orbital Flow Track + Seamless Multiply Artwork + Real 1-2-3-2-1 Bamboo Core)
+       ================================================================ */
     .wuxing-orbit-stage {
-      position: relative; max-width: 960px; height: 560px; margin: 0 auto;
+      position: relative; max-width: 980px; height: 620px; margin: 0 auto;
     }
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinRev  { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    /* Subtle Golden Orbital Track & Directional Five-Element Flow Ring Behind the Nodes */
+    .orbit-track-svg {
+      position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%);
+      width: 520px; height: 520px; pointer-events: none; overflow: visible;
+    }
+    .orbit-arc {
+      fill: none; stroke: #C69A4B; stroke-opacity: 0.32; stroke-width: 1.5;
+      transition: stroke-opacity 220ms var(--ease), stroke-width 220ms var(--ease);
+    }
+    .orbit-arc.lit { stroke: #9E7222; stroke-opacity: 0.88; stroke-width: 2.6; }
+
     .orbit-center {
-      position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%);
-      width: 280px; height: 280px;
+      position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%);
+      width: 292px; height: 292px;
     }
+    /* True alpha-transparent PNG — ZERO rotating square edge! */
     .orbit-ring-art {
-      width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+      width: 100%; height: 100%; object-fit: contain;
       animation: spinSlow 46s linear infinite;
-      box-shadow: 0 18px 46px rgba(11, 46, 38, 0.16);
     }
+    /* Real Embossed 1-2-3-2-1 Bamboo-Node Pillars Dancing Inside the Emerald Center Disc */
     .orbit-bamboo-core {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      gap: 7px; pointer-events: none;
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      pointer-events: none;
     }
-    .orbit-bamboo-core .bamboo-col { gap: 3px; }
-    .orbit-bamboo-core .bamboo-seg { width: 11px; height: 15px; border-radius: 2.5px; }
-    .orbit-bamboo-core .bamboo-col.lit .bamboo-seg {
-      box-shadow: 0 0 12px rgba(229, 200, 129, 0.95);
-      border-color: #FFF8E6;
+    .orbit-bar {
+      width: 12px; object-fit: contain; display: block;
+      filter: drop-shadow(0 2px 6px rgba(2, 16, 12, 0.72));
+      transform-origin: center center;
+      transition: transform 110ms linear, filter 200ms var(--ease);
+      will-change: transform;
     }
+    .orbit-bar:nth-child(1), .orbit-bar:nth-child(5) { height: 34px; }
+    .orbit-bar:nth-child(2), .orbit-bar:nth-child(4) { height: 56px; }
+    .orbit-bar:nth-child(3) { height: 78px; }
+    .orbit-bar.lit { filter: drop-shadow(0 0 10px rgba(229, 200, 129, 0.95)); }
 
     .orbit-node {
       position: absolute; width: 256px;
       display: flex; align-items: flex-start; gap: 11px;
       padding: 13px 15px; border-radius: 10px;
-      background: var(--parchment-tint); border: 1px solid rgba(198, 154, 75, 0.34);
-      cursor: pointer; transition: all 200ms var(--ease);
+      background: rgba(251, 248, 241, 0.96);
+      border: 1px solid rgba(198, 154, 75, 0.38);
+      cursor: pointer; z-index: 3;
+      transition: background-color 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
     }
     .orbit-node:hover, .orbit-node.active {
       background: var(--card-bg); border-color: var(--gold);
-      box-shadow: 0 10px 26px rgba(11, 46, 38, 0.11);
+      box-shadow: 0 12px 28px rgba(11, 46, 38, 0.12);
     }
-    /* Exact 5-point pentagon positions around the rotating ring */
+    .orbit-node.active .orbit-seal {
+      background: var(--gold); color: var(--emerald-deep); border-color: var(--gold-ink);
+    }
+    /* True Regular Pentagon Orbital Positions Around (50%, 55%) with Clean Clearance */
     .orbit-node[data-step="0"] { left: 50%; top: 0; transform: translateX(-50%); }
-    .orbit-node[data-step="1"] { right: 16px; top: 158px; }
-    .orbit-node[data-step="2"] { right: 44px; bottom: 18px; }
-    .orbit-node[data-step="3"] { left: 44px; bottom: 18px; }
-    .orbit-node[data-step="4"] { left: 16px; top: 158px; }
+    .orbit-node[data-step="1"] { right: 14px; top: 184px; }
+    .orbit-node[data-step="2"] { right: 48px; bottom: 8px; }
+    .orbit-node[data-step="3"] { left: 48px; bottom: 8px; }
+    .orbit-node[data-step="4"] { left: 14px; top: 184px; }
 
     .orbit-seal {
       width: 34px; height: 34px; border-radius: 50%;
       background: var(--emerald); border: 1px solid var(--gold);
-      color: var(--ivory); font-family: var(--font-display); font-size: 0.92rem; font-weight: 700;
+      color: var(--ivory); font-family: var(--font-display); font-size: 0.95rem; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background-color 200ms var(--ease), color 200ms var(--ease);
     }
-    .orbit-node h3 { font-family: var(--font-display); font-size: 0.98rem; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
-    .orbit-node p { font-size: 0.82rem; color: var(--ink-muted); line-height: 1.5; }
+    .orbit-node h3 { font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+    .orbit-node p { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.5; }
 
-    /* Section 4: 辛如音 · 颠倒五行护府大阵 + 太妙神禁动效 */
-    .ward-band {
-      background: radial-gradient(circle at 50% 50%, #103F35 0%, #07221C 68%, #041511 100%);
-      color: var(--ivory); padding: 84px 0;
-      border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark);
+    /* ================================================================
+       Unified Dark Emerald Sanctuary (#privacy + #download — Zero Seam!)
+       ================================================================ */
+    .dark-sanctuary {
+      background:
+        radial-gradient(ellipse 68% 36% at 50% 24%, rgba(20, 82, 68, 0.55) 0%, rgba(7, 34, 28, 0) 70%),
+        linear-gradient(180deg, #07221C 0%, #092B23 52%, #061D18 100%);
+      color: var(--ivory);
+      border-top: 1px solid var(--line-dark);
     }
+    .sanctuary-divider {
+      max-width: 720px; margin: 0 auto; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(229, 200, 129, 0.42) 50%, transparent 100%);
+      position: relative;
+    }
+    .sanctuary-divider::after {
+      content: "◆"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      background: #082720; padding: 0 12px; color: var(--gold-bright); font-size: 0.72rem;
+    }
+
+    /* Section 4: 辛如音 · 颠倒五行护府大阵 (Real Hand-Painted Cloisonné Array + TaiMiao Ripples) */
+    .ward-band { padding: 88px 0 80px; }
     .ward-band .section-head h2 { color: var(--ivory); }
     .ward-band .section-head p { color: var(--ivory-muted); }
+
     .ward-stage {
-      display: grid; grid-template-columns: 1fr 340px 1fr; grid-template-rows: auto auto;
-      gap: 28px 26px; align-items: center; max-width: 1000px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 376px 1fr; grid-template-rows: auto auto;
+      gap: 28px 28px; align-items: center; max-width: 1060px; margin: 0 auto;
     }
     .ward-array-center {
       grid-column: 2; grid-row: 1 / span 2;
-      display: flex; flex-direction: column; align-items: center;
+      position: relative; display: flex; flex-direction: column; align-items: center;
     }
-    .ward-array-center svg { width: 100%; max-width: 336px; height: auto; overflow: visible; }
-    .ward-rot-outer { transform-origin: 180px 180px; animation: spinSlow 60s linear infinite; }
-    .ward-rot-inner { transform-origin: 180px 180px; animation: spinRev 34s linear infinite; }
+    .ward-medallion-frame {
+      position: relative; width: 356px; height: 356px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ward-ripples-svg {
+      position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px);
+      pointer-events: none; overflow: visible;
+    }
     @keyframes taimiaoPulse {
-      0% { transform: scale(0.86); opacity: 0.65; }
-      75% { opacity: 0.14; }
-      100% { transform: scale(1.16); opacity: 0; }
+      0% { transform: scale(0.88); opacity: 0.72; }
+      72% { opacity: 0.16; }
+      100% { transform: scale(1.13); opacity: 0; }
     }
-    .taimiao-r1 { transform-origin: 180px 180px; animation: taimiaoPulse 4.4s ease-out infinite; }
-    .taimiao-r2 { transform-origin: 180px 180px; animation: taimiaoPulse 4.4s ease-out 2.2s infinite; }
+    .taimiao-r1 { transform-origin: 194px 194px; animation: taimiaoPulse 4.6s ease-out infinite; }
+    .taimiao-r2 { transform-origin: 194px 194px; animation: taimiaoPulse 4.6s ease-out 2.3s infinite; }
+    .ward-outer-compass { transform-origin: 194px 194px; animation: spinRev 72s linear infinite; }
+    .ward-art-img {
+      width: 318px; height: 318px; object-fit: contain;
+      animation: spinSlow 64s linear infinite;
+      filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
+      transition: filter 240ms var(--ease);
+    }
+    .ward-medallion-frame.boosted .ward-art-img {
+      filter: drop-shadow(0 0 24px rgba(229, 200, 129, 0.52)) drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
+    }
     .ward-array-caption {
-      margin-top: 10px; font-family: var(--font-display); font-size: 0.84rem;
-      letter-spacing: 0.24em; color: var(--gold-bright); opacity: 0.88;
+      margin-top: 14px; font-family: var(--font-display); font-size: 0.9rem;
+      letter-spacing: 0.24em; color: var(--gold-bright);
     }
-    .ward-decree {
-      padding: 14px 18px; border-radius: 8px;
-      border-top: 1px solid rgba(229, 200, 129, 0.34);
-      background: rgba(6, 26, 22, 0.45);
-      transition: all 200ms var(--ease);
-    }
-    .ward-decree:hover { border-top-color: var(--gold-bright); background: rgba(14, 52, 44, 0.65); }
-    .ward-decree.tl { grid-column: 1; grid-row: 1; text-align: right; }
-    .ward-decree.tr { grid-column: 3; grid-row: 1; text-align: left; }
-    .ward-decree.bl { grid-column: 1; grid-row: 2; text-align: right; }
-    .ward-decree.br { grid-column: 3; grid-row: 2; text-align: left; }
-    .ward-decree h3 { font-family: var(--font-display); font-size: 1.06rem; color: var(--gold-bright); margin-bottom: 5px; letter-spacing: 0.06em; }
-    .ward-decree p { font-size: 0.85rem; color: var(--ivory-muted); line-height: 1.58; }
 
-    /* Section 5: 择器而行，即装即用 */
-    .download-band { background: var(--emerald); color: var(--ivory); padding: 84px 0 72px; text-align: center; }
-    .download-band h2 { font-family: var(--font-display); font-size: clamp(1.7rem, 3.1vw, 2.4rem); font-weight: 600; margin-bottom: 12px; letter-spacing: 0.04em; }
-    .download-sub { color: var(--ivory-muted); margin: 0 auto 28px; max-width: 56ch; font-size: 0.98rem; }
+    /* All 4 Ward Decrees Cleanly LEFT-ALIGNED with Exact Shared Row Alignment (0px vertical delta!) */
+    .ward-decree {
+      position: relative; padding: 18px 20px; border-radius: 10px;
+      border: 1px solid rgba(229, 200, 129, 0.22);
+      border-top: 2px solid rgba(229, 200, 129, 0.45);
+      background: rgba(6, 26, 22, 0.52);
+      text-align: left;
+      align-self: stretch; display: flex; flex-direction: column; justify-content: flex-start;
+      transition: background-color 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease);
+    }
+    .ward-decree:hover {
+      background: rgba(14, 52, 44, 0.74);
+      border-color: rgba(229, 200, 129, 0.52);
+      border-top-color: var(--gold-bright);
+      transform: translateY(-2px);
+    }
+    .ward-decree::after {
+      content: ""; position: absolute; top: 50%; width: 28px; height: 1px;
+      background: linear-gradient(90deg, rgba(229, 200, 129, 0.16), rgba(229, 200, 129, 0.72));
+    }
+    .ward-decree.tl { grid-column: 1; grid-row: 1; }
+    .ward-decree.bl { grid-column: 1; grid-row: 2; }
+    .ward-decree.tl::after, .ward-decree.bl::after { right: -28px; }
+    .ward-decree.tr { grid-column: 3; grid-row: 1; }
+    .ward-decree.br { grid-column: 3; grid-row: 2; }
+    .ward-decree.tr::after, .ward-decree.br::after {
+      left: -28px; background: linear-gradient(270deg, rgba(229, 200, 129, 0.16), rgba(229, 200, 129, 0.72));
+    }
+    .ward-decree h3 {
+      font-family: var(--font-display); font-size: 1.12rem; font-weight: 700;
+      color: var(--gold-bright); margin-bottom: 6px; letter-spacing: 0.06em;
+    }
+    .ward-decree p { font-size: var(--text-sm); color: var(--ivory-muted); line-height: 1.6; }
+
+    /* ================================================================
+       Section 5: 择器而行，即装即用 (Seamless Dark Jade Continuation)
+       ================================================================ */
+    .download-band { padding: 78px 0 72px; text-align: center; }
+    .download-band h2 {
+      font-family: var(--font-display); font-size: var(--text-heading);
+      font-weight: 600; color: var(--ivory); margin-bottom: 12px; letter-spacing: 0.04em;
+    }
+    .download-sub { color: var(--ivory-muted); margin: 0 auto 26px; max-width: 58ch; font-size: var(--text-body); }
+
     .install-card {
-      max-width: 720px; margin: 28px auto 0; text-align: left;
-      background: var(--emerald-deep); border: 1px solid rgba(229, 200, 129, 0.32); border-radius: 10px; overflow: hidden;
+      max-width: 780px; margin: 28px auto 0; text-align: left;
+      background: rgba(5, 22, 18, 0.88); border: 1px solid rgba(229, 200, 129, 0.34);
+      border-radius: 10px; overflow: hidden;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.34);
     }
     .install-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 14px; border-bottom: 1px solid var(--line-dark); background: rgba(255, 255, 255, 0.02);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-bottom: 1px solid var(--line-dark);
+      background: rgba(229, 200, 129, 0.04);
     }
-    .install-tabs { display: flex; gap: 6px; }
+    .install-tabs { display: flex; gap: 6px; min-width: 0; }
     .tab-btn {
       background: transparent; border: 1px solid transparent; color: var(--ivory-muted);
-      font-size: 0.82rem; font-weight: 600; padding: 6px 13px; border-radius: 6px; cursor: pointer;
-      transition: all 140ms ease;
+      font-size: 0.82rem; font-weight: 600; padding: 6px 13px; border-radius: 6px;
+      cursor: pointer; white-space: nowrap;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
     }
     .tab-btn:hover { color: var(--ivory); }
-    .tab-btn.active { background: rgba(229, 200, 129, 0.16); border-color: rgba(229, 200, 129, 0.45); color: var(--gold-bright); }
+    .tab-btn.active {
+      background: rgba(229, 200, 129, 0.16); border-color: rgba(229, 200, 129, 0.45);
+      color: var(--gold-bright);
+    }
     .copy-btn {
-      background: transparent; border: 1px solid rgba(229, 200, 129, 0.48); color: var(--gold-bright);
-      border-radius: 6px; padding: 5px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-      flex-shrink: 0; transition: all 140ms ease;
+      background: transparent; border: 1px solid rgba(229, 200, 129, 0.5); color: var(--gold-bright);
+      border-radius: 6px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; flex-shrink: 0; white-space: nowrap;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
     }
     .copy-btn:hover { background: var(--gold); color: var(--emerald-deep); }
     .install-code {
-      padding: 18px 20px; font-family: var(--font-mono); font-size: 0.84rem;
-      line-height: 1.65; color: var(--ivory); white-space: pre-wrap; overflow-wrap: anywhere;
+      padding: 18px 20px; font-family: var(--font-mono); font-size: 0.82rem;
+      line-height: 1.68; color: var(--ivory);
+      overflow-x: auto; white-space: nowrap;
     }
+    .install-code.multiline {
+      white-space: pre-wrap; overflow-wrap: break-word; word-break: normal;
+    }
+
     .closing-meta {
-      margin-top: 26px; display: flex; flex-direction: column; gap: 6px; align-items: center;
-      font-size: 0.84rem; color: var(--ivory-muted);
+      margin-top: 26px; display: flex; flex-direction: column; gap: 7px; align-items: center;
+      font-size: var(--text-sm); color: var(--ivory-muted);
     }
     .closing-meta a { color: var(--gold-bright); }
     .closing-meta a:hover { text-decoration: underline; }
 
     /* Footer */
     .site-footer {
-      background: var(--emerald-deep); border-top: 1px solid var(--line-dark);
-      color: var(--ivory-muted); padding: 26px 0 calc(26px + env(safe-area-inset-bottom, 0px)); font-size: 0.84rem;
+      background: #041410; border-top: 1px solid var(--line-dark);
+      color: var(--ivory-muted); padding: 26px 0 calc(26px + env(safe-area-inset-bottom, 0px));
+      font-size: var(--text-sm);
     }
     .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
     .footer-links a:hover { color: var(--gold-bright); }
 
-    /* Responsive Breakpoints */
-    @media (max-width: 940px) {
-      .roots-showcase, .ward-stage { grid-template-columns: 1fr; }
-      .ward-array-center { grid-column: 1; grid-row: 1; margin-bottom: 8px; }
-      .ward-decree.tl, .ward-decree.tr, .ward-decree.bl, .ward-decree.br { grid-column: 1; grid-row: auto; text-align: left; }
+    /* ================================================================
+       Responsive Breakpoints (1024px Tablet / Compact Desktop & 390px Mobile)
+       ================================================================ */
+    @media (max-width: 1080px) {
+      .roots-deck { grid-template-columns: repeat(2, 1fr); }
+      .root-veins-svg { display: none; }
+      .wuxing-orbit-stage { max-width: 920px; height: 610px; }
+      .orbit-node { width: 232px; padding: 11px 13px; }
+      .orbit-node[data-step="0"] { top: 0; }
+      .orbit-node[data-step="1"] { right: 6px; top: 188px; }
+      .orbit-node[data-step="2"] { right: 32px; bottom: 8px; }
+      .orbit-node[data-step="3"] { left: 32px; bottom: 8px; }
+      .orbit-node[data-step="4"] { left: 6px; top: 188px; }
+      .orbit-center { width: 252px; height: 252px; top: 56%; }
+      .orbit-track-svg { width: 452px; height: 452px; top: 56%; }
+      .ward-stage { grid-template-columns: 1fr 310px 1fr; gap: 22px 20px; }
+      .ward-medallion-frame { width: 300px; height: 300px; }
+      .ward-art-img { width: 270px; height: 270px; }
+    }
+
+    @media (max-width: 880px) {
       .wuxing-orbit-stage { height: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-      .orbit-center { position: relative; left: auto; top: auto; transform: none; width: 256px; height: 256px; margin-bottom: 12px; }
+      .orbit-track-svg { display: none; }
+      .orbit-center { position: relative; left: auto; top: auto; transform: none; width: 256px; height: 256px; margin-bottom: 10px; }
       .orbit-node, .orbit-node[data-step="0"], .orbit-node[data-step="1"], .orbit-node[data-step="2"], .orbit-node[data-step="3"], .orbit-node[data-step="4"] {
         position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; width: 100%; max-width: 520px;
       }
+      .ward-stage { grid-template-columns: 1fr; gap: 14px; }
+      .ward-array-center { grid-column: 1; grid-row: 1; margin-bottom: 12px; }
+      .ward-decree.tl, .ward-decree.tr, .ward-decree.bl, .ward-decree.br { grid-column: 1; grid-row: auto; }
+      .ward-decree::after { display: none; }
     }
+
     @media (max-width: 640px) {
       .container { padding: 0 18px; }
       .nav-links { display: none; }
-      .hero { padding: 48px 0 54px; }
+      .mobile-menu-btn { display: inline-flex; }
+      .header-right { gap: 10px; }
+      .brand { font-size: 1.14rem; }
+      .hero { padding: 78px 0 42px; }
+      .cta-row { flex-direction: column; align-items: center; }
       .btn-primary, .btn-secondary { width: 100%; max-width: 340px; }
-      .hero-controls { flex-direction: column; align-items: stretch; padding: 14px; }
+      .hero-inscr-svg { display: none; }
+      .hero-controls { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
       .capsule { width: 100%; grid-template-columns: 1fr 1px 1fr 1px 1fr; }
       .hold-btn { width: 100%; }
-      .section, .ward-band, .download-band { padding: 56px 0; }
+      .section { padding: 56px 0; }
+      .roots-deck { grid-template-columns: 1fr; gap: 12px; }
+      .root-gem { width: 14px; height: 14px; }
+      .interlude { padding: 44px 0; }
       .interlude-box { padding: 24px 18px; }
-      .interlude-verse { font-size: 1.28rem; letter-spacing: 0.08em; }
-      .install-bar { flex-wrap: wrap; }
+      .interlude-verse { font-size: 1.12rem; letter-spacing: 0.04em; text-wrap: balance; }
+      .ward-band, .download-band { padding: 56px 0; }
+      .ward-medallion-frame { width: 268px; height: 268px; }
+      .ward-art-img { width: 242px; height: 242px; }
+      .install-bar { padding: 8px 10px; gap: 6px; }
+      .tab-btn { font-size: 0.76rem; padding: 6px 9px; }
+      .copy-btn { font-size: 0.76rem; padding: 6px 10px; }
+      .install-code { padding: 14px; font-size: 0.76rem; white-space: pre-wrap; overflow-wrap: anywhere; }
       .footer-inner { flex-direction: column; text-align: center; }
       .footer-links { justify-content: center; }
     }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .orbit-ring-art, .ward-rot-outer, .ward-rot-inner, .taimiao-r1, .taimiao-r2, .cap-dot { animation: none; }
+      .orbit-ring-art, .ward-art-img, .ward-outer-compass, .taimiao-r1, .taimiao-r2, .cap-dot { animation: none; }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a href="#" class="brand">
         <img src="favicon.png?v=2" alt="JadeBamboo">
@@ -437,13 +707,28 @@
         <select id="langSelect" class="lang-select" aria-label="Language">
           <option value="zh">中文</option>
           <option value="en">EN</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="fr">FR</option>
         </select>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="移动端导航">
+    <ul>
+      <li><a href="#roots" data-i18n="nav_roots">四脉灵根</a></li>
+      <li><a href="#wuxing" data-i18n="nav_wuxing">五行流转</a></li>
+      <li><a href="#privacy" data-i18n="nav_privacy">禁制护持</a></li>
+      <li><a href="#download" data-i18n="nav_download">择器下载</a></li>
+    </ul>
+  </nav>
+
   <main>
-    <!-- 1. Hero: 青竹竹节 1-2-3-2-1 律动主图 + 两侧枝脉延伸 + 居中真实胶囊与试音按钮 -->
+    <!-- 1. HERO: Museum-Grade Secession Bamboo Wreath + Live 1-2-3-2-1 Embossed Bamboo Pillars + Centered Capsule -->
     <section class="hero">
       <div class="container">
         <h1 data-i18n="hero_title">青竹凝声，念起成章</h1>
@@ -454,128 +739,56 @@
         </div>
 
         <div class="hero-stage">
-          <div class="hero-canvas-wrap">
-            <!-- Bespoke Retina 16:9 Bamboo-Node (1-2-3-2-1) & Bamboo-Leaf Lacquer Art with Branching Side Inscriptions -->
-            <svg class="hero-canvas-svg" viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="青竹五柱竹节声波与两侧法诀灵态图">
-              <defs>
-                <linearGradient id="goldSeg" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#FAF3E0"/>
-                  <stop offset="50%" stop-color="#E5C881"/>
-                  <stop offset="100%" stop-color="#B08438"/>
-                </linearGradient>
-                <linearGradient id="jadeInlay" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#1E6B58"/>
-                  <stop offset="100%" stop-color="#0D3B30"/>
-                </linearGradient>
-                <linearGradient id="bambooLeaf" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#58A885"/>
-                  <stop offset="100%" stop-color="#1B5C4A"/>
-                </linearGradient>
-              </defs>
+          <div class="hero-art-wrap">
+            <img class="hero-bg-img" src="assets/hero-bamboo-stage.jpg?v=1" alt="传音符箓青竹叶环与五柱竹节声波法阵">
 
-              <!-- Outer Secession Gold Corner Frame -->
-              <rect x="26" y="22" width="908" height="496" stroke="#C69A4B" stroke-opacity="0.45" stroke-width="1.2"/>
-              <rect x="34" y="30" width="892" height="480" stroke="#C69A4B" stroke-opacity="0.22" stroke-width="0.9"/>
+            <!-- Live Animated 1-2-3-2-1 Real Carved Ivory-Gold-Jade Bamboo-Node Pillars -->
+            <div class="hero-pillars" id="heroPillars" aria-hidden="true">
+              <img class="hero-pillar" src="assets/bars/bamboo_1.png?v=1" alt="">
+              <img class="hero-pillar" src="assets/bars/bamboo_2.png?v=1" alt="">
+              <img class="hero-pillar" src="assets/bars/bamboo_3.png?v=1" alt="">
+              <img class="hero-pillar" src="assets/bars/bamboo_4.png?v=1" alt="">
+              <img class="hero-pillar" src="assets/bars/bamboo_5.png?v=1" alt="">
+            </div>
 
-              <!-- Concentric Golden Acoustic Ripples -->
-              <circle cx="480" cy="270" r="194" stroke="#C69A4B" stroke-opacity="0.22" stroke-width="1"/>
-              <circle cx="480" cy="270" r="176" stroke="#E5C881" stroke-opacity="0.34" stroke-width="1.2"/>
-              <circle cx="480" cy="270" r="158" stroke="#52A885" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="6 5"/>
+            <!-- Delicate Golden Veins Branching Cleanly from the Bamboo Equator Nodes (454,336) & (890,336) — Zero Leaf Collision -->
+            <svg class="hero-inscr-svg" viewBox="0 0 1344 672" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Left 4 Branch Veins from (454, 336) -->
+              <path id="veinL0" class="vein-path" d="M 454 336 C 412 336, 368 218, 294 218"/>
+              <path id="veinL1" class="vein-path" d="M 454 336 C 402 336, 368 296, 294 296"/>
+              <path id="veinL2" class="vein-path" d="M 454 336 C 402 336, 368 374, 294 374"/>
+              <path id="veinL3" class="vein-path" d="M 454 336 C 412 336, 368 452, 294 452"/>
+              <circle id="nodeL0" class="vein-node" cx="294" cy="218" r="3.5"/>
+              <circle id="nodeL1" class="vein-node" cx="294" cy="296" r="3.5"/>
+              <circle id="nodeL2" class="vein-node" cx="294" cy="374" r="3.5"/>
+              <circle id="nodeL3" class="vein-node" cx="294" cy="452" r="3.5"/>
 
-              <!-- Curving Bamboo Culm Wreath & Pointed Bamboo Leaves (Left & Right) -->
-              <g stroke="#E5C881" stroke-width="1.2" stroke-opacity="0.82">
-                <!-- Left bamboo arc -->
-                <path d="M 430 82 C 305 110, 275 215, 290 310 C 305 395, 365 442, 430 458" stroke="#3C8D6E" stroke-width="3.2" fill="none"/>
-                <!-- Left pointed bamboo leaf clusters -->
-                <path d="M 332 135 Q 295 102 272 118 Q 298 142 332 135 Z" fill="url(#bambooLeaf)"/>
-                <path d="M 318 158 Q 272 138 258 160 Q 292 174 318 158 Z" fill="url(#bambooLeaf)"/>
-                <path d="M 294 218 Q 248 205 236 226 Q 272 238 294 218 Z" fill="url(#bambooLeaf)"/>
-                <path d="M 296 322 Q 250 326 242 348 Q 278 348 296 322 Z" fill="url(#bambooLeaf)"/>
-                <path d="M 326 396 Q 285 414 282 436 Q 316 426 326 396 Z" fill="url(#bambooLeaf)"/>
-                <!-- Right bamboo arc -->
-                <path d="M 530 82 C 655 110, 685 215, 670 310 C 655 395, 595 442, 530 458" stroke="#3C8D6E" stroke-width="3.2" fill="none"/>
-                <!-- Right pointed bamboo leaf clusters -->
-                <path d="M 628 135 Q 665 102 688 118 Q 662 142 628 135 Z" fill="url(#bambooLeaf)"/>
-                <path d="M 642 158 Q 688 138 702 160 Q 668 174 642 158 Z" fill="url(#bambooLeaf)"/>
-                <path d="M 666 218 Q 712 205 724 226 Q 688 238 666 218 Z" fill="url(#bambooLeaf)"/>
-                <path d="M 664 322 Q 710 326 718 348 Q 682 348 664 322 Z" fill="url(#bambooLeaf)"/>
-                <path d="M 634 396 Q 675 414 678 436 Q 644 426 634 396 Z" fill="url(#bambooLeaf)"/>
-              </g>
+              <!-- Right 4 Branch Veins from (890, 336) -->
+              <path id="veinR0" class="vein-path" d="M 890 336 C 932 336, 976 218, 1050 218"/>
+              <path id="veinR1" class="vein-path" d="M 890 336 C 942 336, 976 296, 1050 296"/>
+              <path id="veinR2" class="vein-path" d="M 890 336 C 942 336, 976 374, 1050 374"/>
+              <path id="veinR3" class="vein-path" d="M 890 336 C 932 336, 976 452, 1050 452"/>
+              <circle id="nodeR0" class="vein-node" cx="1050" cy="218" r="3.5"/>
+              <circle id="nodeR1" class="vein-node" cx="1050" cy="296" r="3.5"/>
+              <circle id="nodeR2" class="vein-node" cx="1050" cy="374" r="3.5"/>
+              <circle id="nodeR3" class="vein-node" cx="1050" cy="452" r="3.5"/>
 
-              <!-- Bamboo Branch Veins Extending Directly from the Ring to the 8 Side Inscriptions -->
-              <g stroke="#C69A4B" stroke-opacity="0.52" stroke-width="1.1">
-                <path d="M 296 205 C 245 190, 215 178, 178 178"/><circle cx="178" cy="178" r="2.5" fill="#E5C881"/>
-                <path d="M 288 248 C 242 242, 215 238, 178 238"/><circle cx="178" cy="238" r="2.5" fill="#E5C881"/>
-                <path d="M 288 292 C 242 298, 215 298, 178 298"/><circle cx="178" cy="298" r="2.5" fill="#E5C881"/>
-                <path d="M 298 335 C 245 352, 215 358, 178 358"/><circle cx="178" cy="358" r="2.5" fill="#E5C881"/>
+              <!-- Crisp High-Contrast Ivory-Gold Inscriptions -->
+              <text x="276" y="164" text-anchor="end" class="inscr-head" data-i18n="inscr_l_hdr">法诀 · 传音</text>
+              <text id="inscrL0" x="276" y="226" text-anchor="end" class="inscr-label" data-i18n="sk_listen">传音法阵</text>
+              <text id="inscrL1" x="276" y="304" text-anchor="end" class="inscr-label" data-i18n="sk_decode">凝声成字</text>
+              <text id="inscrL2" x="276" y="382" text-anchor="end" class="inscr-label" data-i18n="sk_polish">神识润色</text>
+              <text id="inscrL3" x="276" y="460" text-anchor="end" class="inscr-label" data-i18n="sk_edit">灵识改写</text>
 
-                <path d="M 664 205 C 715 190, 745 178, 782 178"/><circle cx="782" cy="178" r="2.5" fill="#E5C881"/>
-                <path d="M 672 248 C 718 242, 745 238, 782 238"/><circle cx="782" cy="238" r="2.5" fill="#E5C881"/>
-                <path d="M 672 292 C 718 298, 745 298, 782 298"/><circle cx="782" cy="298" r="2.5" fill="#E5C881"/>
-                <path d="M 662 335 C 715 352, 745 358, 782 358"/><circle cx="782" cy="358" r="2.5" fill="#E5C881"/>
-              </g>
-
-              <!-- Left 4 Arts & Right 4 States (directly attached to branch tips) -->
-              <text x="164" y="138" text-anchor="end" class="hero-node-head" data-i18n="inscr_l_hdr">法诀 · 传音</text>
-              <text id="inscrL0" x="164" y="183" text-anchor="end" class="hero-node-label" data-i18n="sk_listen">传音法阵</text>
-              <text id="inscrL1" x="164" y="243" text-anchor="end" class="hero-node-label" data-i18n="sk_decode">凝声成字</text>
-              <text id="inscrL2" x="164" y="303" text-anchor="end" class="hero-node-label" data-i18n="sk_polish">神识润色</text>
-              <text id="inscrL3" x="164" y="363" text-anchor="end" class="hero-node-label" data-i18n="sk_edit">灵识改写</text>
-
-              <text x="796" y="138" text-anchor="start" class="hero-node-head" data-i18n="inscr_r_hdr">灵态 · 落字</text>
-              <text id="inscrR0" x="796" y="183" text-anchor="start" class="hero-node-label" data-i18n="inscr_r1">念起即应</text>
-              <text id="inscrR1" x="796" y="243" text-anchor="start" class="hero-node-label" data-i18n="inscr_r2">瞬息落字</text>
-              <text id="inscrR2" x="796" y="303" text-anchor="start" class="hero-node-label" data-i18n="inscr_r3">禁制护持</text>
-              <text id="inscrR3" x="796" y="363" text-anchor="start" class="hero-node-label" data-i18n="inscr_r4">寸息不泄</text>
-
-              <!-- Centerpiece: 5 Carved Ivory-Gold Bamboo Pillars with EXACT 1-2-3-2-1 Segmented Bamboo Nodes (竹节)! -->
-              <!-- Pillar 1: 1 Bamboo Node (一节) -->
-              <g id="heroPillar0" style="transform-origin: 364px 270px; transition: transform 90ms linear;">
-                <rect x="348" y="220" width="32" height="100" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.4"/>
-                <rect x="357" y="236" width="14" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <rect x="344" y="218" width="40" height="5" rx="2.5" fill="#FAF3E0"/>
-                <rect x="344" y="317" width="40" height="5" rx="2.5" fill="#FAF3E0"/>
-              </g>
-              <!-- Pillar 2: 2 Bamboo Nodes (二节) -->
-              <g id="heroPillar1" style="transform-origin: 422px 270px; transition: transform 90ms linear;">
-                <rect x="406" y="168" width="32" height="96" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.4"/>
-                <rect x="415" y="182" width="14" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <rect x="406" y="276" width="32" height="96" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.4"/>
-                <rect x="415" y="290" width="14" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <!-- Raised Bamboo Joint Ring -->
-                <rect x="401" y="266" width="42" height="8" rx="4" fill="#FAF3E0" stroke="#B08438" stroke-width="1"/>
-              </g>
-              <!-- Pillar 3: 3 Bamboo Nodes (三节 · 中枢最长) -->
-              <g id="heroPillar2" style="transform-origin: 480px 270px; transition: transform 90ms linear;">
-                <rect x="463" y="114" width="34" height="96" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.5"/>
-                <rect x="472" y="128" width="16" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <rect x="463" y="222" width="34" height="96" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.5"/>
-                <rect x="472" y="236" width="16" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <rect x="463" y="330" width="34" height="96" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.5"/>
-                <rect x="472" y="344" width="16" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <!-- Two Raised Bamboo Joint Rings -->
-                <rect x="458" y="212" width="44" height="8" rx="4" fill="#FAF3E0" stroke="#B08438" stroke-width="1"/>
-                <rect x="458" y="320" width="44" height="8" rx="4" fill="#FAF3E0" stroke="#B08438" stroke-width="1"/>
-              </g>
-              <!-- Pillar 4: 2 Bamboo Nodes (二节) -->
-              <g id="heroPillar3" style="transform-origin: 538px 270px; transition: transform 90ms linear;">
-                <rect x="522" y="168" width="32" height="96" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.4"/>
-                <rect x="531" y="182" width="14" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <rect x="522" y="276" width="32" height="96" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.4"/>
-                <rect x="531" y="290" width="14" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <rect x="517" y="266" width="42" height="8" rx="4" fill="#FAF3E0" stroke="#B08438" stroke-width="1"/>
-              </g>
-              <!-- Pillar 5: 1 Bamboo Node (一节) -->
-              <g id="heroPillar4" style="transform-origin: 596px 270px; transition: transform 90ms linear;">
-                <rect x="580" y="220" width="32" height="100" rx="6" fill="url(#goldSeg)" stroke="#FAF3E0" stroke-width="1.4"/>
-                <rect x="589" y="236" width="14" height="68" rx="3" fill="url(#jadeInlay)" stroke="#E5C881" stroke-width="1"/>
-                <rect x="576" y="218" width="40" height="5" rx="2.5" fill="#FAF3E0"/>
-                <rect x="576" y="317" width="40" height="5" rx="2.5" fill="#FAF3E0"/>
-              </g>
+              <text x="1068" y="164" text-anchor="start" class="inscr-head" data-i18n="inscr_r_hdr">灵态 · 落字</text>
+              <text id="inscrR0" x="1068" y="226" text-anchor="start" class="inscr-label" data-i18n="inscr_r1">念起即应</text>
+              <text id="inscrR1" x="1068" y="304" text-anchor="start" class="inscr-label" data-i18n="inscr_r2">瞬息落字</text>
+              <text id="inscrR2" x="1068" y="382" text-anchor="start" class="inscr-label" data-i18n="inscr_r3">禁制护持</text>
+              <text id="inscrR3" x="1068" y="460" text-anchor="start" class="inscr-label" data-i18n="inscr_r4">寸息不泄</text>
             </svg>
           </div>
 
-          <!-- Centered Real 3-Section Capsule (1-2-3-2-1 Bamboo-Node Bars) + Hold Button ONLY -->
+          <!-- Centered Real 3-Section Capsule (Identical 1-2-3-2-1 Embossed Bamboo Bars) + Hold Button ONLY -->
           <div class="hero-controls">
             <div class="capsule" aria-live="polite">
               <div class="cap-left">
@@ -583,12 +796,12 @@
                 <span id="capSkill">传音法阵</span>
               </div>
               <span class="cap-div" aria-hidden="true"></span>
-              <div class="bamboo-eq" id="capEq" aria-hidden="true">
-                <div class="bamboo-col"><span class="bamboo-seg"></span></div>
-                <div class="bamboo-col"><span class="bamboo-seg"></span><span class="bamboo-seg"></span></div>
-                <div class="bamboo-col"><span class="bamboo-seg"></span><span class="bamboo-seg"></span><span class="bamboo-seg"></span></div>
-                <div class="bamboo-col"><span class="bamboo-seg"></span><span class="bamboo-seg"></span></div>
-                <div class="bamboo-col"><span class="bamboo-seg"></span></div>
+              <div class="cap-wave" id="capWave" aria-hidden="true">
+                <img class="cap-bar" src="assets/bars/bamboo_1.png?v=1" alt="">
+                <img class="cap-bar" src="assets/bars/bamboo_2.png?v=1" alt="">
+                <img class="cap-bar" src="assets/bars/bamboo_3.png?v=1" alt="">
+                <img class="cap-bar" src="assets/bars/bamboo_4.png?v=1" alt="">
+                <img class="cap-bar" src="assets/bars/bamboo_5.png?v=1" alt="">
               </div>
               <span class="cap-div" aria-hidden="true"></span>
               <span class="cap-time" id="capTime">00:00.0</span>
@@ -599,37 +812,66 @@
       </div>
     </section>
 
-    <!-- 2. 四脉灵根 · 器不在繁，贵在称手（韩立四属性灵根 + 灵眼之树图文合一） -->
+    <!-- 2. 四脉灵根 · 器不在繁，贵在称手 (Spirit Tree Seamlessly Growing Directly Into 4 Root Columns) -->
     <section class="section" id="roots">
       <div class="container">
         <div class="section-head">
           <h2 data-i18n="roots_title">四脉灵根，器不在繁，贵在称手</h2>
-          <p data-i18n="roots_sub">取意韩立木、火、水、土四灵根共养一树青竹：点击树下灵根或右侧卡片，一览四重核心法器。</p>
+          <p data-i18n="roots_sub">取意韩立木、火、水、土四灵根共养一树青竹：四脉灵根直贯四重核心法器，根深叶茂，收放自如。</p>
         </div>
-        <div class="roots-showcase">
-          <div class="tree-wrap">
-            <img src="assets/spirit-tree.jpg?v=1" alt="青竹灵眼之树与四脉灵根图" loading="lazy">
-            <button type="button" class="root-pin active" data-root="wood" style="left:23%; top:81%;"><span class="pin-dot" style="background:#52D19A;"></span><span data-i18n="rt_wood_pin">木 · 传音法阵</span></button>
-            <button type="button" class="root-pin" data-root="fire" style="left:46%; top:88%;"><span class="pin-dot" style="background:#E07A5F;"></span><span data-i18n="rt_fire_pin">火 · 神识润色</span></button>
-            <button type="button" class="root-pin" data-root="water" style="left:67%; top:84%;"><span class="pin-dot" style="background:#6BB6D9;"></span><span data-i18n="rt_water_pin">水 · 传音符笺</span></button>
-            <button type="button" class="root-pin" data-root="earth" style="left:82%; top:76%;"><span class="pin-dot" style="background:#D4A359;"></span><span data-i18n="rt_earth_pin">土 · 洞府御制</span></button>
+
+        <div class="spirit-fusion">
+          <div class="spirit-tree-stage">
+            <div class="spirit-tree-art-box">
+              <img class="spirit-tree-img" src="assets/spirit-tree.png?v=1" alt="青竹灵眼之树与四脉灵根图" loading="lazy">
+            </div>
+            <!-- 4 Subtle Glowing Root Gems Right Over the 4 Painted Root Tips (Zero Overlapping Pills!) -->
+            <button type="button" class="root-gem active" data-root="wood"  aria-label="木灵根·传音法阵" style="left:17%; top:91%; --gem-c:#2E8B63; --gem-ring:rgba(46,139,99,0.34);"></button>
+            <button type="button" class="root-gem"        data-root="fire"  aria-label="火灵根·神识润色" style="left:41%; top:95%; --gem-c:#C85A3F; --gem-ring:rgba(200,90,63,0.34);"></button>
+            <button type="button" class="root-gem"        data-root="water" aria-label="水灵根·传音符笺" style="left:60%; top:95%; --gem-c:#2C6E91; --gem-ring:rgba(44,110,145,0.34);"></button>
+            <button type="button" class="root-gem"        data-root="earth" aria-label="土灵根·洞府御制" style="left:82%; top:91%; --gem-c:#B47B3A; --gem-ring:rgba(180,123,58,0.34);"></button>
           </div>
-          <div class="root-cards">
+
+          <!-- 4 Mineral-Colored Root Veins Starting Right at the Painted Root Tips and Flowing Into the 4 Cards -->
+          <svg class="root-veins-svg" viewBox="0 0 1040 64" preserveAspectRatio="none" aria-hidden="true">
+            <path class="root-vein active" data-root="wood"  stroke="#2E8B63" d="M 282 0 C 282 32, 125 28, 125 64"/>
+            <path class="root-vein"        data-root="fire"  stroke="#C85A3F" d="M 455 8 C 455 36, 388 32, 388 64"/>
+            <path class="root-vein"        data-root="water" stroke="#2C6E91" d="M 592 8 C 592 36, 652 32, 652 64"/>
+            <path class="root-vein"        data-root="earth" stroke="#B47B3A" d="M 750 0 C 750 32, 915 28, 915 64"/>
+          </svg>
+
+          <div class="roots-deck">
             <div class="root-card active" data-root="wood" role="button" tabindex="0">
-              <div class="root-card-top"><h3 data-i18n="rc_wood_t">木灵根 · 传音法阵</h3><span class="root-tag" data-i18n="rc_wood_b">离线为本 · 生机绵绵</span></div>
-              <p data-i18n="rc_wood_d">内置 Apple Silicon 千问 Qwen3-ASR (MLX) 与三款离线 Metal Whisper Q5，断网可识五语混说与 22 种方言；亦通局域网算力机，预热未毕自动无缝回退。</p>
+              <div class="root-card-head">
+                <span class="root-seal">木</span>
+                <h3 data-i18n="rc_wood_t">传音法阵</h3>
+              </div>
+              <div class="root-card-motto" data-i18n="rc_wood_b">离线为本 · 生机绵绵</div>
+              <p data-i18n="rc_wood_d">内置千问 Qwen3-ASR (MLX) 与三款离线 Metal Whisper Q5，断网可识五语混说与 22 种方言；亦通局域网算力机，加载未毕无缝回退。</p>
             </div>
             <div class="root-card" data-root="fire" role="button" tabindex="0">
-              <div class="root-card-top"><h3 data-i18n="rc_fire_t">火灵根 · 神识润色</h3><span class="root-tag" data-i18n="rc_fire_b">去芜存菁 · 严守原意</span></div>
+              <div class="root-card-head">
+                <span class="root-seal">火</span>
+                <h3 data-i18n="rc_fire_t">神识润色</h3>
+              </div>
+              <div class="root-card-motto" data-i18n="rc_fire_b">去芜存菁 · 严守原意</div>
               <p data-i18n="rc_fire_d">自动滤除口语废话、确定性规整 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意软件选中文字按 Tab 即可开口改写。</p>
             </div>
             <div class="root-card" data-root="water" role="button" tabindex="0">
-              <div class="root-card-top"><h3 data-i18n="rc_water_t">水灵根 · 传音符笺</h3><span class="root-tag" data-i18n="rc_water_b">双轨留痕 · 滴水不漏</span></div>
-              <p data-i18n="rc_water_d">切窗失焦自动封存；顶栏一键展开 100–500 条传音符笺（原文/润色双轨留存）与 40 条剪贴板旧录，点即复制；支持默认目标语种自动转译。</p>
+              <div class="root-card-head">
+                <span class="root-seal">水</span>
+                <h3 data-i18n="rc_water_t">传音符笺</h3>
+              </div>
+              <div class="root-card-motto" data-i18n="rc_water_b">双轨留痕 · 滴水不漏</div>
+              <p data-i18n="rc_water_d">切窗失焦自动封存；顶栏一键展开 100–500 条传音符笺（原文/润色双轨留存）与 40 条剪贴板旧录，点即复制；支持目标语种自动转译。</p>
             </div>
             <div class="root-card" data-root="earth" role="button" tabindex="0">
-              <div class="root-card-top"><h3 data-i18n="rc_earth_t">土灵根 · 洞府御制</h3><span class="root-tag" data-i18n="rc_earth_b">双端原生 · 谨守分寸</span></div>
-              <p data-i18n="rc_earth_d">macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；任意自定义热键与双击连录，聊天自动回车而终端/代码域自动止车防误。</p>
+              <div class="root-card-head">
+                <span class="root-seal">土</span>
+                <h3 data-i18n="rc_earth_t">洞府御制</h3>
+              </div>
+              <div class="root-card-motto" data-i18n="rc_earth_b">双端原生 · 谨守分寸</div>
+              <p data-i18n="rc_earth_d">macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；自定义热键与双击连录，聊天自动回车而终端与代码域止车防误。</p>
             </div>
           </div>
         </div>
@@ -638,6 +880,12 @@
 
     <!-- 序章横幅 -->
     <section class="interlude" aria-label="青竹剑意序章">
+      <svg class="interlude-bg-svg" viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="600" cy="140" r="220" stroke="#C69A4B" stroke-width="0.9" stroke-dasharray="8 8"/>
+        <circle cx="600" cy="140" r="160" stroke="#E5C881" stroke-width="0.7" stroke-opacity="0.65"/>
+        <line x1="80" y1="140" x2="360" y2="140" stroke="#C69A4B" stroke-width="0.8"/>
+        <line x1="840" y1="140" x2="1120" y2="140" stroke="#C69A4B" stroke-width="0.8"/>
+      </svg>
       <div class="container">
         <div class="interlude-box">
           <span class="interlude-tag" data-i18n="interlude_tag">青竹蜂云 · 灵台传音</span>
@@ -647,41 +895,57 @@
       </div>
     </section>
 
-    <!-- 3. 五行流转，瞬息落字（五阶环绕圆阵循环 + 阵心 1-2-3-2-1 竹节实时律动） -->
+    <!-- 3. 五行流转，瞬息落字 (True Circular Pentagon Orbit + Orbital Track + Seamless Multiply Art + Live 1-2-3-2-1 Bamboo Core) -->
     <section class="section" id="wuxing">
       <div class="container">
         <div class="section-head">
           <h2 data-i18n="wf_title">五行流转，瞬息落字</h2>
-          <p data-i18n="wf_sub">外环五行相生流转，五阶环绕圆阵循序生发，阵心五柱青竹节律随声共鸣。</p>
+          <p data-i18n="wf_sub">外环五阶沿圆阵相生流转，阵心五柱青竹节律随声共鸣，从按诀启阵到无痕落字一气呵成。</p>
         </div>
+
         <div class="wuxing-orbit-stage" id="orbitStage">
+          <!-- Golden Circular Five-Element Orbital Flow Track (金 → 木 → 水 → 火 → 土 → 金) -->
+          <svg class="orbit-track-svg" viewBox="0 0 560 560" aria-hidden="true">
+            <circle cx="280" cy="280" r="228" fill="none" stroke="#C69A4B" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="6 6"/>
+            <circle cx="280" cy="280" r="196" fill="none" stroke="#0B2E26" stroke-opacity="0.1" stroke-width="1"/>
+            <!-- 5 Directional Segment Arcs Along the Orbit -->
+            <path class="orbit-arc lit" data-arc="0" d="M 280 52 A 228 228 0 0 1 497 210"/>
+            <path class="orbit-arc"     data-arc="1" d="M 497 210 A 228 228 0 0 1 414 464"/>
+            <path class="orbit-arc"     data-arc="2" d="M 414 464 A 228 228 0 0 1 146 464"/>
+            <path class="orbit-arc"     data-arc="3" d="M 146 464 A 228 228 0 0 1 63 210"/>
+            <path class="orbit-arc"     data-arc="4" d="M 63 210 A 228 228 0 0 1 280 52"/>
+            <!-- Traveling Luminous Gold Spirit Bead -->
+            <circle id="orbitBead" cx="280" cy="52" r="5.5" fill="#C69A4B" stroke="#FBF8F1" stroke-width="2"/>
+          </svg>
+
           <div class="orbit-center">
-            <img class="orbit-ring-art" src="assets/wuxing-array.jpg?v=2" alt="五行流转圆阵" loading="lazy">
+            <img class="orbit-ring-art" src="assets/wuxing-array.png?v=1" alt="五行流转圆阵图" loading="lazy">
             <div class="orbit-bamboo-core" id="orbitEq" aria-hidden="true">
-              <div class="bamboo-col"><span class="bamboo-seg"></span></div>
-              <div class="bamboo-col"><span class="bamboo-seg"></span><span class="bamboo-seg"></span></div>
-              <div class="bamboo-col"><span class="bamboo-seg"></span><span class="bamboo-seg"></span><span class="bamboo-seg"></span></div>
-              <div class="bamboo-col"><span class="bamboo-seg"></span><span class="bamboo-seg"></span></div>
-              <div class="bamboo-col"><span class="bamboo-seg"></span></div>
+              <img class="orbit-bar" src="assets/bars/bamboo_1.png?v=1" alt="">
+              <img class="orbit-bar" src="assets/bars/bamboo_2.png?v=1" alt="">
+              <img class="orbit-bar" src="assets/bars/bamboo_3.png?v=1" alt="">
+              <img class="orbit-bar" src="assets/bars/bamboo_4.png?v=1" alt="">
+              <img class="orbit-bar" src="assets/bars/bamboo_5.png?v=1" alt="">
             </div>
           </div>
-          <div class="orbit-node active" data-step="0">
+
+          <div class="orbit-node active" data-step="0" role="button" tabindex="0">
             <span class="orbit-seal">金</span>
             <div><h3 data-i18n="s1_t">金 · 商音启阵</h3><p data-i18n="s1_b">按诀 16ms 唤出墨玉胶囊，ESC 随时收诀撤回。</p></div>
           </div>
-          <div class="orbit-node" data-step="1">
+          <div class="orbit-node" data-step="1" role="button" tabindex="0">
             <span class="orbit-seal">木</span>
             <div><h3 data-i18n="s2_t">木 · 角音滤声</h3><p data-i18n="s2_b">16 kHz vDSP 净音增益，18 维本机声纹去噪。</p></div>
           </div>
-          <div class="orbit-node" data-step="2">
+          <div class="orbit-node" data-step="2" role="button" tabindex="0">
             <span class="orbit-seal">水</span>
             <div><h3 data-i18n="s3_t">水 · 羽音转译</h3><p data-i18n="s3_b">千问 MLX 与离线 Whisper 流转，未就绪自动回退。</p></div>
           </div>
-          <div class="orbit-node" data-step="3">
+          <div class="orbit-node" data-step="3" role="button" tabindex="0">
             <span class="orbit-seal">火</span>
             <div><h3 data-i18n="s4_t">火 · 徵音淬炼</h3><p data-i18n="s4_b">工程单位规整、去废话，可选目标语种转译。</p></div>
           </div>
-          <div class="orbit-node" data-step="4">
+          <div class="orbit-node" data-step="4" role="button" tabindex="0">
             <span class="orbit-seal">土</span>
             <div><h3 data-i18n="s5_t">土 · 宫音落字</h3><p data-i18n="s5_b">密码框拦截、无痕剪贴板与按应用智能回车。</p></div>
           </div>
@@ -689,421 +953,593 @@
       </div>
     </section>
 
-    <!-- 4. 禁制护持，寸息不泄（辛如音 · 颠倒五行护府大阵 + 太妙神禁动效） -->
-    <section class="ward-band" id="privacy">
-      <div class="container">
-        <div class="section-head">
-          <h2 data-i18n="priv_title">禁制护持，寸息不泄</h2>
-          <p data-i18n="priv_sub">取意辛如音「颠倒五行阵」与苍坤遗迹「太妙神禁」——外御窥探、内守灵台，私语绝不越界半分。</p>
-        </div>
-        <div class="ward-stage">
-          <div class="ward-decree tl">
-            <h3 data-i18n="p1_t">玄金锁钥禁</h3>
-            <p data-i18n="p1_b">遇 macOS 安全输入、密码框、1Password、Bitwarden 与钥匙串自动闭阵拒录，零缓存。</p>
+    <!-- UNIFIED DARK EMERALD SANCTUARY (Section 4 + Section 5 — Zero Harsh Seam!) -->
+    <div class="dark-sanctuary">
+      <!-- 4. 禁制护持，寸息不泄 (Real Hand-Painted Xin Ruyin Five-Element Array + TaiMiao Spirit Ripples) -->
+      <section class="ward-band" id="privacy">
+        <div class="container">
+          <div class="section-head">
+            <h2 data-i18n="priv_title">禁制护持，寸息不泄</h2>
+            <p data-i18n="priv_sub">取意辛如音「颠倒五行阵」与苍坤遗迹「太妙神禁」：外御窥探、内守灵台，私语绝不越界半分。</p>
           </div>
-          <div class="ward-array-center" aria-hidden="true">
-            <!-- Precision Engraved Xin Ruyin Reversed Five-Element Array + TaiMiao Spirit Ripples -->
-            <svg viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="wardAura" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#E5C881" stop-opacity="0.32"/>
-                  <stop offset="58%" stop-color="#2E8B63" stop-opacity="0.1"/>
-                  <stop offset="100%" stop-color="#07221C" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <circle cx="180" cy="180" r="168" fill="url(#wardAura)"/>
-              <!-- 太妙神禁双层灵纹脉冲 -->
-              <circle class="taimiao-r1" cx="180" cy="180" r="144" stroke="#E5C881" stroke-width="1.3" stroke-opacity="0.72"/>
-              <circle class="taimiao-r2" cx="180" cy="180" r="144" stroke="#52D19A" stroke-width="1.1" stroke-opacity="0.58"/>
-              <!-- 外盘：八卦阵盘 + 64 刻度罗盘 -->
-              <g class="ward-rot-outer">
-                <circle cx="180" cy="180" r="146" stroke="#C69A4B" stroke-width="1.2" stroke-dasharray="3 5" stroke-opacity="0.75"/>
-                <circle cx="180" cy="180" r="132" stroke="#E5C881" stroke-width="1.5" stroke-opacity="0.85"/>
-                <polygon points="180,44 276,84 316,180 276,276 180,316 84,276 44,180 84,84" stroke="#C69A4B" stroke-width="1.1" stroke-opacity="0.65"/>
-                <!-- 八卦卦象 -->
-                <g fill="#E5C881" font-family="serif" font-size="14" text-anchor="middle" opacity="0.88">
-                  <text x="180" y="64">☰</text><text x="262" y="99">☱</text>
-                  <text x="298" y="185">☲</text><text x="262" y="270">☳</text>
-                  <text x="180" y="306">☷</text><text x="98" y="270">☶</text>
-                  <text x="62" y="185">☵</text><text x="98" y="99">☴</text>
-                </g>
-              </g>
-              <!-- 内盘：逆旋颠倒五行阵旗五点 -->
-              <g class="ward-rot-inner">
-                <circle cx="180" cy="180" r="98" stroke="#E5C881" stroke-width="1.2" stroke-dasharray="12 5" stroke-opacity="0.75"/>
-                <polygon points="180,84 236,258 88,150 272,150 124,258" stroke="#C69A4B" stroke-width="1" stroke-opacity="0.52"/>
-                <circle cx="180" cy="84" r="5.5" fill="#E5C881"/>
-                <circle cx="272" cy="150" r="5.5" fill="#52D19A"/>
-                <circle cx="236" cy="258" r="5.5" fill="#6BB6D9"/>
-                <circle cx="124" cy="258" r="5.5" fill="#E07A5F"/>
-                <circle cx="88" cy="150" r="5.5" fill="#D4A359"/>
-              </g>
-              <!-- 阵心：玉印封存符 -->
-              <circle cx="180" cy="180" r="46" fill="#07221C" stroke="#E5C881" stroke-width="1.6"/>
-              <rect x="160" y="160" width="40" height="40" transform="rotate(45 180 180)" fill="none" stroke="#C69A4B" stroke-width="1.2"/>
-              <text x="180" y="187" text-anchor="middle" fill="#FAF3E0" font-family="Songti SC, serif" font-size="22" font-weight="600">禁</text>
-            </svg>
-            <div class="ward-array-caption" data-i18n="ward_caption">辛如音 · 颠倒五行护府大阵</div>
-          </div>
-          <div class="ward-decree tr">
-            <h3 data-i18n="p2_t">无痕隐息阵</h3>
-            <p data-i18n="p2_b">临时粘贴自带无痕标记不扰剪贴板工具；待机 ~35 MB，本地模型闲置五分自动归眠。</p>
-          </div>
-          <div class="ward-decree bl">
-            <h3 data-i18n="p3_t">灵识封存阵</h3>
-            <p data-i18n="p3_b">18 维说话人声纹、个人词库与 15 种中外方言偏好全部深封本机，绝不上云。</p>
-          </div>
-          <div class="ward-decree br">
-            <h3 data-i18n="p4_t">双印验真诀</h3>
-            <p data-i18n="p4_b">API 密钥深锁系统钥匙串 / Windows DPAPI；安装强制 fail-closed SHA-256 与签名校验。</p>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 5. 择器而行，即装即用 -->
-    <section class="download-band" id="download">
-      <div class="container">
-        <h2 data-i18n="dl_title">择器而行，即装即用</h2>
-        <p class="download-sub" data-i18n="dl_sub">免费开源（MIT 协议）· macOS 拖入应用程序即成，Windows 解压即行，亦支持终端与 AI Agent 一键直装。</p>
-        <div class="cta-row" style="margin-bottom:0;">
-          <a class="btn-primary" href="https://github.com/acshameless/JadeBamboo/releases/latest" target="_blank" rel="noopener" data-i18n="btn_mac">下载 macOS 版 (.dmg)</a>
-          <a class="btn-secondary" href="https://github.com/acshameless/JadeBamboo/releases/latest" target="_blank" rel="noopener" data-i18n="btn_win">下载 Windows 版 (.zip)</a>
-        </div>
-
-        <div class="install-card">
-          <div class="install-bar">
-            <div class="install-tabs" role="tablist">
-              <button type="button" class="tab-btn active" id="tabCmd" data-i18n="tab_cmd">macOS 终端安装</button>
-              <button type="button" class="tab-btn" id="tabAgent" data-i18n="tab_agent">AI Agent 自动安装</button>
+          <div class="ward-stage">
+            <div class="ward-decree tl">
+              <h3 data-i18n="p1_t">玄金锁钥禁</h3>
+              <p data-i18n="p1_b">遇 macOS 安全输入、密码框、1Password、Bitwarden 与钥匙串自动闭阵拒录。</p>
             </div>
-            <button type="button" class="copy-btn" id="copyBtn" data-i18n="copy_btn">复制灵诀</button>
-          </div>
-          <pre class="install-code" id="installCode">curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh</pre>
-        </div>
 
-        <div class="closing-meta">
-          <div data-i18n="meta_sys">适用于 macOS 14.0+ (Apple Silicon) &amp; Windows 10/11</div>
-          <div>
-            <a href="https://github.com/acshameless/JadeBamboo" target="_blank" rel="noopener">GitHub</a> ·
-            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.md" target="_blank" rel="noopener">English</a> ·
-            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.zh-CN.md" target="_blank" rel="noopener">中文文档</a> ·
-            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a> ·
-            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a> ·
-            <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.fr.md" target="_blank" rel="noopener">Français</a>
+            <div class="ward-array-center" aria-hidden="true">
+              <div class="ward-medallion-frame" id="wardFrame">
+                <!-- 太妙神禁 Expanding Dual Spirit Ripples & Subtle Outer Compass -->
+                <svg class="ward-ripples-svg" viewBox="0 0 388 388" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle class="taimiao-r1" cx="194" cy="194" r="168" stroke="#E5C881" stroke-width="1.4" stroke-opacity="0.72"/>
+                  <circle class="taimiao-r2" cx="194" cy="194" r="168" stroke="#52D19A" stroke-width="1.2" stroke-opacity="0.56"/>
+                  <g class="ward-outer-compass">
+                    <circle cx="194" cy="194" r="176" stroke="#C69A4B" stroke-width="1" stroke-dasharray="3 7" stroke-opacity="0.55"/>
+                    <circle cx="194" cy="194" r="164" stroke="#E5C881" stroke-width="0.9" stroke-opacity="0.38"/>
+                  </g>
+                </svg>
+                <!-- Museum-Grade Hand-Painted Emerald & Gold Five-Element Medallion -->
+                <img class="ward-art-img" src="assets/xinruyin-ward.png?v=1" alt="辛如音颠倒五行护府大阵" loading="lazy">
+              </div>
+              <div class="ward-array-caption" data-i18n="ward_cap">辛如音 · 颠倒五行护府大阵</div>
+            </div>
+
+            <div class="ward-decree tr">
+              <h3 data-i18n="p2_t">无痕隐息阵</h3>
+              <p data-i18n="p2_b">临时粘贴自带无痕标记，不扰剪贴板工具；待机仅 ~35 MB，模型闲置五分自动归眠。</p>
+            </div>
+
+            <div class="ward-decree bl">
+              <h3 data-i18n="p3_t">灵识封存阵</h3>
+              <p data-i18n="p3_b">18 维本机声纹、个人词库与 15 种方言偏好皆独存本机，云端词库默认关闭。</p>
+            </div>
+
+            <div class="ward-decree br">
+              <h3 data-i18n="p4_t">双印验真诀</h3>
+              <p data-i18n="p4_b">API 密钥深锁钥匙串 / DPAPI 并强制 HTTPS；安装与更新强制 SHA-256 验真。</p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <div class="sanctuary-divider" aria-hidden="true"></div>
+
+      <!-- 5. 择器而行，即装即用 -->
+      <section class="download-band" id="download">
+        <div class="container">
+          <h2 data-i18n="dl_title">择器而行，即装即用</h2>
+          <p class="download-sub" data-i18n="dl_sub">免费开源（MIT 协议）。macOS 拖入应用程序即成，Windows 解压即行，亦备一行灵诀或 AI Agent 自动安装。</p>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/acshameless/JadeBamboo/releases/latest" target="_blank" rel="noopener" data-i18n="btn_mac">下载 macOS 版 (.dmg)</a>
+            <a class="btn-secondary" href="https://github.com/acshameless/JadeBamboo/releases/latest" target="_blank" rel="noopener" data-i18n="btn_win">下载 Windows 版 (.zip)</a>
+          </div>
+
+          <div class="install-card">
+            <div class="install-bar">
+              <div class="install-tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-tab="cli" role="tab" aria-selected="true" data-i18n="tab_cli">macOS 终端安装</button>
+                <button type="button" class="tab-btn" data-tab="agent" role="tab" aria-selected="false" data-i18n="tab_agent">AI Agent 自动安装</button>
+              </div>
+              <button type="button" class="copy-btn" id="copyBtn" data-i18n="copy_btn">复制灵诀</button>
+            </div>
+            <pre class="install-code" id="installCode">curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh</pre>
+          </div>
+
+          <div class="closing-meta">
+            <div data-i18n="meta_sys">适用于 macOS 14.0+ (Apple Silicon) &amp; Windows 10/11 · 待机仅 ~35 MB 内存</div>
+            <div>
+              <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.md" target="_blank" rel="noopener">English</a> ·
+              <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.zh-CN.md" target="_blank" rel="noopener">中文文档</a> ·
+              <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a> ·
+              <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a> ·
+              <a href="https://github.com/acshameless/JadeBamboo/blob/main/README.fr.md" target="_blank" rel="noopener">Français</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span data-i18n="footer_brand">传音符箓 (JadeBamboo) · MIT License</span>
+      <span data-i18n="footer_brand">传音符箓 (JadeBamboo) · MIT 开源协议</span>
       <div class="footer-links">
         <a href="https://github.com/acshameless/JadeBamboo" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/acshameless/JadeBamboo/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/acshameless/JadeBamboo/issues" target="_blank" rel="noopener">Issues</a>
       </div>
     </div>
   </footer>
 
   <script>
     (function () {
+      const CLI_CMD = 'curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh';
+      const AGENT_PROMPTS = {
+        zh: `请帮我自动安装「传音符箓 (JadeBamboo)」：\n1. 检测当前系统（macOS 或 Windows）。\n2. macOS：在终端执行 ${CLI_CMD}（自动校验 SHA-256 与代码签名并安装至 /Applications/JadeBamboo.app）。\n3. Windows：前往 https://github.com/acshameless/JadeBamboo/releases/latest 下载最新 x64 .zip，校验 SHA-256 后解压并启动 JadeBamboo.exe。\n4. 安装完成后启动应用，并提示我在 macOS「系统设置 → 隐私与安全性 → 辅助功能」中勾选 JadeBamboo。`,
+        en: `Install JadeBamboo automatically on my machine:\n1. Detect OS (macOS or Windows).\n2. macOS: run ${CLI_CMD} to download the latest Release, verify SHA-256 & codesign, install /Applications/JadeBamboo.app, and launch it.\n3. Windows: download the latest x64 .zip from https://github.com/acshameless/JadeBamboo/releases/latest, verify SHA-256, extract, and launch JadeBamboo.exe.\n4. Remind me to enable JadeBamboo in macOS System Settings -> Privacy & Security -> Accessibility.`,
+        ja: `JadeBamboo (伝音符籙) を自動インストールしてください：\n1. OS（macOS / Windows）を判定。\n2. macOS：ターミナルで ${CLI_CMD} を実行し、SHA-256 検証のうえ /Applications/JadeBamboo.app へ導入・起動。\n3. Windows：https://github.com/acshameless/JadeBamboo/releases/latest から最新 x64 .zip を取得し展開・起動。\n4. macOS「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で JadeBamboo の許可を案内。`,
+        ko: `JadeBamboo (전음부록)을 자동으로 설치해 주세요:\n1. 현재 OS(macOS 또는 Windows)를 감지합니다.\n2. macOS: 터미널에서 ${CLI_CMD} 를 실행해 SHA-256 검증 후 /Applications/JadeBamboo.app 설치 및 실행.\n3. Windows: https://github.com/acshameless/JadeBamboo/releases/latest 에서 최신 x64 .zip을 받아 압축 해제 후 JadeBamboo.exe 실행.\n4. macOS 손쉬운 사용 권한에서 JadeBamboo 허용을 안내해 주세요.`,
+        fr: `Installez JadeBamboo automatiquement sur cette machine :\n1. Détecter l'OS (macOS ou Windows).\n2. macOS : exécuter ${CLI_CMD} pour vérifier SHA-256 et installer /Applications/JadeBamboo.app.\n3. Windows : télécharger la dernière archive x64 .zip sur https://github.com/acshameless/JadeBamboo/releases/latest, vérifier SHA-256, extraire et lancer JadeBamboo.exe.\n4. Me rappeler d'activer JadeBamboo dans Réglages Système -> Confidentialité et sécurité -> Accessibilité.`
+      };
+
       const i18n = {
         zh: {
-          htmlLang: 'zh-CN',
-          title: '传音符箓 (JadeBamboo) — 青竹凝声，念起成章',
-          brand: '传音符箓',
+          htmlLang: 'zh-CN', pageTitle: '传音符箓 (JadeBamboo) — 青竹凝声，念起成章',
+          brand: '传音符箓', footer_brand: '传音符箓 (JadeBamboo) · MIT 开源协议',
           nav_roots: '四脉灵根', nav_wuxing: '五行流转', nav_privacy: '禁制护持', nav_download: '择器下载',
           hero_title: '青竹凝声，念起成章',
           hero_sub: '按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。',
           btn_mac: '下载 macOS 版 (.dmg)', btn_win: '下载 Windows 版 (.zip)',
           inscr_l_hdr: '法诀 · 传音', sk_listen: '传音法阵', sk_decode: '凝声成字', sk_polish: '神识润色', sk_edit: '灵识改写',
           inscr_r_hdr: '灵态 · 落字', inscr_r1: '念起即应', inscr_r2: '瞬息落字', inscr_r3: '禁制护持', inscr_r4: '寸息不泄',
-          hold_btn: '御诀试音', sk_done: '落字成章',
+          hold_btn: '御诀试音', cap_idle: '传音法阵', cap_rec: '传音法阵', cap_ref: '神识润色', cap_done: '落字成章',
           roots_title: '四脉灵根，器不在繁，贵在称手',
-          roots_sub: '取意韩立木、火、水、土四灵根共养一树青竹：点击树下灵根或右侧卡片，一览四重核心法器。',
-          rt_wood_pin: '木 · 传音法阵', rt_fire_pin: '火 · 神识润色', rt_water_pin: '水 · 传音符笺', rt_earth_pin: '土 · 洞府御制',
-          rc_wood_t: '木灵根 · 传音法阵', rc_wood_b: '离线为本 · 生机绵绵',
-          rc_wood_d: '内置 Apple Silicon 千问 Qwen3-ASR (MLX) 与三款离线 Metal Whisper Q5，断网可识五语混说与 22 种方言；亦通局域网算力机，预热未毕自动无缝回退。',
-          rc_fire_t: '火灵根 · 神识润色', rc_fire_b: '去芜存菁 · 严守原意',
-          rc_fire_d: '自动滤除口语废话、确定性规整 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意软件选中文字按 Tab 即可开口改写。',
-          rc_water_t: '水灵根 · 传音符笺', rc_water_b: '双轨留痕 · 滴水不漏',
-          rc_water_d: '切窗失焦自动封存；顶栏一键展开 100–500 条传音符笺（原文/润色双轨留存）与 40 条剪贴板旧录，点即复制；支持默认目标语种自动转译。',
-          rc_earth_t: '土灵根 · 洞府御制', rc_earth_b: '双端原生 · 谨守分寸',
-          rc_earth_d: 'macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；任意自定义热键与双击连录，聊天自动回车而终端/代码域自动止车防误。',
+          roots_sub: '取意韩立木、火、水、土四灵根共养一树青竹：四脉灵根直贯四重核心法器，根深叶茂，收放自如。',
+          rc_wood_t: '传音法阵', rc_wood_b: '离线为本 · 生机绵绵', rc_wood_d: '内置千问 Qwen3-ASR (MLX) 与三款离线 Metal Whisper Q5，断网可识五语混说与 22 种方言；亦通局域网算力机，加载未毕无缝回退。',
+          rc_fire_t: '神识润色', rc_fire_b: '去芜存菁 · 严守原意', rc_fire_d: '自动滤除口语废话、确定性规整 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意软件选中文字按 Tab 即可开口改写。',
+          rc_water_t: '传音符笺', rc_water_b: '双轨留痕 · 滴水不漏', rc_water_d: '切窗失焦自动封存；顶栏一键展开 100–500 条传音符笺（原文/润色双轨留存）与 40 条剪贴板旧录，点即复制；支持目标语种自动转译。',
+          rc_earth_t: '洞府御制', rc_earth_b: '双端原生 · 谨守分寸', rc_earth_d: 'macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；自定义热键与双击连录，聊天自动回车而终端与代码域止车防误。',
           interlude_tag: '青竹蜂云 · 灵台传音',
           interlude_verse: '青竹凝灵成剑意，一念生风字自来',
           interlude_sub: '以声代笔，念起成章；虽凡人之器，自有洞府之妙。',
           wf_title: '五行流转，瞬息落字',
-          wf_sub: '外环五行相生流转，五阶环绕圆阵循序生发，阵心五柱青竹节律随声共鸣。',
+          wf_sub: '外环五阶沿圆阵相生流转，阵心五柱青竹节律随声共鸣，从按诀启阵到无痕落字一气呵成。',
           s1_t: '金 · 商音启阵', s1_b: '按诀 16ms 唤出墨玉胶囊，ESC 随时收诀撤回。',
           s2_t: '木 · 角音滤声', s2_b: '16 kHz vDSP 净音增益，18 维本机声纹去噪。',
           s3_t: '水 · 羽音转译', s3_b: '千问 MLX 与离线 Whisper 流转，未就绪自动回退。',
           s4_t: '火 · 徵音淬炼', s4_b: '工程单位规整、去废话，可选目标语种转译。',
           s5_t: '土 · 宫音落字', s5_b: '密码框拦截、无痕剪贴板与按应用智能回车。',
           priv_title: '禁制护持，寸息不泄',
-          priv_sub: '取意辛如音「颠倒五行阵」与苍坤遗迹「太妙神禁」——外御窥探、内守灵台，私语绝不越界半分。',
-          ward_caption: '辛如音 · 颠倒五行护府大阵',
-          p1_t: '玄金锁钥禁', p1_b: '遇 macOS 安全输入、密码框、1Password、Bitwarden 与钥匙串自动闭阵拒录，零缓存。',
-          p2_t: '无痕隐息阵', p2_b: '临时粘贴自带无痕标记不扰剪贴板工具；待机 ~35 MB，本地模型闲置五分自动归眠。',
-          p3_t: '灵识封存阵', p3_b: '18 维说话人声纹、个人词库与 15 种中外方言偏好全部深封本机，绝不上云。',
-          p4_t: '双印验真诀', p4_b: 'API 密钥深锁系统钥匙串 / Windows DPAPI；安装强制 fail-closed SHA-256 与签名校验。',
+          priv_sub: '取意辛如音「颠倒五行阵」与苍坤遗迹「太妙神禁」：外御窥探、内守灵台，私语绝不越界半分。',
+          ward_cap: '辛如音 · 颠倒五行护府大阵',
+          p1_t: '玄金锁钥禁', p1_b: '遇 macOS 安全输入、密码框、1Password、Bitwarden 与钥匙串自动闭阵拒录。',
+          p2_t: '无痕隐息阵', p2_b: '临时粘贴自带无痕标记，不扰剪贴板工具；待机仅 ~35 MB，模型闲置五分自动归眠。',
+          p3_t: '灵识封存阵', p3_b: '18 维本机声纹、个人词库与 15 种方言偏好皆独存本机，云端词库默认关闭。',
+          p4_t: '双印验真诀', p4_b: 'API 密钥深锁钥匙串 / DPAPI 并强制 HTTPS；安装与更新强制 SHA-256 验真。',
           dl_title: '择器而行，即装即用',
-          dl_sub: '免费开源（MIT 协议）· macOS 拖入应用程序即成，Windows 解压即行，亦支持终端与 AI Agent 一键直装。',
-          tab_cmd: 'macOS 终端安装', tab_agent: 'AI Agent 自动安装',
+          dl_sub: '免费开源（MIT 协议）。macOS 拖入应用程序即成，Windows 解压即行，亦备一行灵诀或 AI Agent 自动安装。',
+          tab_cli: 'macOS 终端安装', tab_agent: 'AI Agent 自动安装',
           copy_btn: '复制灵诀', copied_btn: '已复制',
-          agent_prompt: '请帮我自动安装 JadeBamboo（传音符箓）：\n1. 检测当前系统（macOS 或 Windows）。\n2. macOS：执行 `curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh`（自动校验 SHA-256 与代码签名并安装至 /Applications/JadeBamboo.app）。\n3. Windows：从 https://github.com/acshameless/JadeBamboo/releases/latest 下载最新 Windows x64 .zip 并校验 SHA-256，解压后启动 JadeBamboo.exe。',
-          meta_sys: '适用于 macOS 14.0+ (Apple Silicon) & Windows 10/11',
-          footer_brand: '传音符箓 (JadeBamboo) · MIT License'
+          meta_sys: '适用于 macOS 14.0+ (Apple Silicon) & Windows 10/11 · 待机仅 ~35 MB 内存'
         },
         en: {
-          htmlLang: 'en',
-          title: 'JadeBamboo — Hold to Speak, Release to Type Anywhere',
-          brand: 'JadeBamboo',
-          nav_roots: 'Four Roots', nav_wuxing: 'Five-Element Flow', nav_privacy: 'Sanctuary Ward', nav_download: 'Download',
+          htmlLang: 'en', pageTitle: 'JadeBamboo — Speak Naturally, Type Effortlessly',
+          brand: 'JadeBamboo', footer_brand: 'JadeBamboo · MIT License',
+          nav_roots: 'Four Roots', nav_wuxing: 'Pipeline', nav_privacy: 'Privacy', nav_download: 'Download',
           hero_title: 'Speak Naturally, Type Effortlessly',
-          hero_sub: 'Hold a key to speak, release to type anywhere. Local-first, private native voice input for macOS & Windows.',
+          hero_sub: 'Hold a key to speak, release to type anywhere. Local-first, offline-capable push-to-talk voice input for macOS & Windows.',
           btn_mac: 'Download for macOS (.dmg)', btn_win: 'Download for Windows (.zip)',
-          inscr_l_hdr: 'ARTS · VOICE', sk_listen: 'Voice Array', sk_decode: 'Condense', sk_polish: 'AI Polish', sk_edit: 'Tab Rewrite',
-          inscr_r_hdr: 'STATES · FLOW', inscr_r1: 'Speak at Will', inscr_r2: 'Instant Text', inscr_r3: 'Ward Sealed', inscr_r4: 'Zero Leak',
-          hold_btn: 'Hold to Try', sk_done: 'Committed',
-          roots_title: 'Four Spiritual Roots — Restrained Craft, Zero Bloat',
-          roots_sub: 'Wood, Fire, Water, and Earth roots nourishing one jade-bamboo tree — click any root or card to explore.',
-          rt_wood_pin: 'Wood · Engine', rt_fire_pin: 'Fire · Polish', rt_water_pin: 'Water · Inbox', rt_earth_pin: 'Earth · Prefs',
-          rc_wood_t: 'Wood Root · Voice Engine', rc_wood_b: 'Local First · Always Ready',
-          rc_wood_d: 'Built-in Apple Silicon Qwen3-ASR (MLX) and 3 offline Metal Whisper Q5 models across 5 languages & 22 dialects — plus LAN GPU nodes and automatic fallback.',
-          rc_fire_t: 'Fire Root · AI Polish', rc_fire_b: 'Clean · Faithful',
-          rc_fire_d: 'Removes filler words and formats engineering units (100 MHz / 2 GB) while protecting 5G & CLI commands; highlight + Tab rewrites by voice.',
-          rc_water_t: 'Water Root · Transcript Inbox', rc_water_b: 'Dual Track · Never Lost',
-          rc_water_d: 'If focus shifts mid-dictation, nothing is lost: 100–500 searchable Raw/Final transcripts & 40 clipboard entries live in the menu bar, plus target-language translation.',
-          rc_earth_t: 'Earth Root · Preferences', rc_earth_b: 'Native · Context-Safe',
-          rc_earth_d: 'Native SwiftUI & WPF (~35 MB idle RAM), custom any-key trigger, double-tap hands-free lock, and per-app Auto-Enter that fires in Chat while skipping Terminals & IDEs.',
+          inscr_l_hdr: 'ARTS · VOICE', sk_listen: 'Voice Array', sk_decode: 'Transcribe', sk_polish: 'AI Polish', sk_edit: 'Tab Rewrite',
+          inscr_r_hdr: 'FLOW · STATE', inscr_r1: 'Instant Start', inscr_r2: 'Swift Commit', inscr_r3: 'Ward Sealed', inscr_r4: 'Zero Leak',
+          hold_btn: 'Hold to Try', cap_idle: 'Voice Array', cap_rec: 'Listening', cap_ref: 'AI Polish', cap_done: 'Committed',
+          roots_title: 'Four Roots, Crafted for Daily Flow',
+          roots_sub: 'Inspired by four elemental roots nourishing one jade bamboo — unified local ASR, conservative polish, history inbox, and native craft.',
+          rc_wood_t: 'Voice Array', rc_wood_b: 'Offline First · Zero Wait', rc_wood_d: 'Built-in Qwen3-ASR (MLX) & 3 offline Metal Whisper Q5 models across 5 languages and 22 dialects, plus LAN GPU nodes with seamless fallback.',
+          rc_fire_t: 'AI Polish', rc_fire_b: 'Clean · Faithful', rc_fire_d: 'Strips filler words and formats 100 MHz / 2 GB units deterministically while protecting 5G & CLI commands. Highlight text + Tab to rewrite by voice.',
+          rc_water_t: 'Voice Scroll', rc_water_b: 'Dual Track · Zero Loss', rc_water_d: 'Auto-saves on focus loss; 100–500 raw/polished transcripts and 40 clipboard entries right in the menu bar, plus target-language translation.',
+          rc_earth_t: 'Native Craft', rc_earth_b: 'macOS & Windows', rc_earth_d: 'Native SwiftUI & .NET 8 WPF idling at ~35 MB RAM. Custom hotkeys & double-tap lock; Auto-Enter in chat while suppressed in Terminals & IDEs.',
           interlude_tag: 'JADE BAMBOO · SPIRIT VOICE',
-          interlude_verse: 'Jade Bamboo Distilled into One Whisper, Words Flow at Will',
+          interlude_verse: 'Jade Spirit Condensed into Blade, Thought Flows into Words',
           interlude_sub: 'Speak instead of typing — calm as bamboo, swift as thought.',
-          wf_title: 'Five-Element Flow, Instant Delivery',
-          wf_sub: 'Five stages orbit the rotating WuXing ring while the central 1-2-3-2-1 bamboo-node pillars resonate in sync.',
-          s1_t: 'Metal · Capture', s1_b: 'Custom hotkey opens the capsule in 16ms; ESC cancels anytime.',
-          s2_t: 'Wood · Filter', s2_b: '16 kHz vDSP denoise & AGC + 18-D on-device voiceprint.',
+          wf_title: 'Five-Element Acoustic Pipeline',
+          wf_sub: 'Five stages orbiting in seamless succession around the rhythmic jade bamboo core, from key-down to text commit.',
+          s1_t: 'Metal · Capture', s1_b: 'Custom hotkey wakes the capsule in 16ms; ESC cancels anytime.',
+          s2_t: 'Wood · Filter', s2_b: '16 kHz vDSP denoise & AGC + 18-D on-device voiceprint filter.',
           s3_t: 'Water · Decode', s3_b: 'Qwen3-ASR (MLX) & offline Whisper with automatic fallback.',
-          s4_t: 'Fire · Refine', s4_b: 'Engineering unit formatting, filler cleanup & translation.',
-          s5_t: 'Earth · Deliver', s5_b: 'Password-field guard, transient paste & per-app Auto-Enter.',
-          priv_title: 'Sanctuary Ward — Not a Whisper Escapes',
-          priv_sub: 'Inspired by the Reversed Five-Element Array: local-first, zero telemetry, hard password-field protection.',
-          ward_caption: 'REVERSED FIVE-ELEMENT SANCTUARY ARRAY',
-          p1_t: 'Password Vault Ward', p1_b: 'Hard-blocks macOS Secure Input, password boxes, 1Password, Bitwarden, and Keychain with zero cache.',
-          p2_t: 'Transient & Auto-Sleep', p2_b: 'Transient paste markers prevent clipboard pollution; ~35 MB idle RAM & 5-min local model sleep.',
-          p3_t: 'On-Device Voiceprint', p3_b: '18-D speaker voiceprint, custom vocabulary, and 15 accent profiles stay strictly local.',
-          p4_t: 'OS Keychain & SHA-256', p4_b: 'API keys live in Keychain / DPAPI over HTTPS; installer enforces fail-closed SHA-256 & signature checks.',
-          dl_title: 'Choose Your Platform, Ready in Seconds',
-          dl_sub: 'Free & open source (MIT License) · Native Apple Silicon macOS 14+ & Windows 10/11, plus terminal & AI Agent install.',
-          tab_cmd: 'macOS Terminal Install', tab_agent: 'AI Agent Auto-Install',
-          copy_btn: 'Copy Command', copied_btn: 'Copied!',
-          agent_prompt: 'Install JadeBamboo automatically:\n1. Detect OS (macOS or Windows).\n2. macOS: run `curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh` (verifies SHA-256 & code signature and installs /Applications/JadeBamboo.app).\n3. Windows: download the latest Windows x64 .zip from https://github.com/acshameless/JadeBamboo/releases/latest, verify SHA-256, extract, and launch JadeBamboo.exe.',
-          meta_sys: 'For macOS 14.0+ (Apple Silicon) & Windows 10/11',
-          footer_brand: 'JadeBamboo · MIT License'
+          s4_t: 'Fire · Refine', s4_b: 'Unit normalization, filler removal & optional translation.',
+          s5_t: 'Earth · Deliver', s5_b: 'Password guard, transient paste & per-app smart Auto-Enter.',
+          priv_title: 'Strict Privacy & Sanctuary Ward',
+          priv_sub: 'Local-first by default with zero telemetry — every private whisper stays strictly inside your machine.',
+          ward_cap: 'REVERSED FIVE-ELEMENT SANCTUARY ARRAY',
+          p1_t: 'Password Vault Ward', p1_b: 'Hard-blocks macOS Secure Input, password boxes, 1Password, Bitwarden & Keychain with zero caching.',
+          p2_t: 'Transient & Auto-Sleep', p2_b: 'Temporary pastes skip clipboard managers; ~35 MB idle RAM and 5-min local model auto-sleep.',
+          p3_t: 'On-Device Voiceprint', p3_b: '18-D speaker voiceprint, custom vocabulary & 15 accent profiles stay strictly local.',
+          p4_t: 'Keychain & SHA-256', p4_b: 'API keys encrypted in OS Keychain / DPAPI over HTTPS; fail-closed SHA-256 verified installs.',
+          dl_title: 'Choose Your Platform, Dictate in Seconds',
+          dl_sub: 'Free & open source (MIT License). Drag to Applications on macOS, unzip on Windows, or install via CLI / AI Agent.',
+          tab_cli: 'macOS Terminal', tab_agent: 'AI Agent Auto-Install',
+          copy_btn: 'Copy', copied_btn: 'Copied',
+          meta_sys: 'For macOS 14.0+ (Apple Silicon) & Windows 10/11 · ~35 MB idle RAM'
+        },
+        ja: {
+          htmlLang: 'ja', pageTitle: '伝音符籙 (JadeBamboo) — 自然に話し、瞬時に入力',
+          brand: '伝音符籙', footer_brand: '伝音符籙 (JadeBamboo) · MIT ライセンス',
+          nav_roots: '四脈霊根', nav_wuxing: '五行流転', nav_privacy: '禁制保護', nav_download: 'ダウンロード',
+          hero_title: '自然に話し、瞬時に入力',
+          hero_sub: 'キーを押して話し、離すと即入力。オフライン優先・macOS & Windows 対応のプライベート音声入力。',
+          btn_mac: 'macOS 版をダウンロード (.dmg)', btn_win: 'Windows 版をダウンロード (.zip)',
+          inscr_l_hdr: '法訣 · 伝音', sk_listen: '伝音法陣', sk_decode: '凝声成字', sk_polish: '神識潤色', sk_edit: '霊識改写',
+          inscr_r_hdr: '霊態 · 落字', inscr_r1: '念起即応', inscr_r2: '瞬息落字', inscr_r3: '禁制護持', inscr_r4: '寸息不泄',
+          hold_btn: '長押しで試音', cap_idle: '伝音法陣', cap_rec: '伝音法陣', cap_ref: '神識潤色', cap_done: '入力完了',
+          roots_title: '四脈の霊根、簡潔にして自在',
+          roots_sub: '4つのコア機構が1本の青竹を支え、オフライン認識から保守的補正・履歴管理まで一貫して機能します。',
+          rc_wood_t: '伝音法陣', rc_wood_b: 'オフライン優先', rc_wood_d: 'Qwen3-ASR (MLX) と 3 種の Whisper Q5 を内蔵。5言語混在と LAN ノードに対応し、自動フォールバック。',
+          rc_fire_t: '神識潤色', rc_fire_b: 'フィラー除去・単位整形', rc_fire_d: '口語の無駄語を除き 100 MHz / 2 GB を自動整形、5G や CLI は保護。テキスト選択＋Tab で音声改写。',
+          rc_water_t: '伝音符箋', rc_water_b: '原文＆補正の二重保存', rc_water_d: 'フォーカス移動時も自動退避。100〜500件の履歴と 40件のクリップボード履歴を即コピー、自動翻訳対応。',
+          rc_earth_t: '洞府御制', rc_earth_b: 'ネイティブ軽量', rc_earth_d: 'SwiftUI & WPF ネイティブで待機 ~35 MB。任意ホットキー、チャット自動 Enter・ターミナル誤送信防止。',
+          interlude_tag: '青竹蜂雲 · 霊台伝音',
+          interlude_verse: '青竹凝霊成剣意、一念生風字自来',
+          interlude_sub: '声で綴り、想いがそのまま文章になる。',
+          wf_title: '五行流転、瞬時に落字',
+          wf_sub: '5段階の音響パイプラインが円環のように連なり、キー押下から安全なペーストまで一気に完結。',
+          s1_t: '金 · 即時起動', s1_b: '16ms でカプセルを起動、ESC でいつでも中断。',
+          s2_t: '木 · vDSP 浄音', s2_b: '16 kHz 音声強化と 18 次元オンデバイス声紋フィルタ。',
+          s3_t: '水 · 並列認識', s3_b: 'Qwen3-ASR (MLX) と Whisper が自動フォールバック連携。',
+          s4_t: '火 · 保守補正', s4_b: '技術単位の正規化、フィラー除去、目標言語翻訳。',
+          s5_t: '土 · 安全入力', s5_b: 'パスワード欄遮断、無痕ペースト、アプリ別 Enter 制御。',
+          priv_title: '禁制護持、寸息不泄',
+          priv_sub: 'テレメトリ一切なし。ローカル優先とハードウェア級のプライバシー保護。',
+          ward_cap: '辛如音 · 顛倒五行護府大陣',
+          p1_t: '玄金鎖鑰禁', p1_b: 'macOS セキュア入力・パスワード欄・1Password / Keychain を自動遮断、キャッシュゼロ。',
+          p2_t: '無痕隠息陣', p2_b: '一時ペーストをクリップボード履歴から除外。待機 ~35 MB、5分無操作で自動スリープ。',
+          p3_t: '霊識封存陣', p3_b: '18次元声紋、個人辞書、15種のアクセント設定は端末内のみに保存。',
+          p4_t: '双印験真訣', p4_b: 'API キーは Keychain / DPAPI 暗号化。導入・更新は fail-closed SHA-256 検証。',
+          dl_title: '今すぐ選んで、すぐ使い始める',
+          dl_sub: '無料オープンソース（MIT）。ドラッグ導入、ワンラインコマンド、AI Agent 自動導入に対応。',
+          tab_cli: 'macOS ターミナル', tab_agent: 'AI Agent 自動導入',
+          copy_btn: 'コピー', copied_btn: 'コピー済',
+          meta_sys: 'macOS 14.0+ (Apple Silicon) & Windows 10/11 · 待機 ~35 MB RAM'
+        },
+        ko: {
+          htmlLang: 'ko', pageTitle: '전음부록 (JadeBamboo) — 자연스럽게 말하고, 즉시 입력',
+          brand: '전음부록', footer_brand: '전음부록 (JadeBamboo) · MIT 라이선스',
+          nav_roots: '사맥영근', nav_wuxing: '오행유전', nav_privacy: '금제보호', nav_download: '다운로드',
+          hero_title: '자연스럽게 말하고, 즉시 입력',
+          hero_sub: '키를 누르고 말한 뒤 놓으면 즉시 입력됩니다. 오프라인 우선 macOS & Windows 프라이빗 음성 입력기.',
+          btn_mac: 'macOS용 다운로드 (.dmg)', btn_win: 'Windows용 다운로드 (.zip)',
+          inscr_l_hdr: '법결 · 전음', sk_listen: '전음법진', sk_decode: '응성성자', sk_polish: '신식윤색', sk_edit: '영식개사',
+          inscr_r_hdr: '영태 · 낙자', inscr_r1: '염기즉응', inscr_r2: '순식낙자', inscr_r3: '금제호지', inscr_r4: '촌식불설',
+          hold_btn: '길게 눌러 시음', cap_idle: '전음법진', cap_rec: '전음법진', cap_ref: '신식윤색', cap_done: '입력 완료',
+          roots_title: '네 갈래 영근, 간결하고 정확한 도구',
+          roots_sub: '오프라인 인식, 보수적 교정, 이중 기록 보관, 네이티브 설계가 한 그루 청죽처럼 어우러집니다.',
+          rc_wood_t: '전음법진', rc_wood_b: '오프라인 우선', rc_wood_d: 'Qwen3-ASR (MLX) 및 3종 로컬 Whisper Q5 내장. 5개 국어 혼용과 LAN GPU 노드를 지원합니다.',
+          rc_fire_t: '신식윤색', rc_fire_b: '군더더기 제거', rc_fire_d: '말버릇을 정리하고 100 MHz / 2 GB 단위를 정규화하며 5G·CLI는 보호. 선택 후 Tab으로 음성 수정.',
+          rc_water_t: '전음부전', rc_water_b: '원문·교정 보관', rc_water_d: '포커스 이동 시 자동 보존. 100~500개 기록과 40개 클립보드 내역을 메뉴바에서 원클릭 복사.',
+          rc_earth_t: '동부어제', rc_earth_b: '네이티브 초경량', rc_earth_d: 'SwiftUI & WPF 네이티브, 대기 ~35 MB. 사용자 정의 단축키 및 터미널·IDE 오전송 방지.',
+          interlude_tag: '청죽봉운 · 영대전음',
+          interlude_verse: '청죽의 영기 검의로 맺혀, 한 생각에 글이 흐르네',
+          interlude_sub: '목소리로 쓰고 생각대로 완성하는 데스크톱 법기.',
+          wf_title: '오행유전, 순식간에 낙자',
+          wf_sub: '5단계 음향 파이프라인이 원진처럼 순환하며 키 입력부터 안전한 붙여넣기까지 이어집니다.',
+          s1_t: '금 · 즉시 가동', s1_b: '16ms 만에 캡슐 실행, ESC로 언제든 취소.',
+          s2_t: '목 · vDSP 정음', s2_b: '16 kHz 오디오 향상 및 18차원 온디바이스 성문 필터.',
+          s3_t: '수 · 병렬 전사', s3_b: 'Qwen3-ASR (MLX) & Whisper 오프라인 자동 폴백.',
+          s4_t: '화 · 정밀 교정', s4_b: '단위 정규화, 군더더기 제거 및 목표 언어 번역.',
+          s5_t: '토 · 안전 입력', s5_b: '비밀번호 칸 차단, 무흔 붙여넣기, 앱별 스마트 Enter.',
+          priv_title: '금제호지, 촌식불설',
+          priv_sub: '원격 측정 제로, 로컬 우선 — 모든 음성은 기기 안에서만 머뭅니다.',
+          ward_cap: '신여음 · 전도오행 호부대진',
+          p1_t: '현금쇄약금', p1_b: 'macOS 보안 입력, 비밀번호 칸, 1Password·Keychain에서 자동 차단 및 캐시 제로.',
+          p2_t: '무흔은식진', p2_b: '임시 붙여넣기 기록 차단. 대기 ~35 MB, 5분 유휴 시 로컬 모델 자동 절전.',
+          p3_t: '영식봉존진', p3_b: '18차원 성문, 개인 사전, 15종 억양 설정은 오직 기기에만 저장됩니다.',
+          p4_t: '쌍인험진결', p4_b: 'API 키는 Keychain / DPAPI 암호화 저장, 설치·업데이트는 SHA-256 강제 검증.',
+          dl_title: '바로 선택하고 즉시 시작하세요',
+          dl_sub: '무료 오픈소스(MIT). macOS 드래그 설치, Windows 압축 해제, 한 줄 명령 또는 AI Agent 설치 지원.',
+          tab_cli: 'macOS 터미널', tab_agent: 'AI Agent 자동 설치',
+          copy_btn: '복사', copied_btn: '복사됨',
+          meta_sys: 'macOS 14.0+ (Apple Silicon) & Windows 10/11 · 대기 ~35 MB RAM'
+        },
+        fr: {
+          htmlLang: 'fr', pageTitle: 'JadeBamboo — Parlez Naturellement, Écrivez Sans Effort',
+          brand: 'JadeBamboo', footer_brand: 'JadeBamboo · Licence MIT',
+          nav_roots: 'Quatre Racines', nav_wuxing: 'Pipeline', nav_privacy: 'Vie Privée', nav_download: 'Télécharger',
+          hero_title: 'Parlez Naturellement, Écrivez Sans Effort',
+          hero_sub: 'Maintenez une touche pour dicter, relâchez pour écrire partout. Dictée locale et privée pour macOS & Windows.',
+          btn_mac: 'Télécharger pour macOS (.dmg)', btn_win: 'Télécharger pour Windows (.zip)',
+          inscr_l_hdr: 'ARTS · VOIX', sk_listen: 'Écoute', sk_decode: 'Transcrire', sk_polish: 'Affinage IA', sk_edit: 'Réécrire Tab',
+          inscr_r_hdr: 'FLUX · ÉTAT', inscr_r1: 'Instantané', inscr_r2: 'Collage Sûr', inscr_r3: 'Bouclier', inscr_r4: 'Zéro Fuite',
+          hold_btn: 'Maintenir', cap_idle: 'Écoute', cap_rec: 'Écoute', cap_ref: 'Affinage IA', cap_done: 'Inséré',
+          roots_title: 'Quatre Racines, Un Outil Maîtrisé',
+          roots_sub: 'ASR hors-ligne, affinage conservateur, historique complet et architecture native unis en un seul instrument.',
+          rc_wood_t: 'Moteur Vocal', rc_wood_b: 'Local d’abord', rc_wood_d: 'Qwen3-ASR (MLX) intégré et 3 modèles Whisper Q5 hors-ligne en 5 langues, plus nœuds GPU LAN avec bascule fluide.',
+          rc_fire_t: 'Affinage IA', rc_fire_b: 'Fidèle au Sens', rc_fire_d: 'Supprime les tics oraux et normalise 100 MHz / 2 GB tout en protégeant 5G et CLI. Sélection + Tab pour réécrire à la voix.',
+          rc_water_t: 'Boîte Vocale', rc_water_b: 'Zéro Perte', rc_water_d: 'Sauvegarde auto si le focus change ; 100–500 dictées et 40 éléments du presse-papiers dans la barre de menus.',
+          rc_earth_t: 'Artisanat Natif', rc_earth_b: 'macOS & Windows', rc_earth_d: 'SwiftUI & WPF natifs (~35 Mo au repos). Raccourci libre, Entrée auto dans le chat et bloquée dans Terminal/IDE.',
+          interlude_tag: 'JADE BAMBOO · VOIX D’ESPRIT',
+          interlude_verse: 'L’Esprit du Bambou Fait Lame, la Pensée Devient Texte',
+          interlude_sub: 'Parlez au lieu de frapper — calme, précis et immédiat.',
+          wf_title: 'Pipeline Acoustique en Cinq Éléments',
+          wf_sub: 'Cinq étapes en orbite fluide autour du cœur en bambou rythmé, de l’appui touche à l’insertion sûre.',
+          s1_t: 'Métal · Capture', s1_b: 'Capsule ouverte en 16ms ; Échap annule à tout moment.',
+          s2_t: 'Bois · Filtrage', s2_b: 'vDSP 16 kHz et filtre d’empreinte vocale locale 18-D.',
+          s3_t: 'Eau · Décodage', s3_b: 'Qwen3-ASR (MLX) & Whisper hors-ligne avec secours auto.',
+          s4_t: 'Feu · Affinage', s4_b: 'Unités techniques, nettoyage oral et traduction cible.',
+          s5_t: 'Terre · Insertion', s5_b: 'Garde mot de passe, collage fugace et Entrée par app.',
+          priv_title: 'Confidentialité Absolue & Bouclier',
+          priv_sub: 'Zéro télémétrie, local par défaut — chaque mot reste strictement sur votre appareil.',
+          ward_cap: 'FORMATION SANCTUAIRE DES CINQ ÉLÉMENTS',
+          p1_t: 'Garde Coffre-Fort', p1_b: 'Bloque l’enregistrement dans les champs mot de passe, 1Password, Bitwarden et Trousseau.',
+          p2_t: 'Fugace & Veille', p2_b: 'Collage exclu des historiques ; ~35 Mo au repos et mise en veille modèle après 5 min.',
+          p3_t: 'Profil 100 % Local', p3_b: 'Empreinte vocale 18-D, dictionnaire personnel et 15 accents restent sur votre machine.',
+          p4_t: 'Trousseau & SHA-256', p4_b: 'Clés API chiffrées dans Trousseau / DPAPI ; installations vérifiées en SHA-256.',
+          dl_title: 'Téléchargez et Dictez en Quelques Secondes',
+          dl_sub: 'Gratuit et open source (MIT). Installation glisser-déposer, commande terminal ou AI Agent.',
+          tab_cli: 'Terminal macOS', tab_agent: 'Installation AI Agent',
+          copy_btn: 'Copier', copied_btn: 'Copié',
+          meta_sys: 'Pour macOS 14.0+ (Apple Silicon) & Windows 10/11 · ~35 Mo RAM au repos'
         }
       };
 
-      const cmdSnippet = 'curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | sh';
-      let currentLang = 'zh';
-      let installMode = 'cmd';
-
-      // All DOM refs declared up front (zero TDZ bugs!)
+      // Declare ALL DOM refs upfront (zero TDZ risk)
+      const header = document.getElementById('siteHeader');
       const langSelect = document.getElementById('langSelect');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      const holdBtn = document.getElementById('holdBtn');
       const capDot = document.getElementById('capDot');
       const capSkill = document.getElementById('capSkill');
       const capTime = document.getElementById('capTime');
-      const capCols = Array.from(document.querySelectorAll('#capEq .bamboo-col'));
-      const heroPillars = [0,1,2,3,4].map((i) => document.getElementById('heroPillar' + i));
-      const inscrL = [0,1,2,3].map((i) => document.getElementById('inscrL' + i));
-      const inscrR = [0,1,2,3].map((i) => document.getElementById('inscrR' + i));
-      const holdBtn = document.getElementById('holdBtn');
-      const rootPins = Array.from(document.querySelectorAll('.root-pin'));
+      const capBars = Array.from(document.querySelectorAll('#capWave .cap-bar'));
+      const heroPillars = Array.from(document.querySelectorAll('#heroPillars .hero-pillar'));
+      const orbitBars = Array.from(document.querySelectorAll('#orbitEq .orbit-bar'));
+      const orbitBead = document.getElementById('orbitBead');
+      const orbitArcs = Array.from(document.querySelectorAll('.orbit-arc'));
+      const orbitNodes = Array.from(document.querySelectorAll('.orbit-node'));
+      const rootGems = Array.from(document.querySelectorAll('.root-gem'));
+      const rootVeins = Array.from(document.querySelectorAll('.root-vein'));
       const rootCards = Array.from(document.querySelectorAll('.root-card'));
-      const orbitCols = Array.from(document.querySelectorAll('#orbitEq .bamboo-col'));
-      const orbitNodes = Array.from(document.querySelectorAll('#orbitStage .orbit-node'));
-      const tabCmd = document.getElementById('tabCmd');
-      const tabAgent = document.getElementById('tabAgent');
+      const wardFrame = document.getElementById('wardFrame');
+      const wardDecrees = Array.from(document.querySelectorAll('.ward-decree'));
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
       const installCode = document.getElementById('installCode');
       const copyBtn = document.getElementById('copyBtn');
 
-      function renderInstall() {
-        const t = i18n[currentLang];
-        tabCmd.classList.toggle('active', installMode === 'cmd');
-        tabAgent.classList.toggle('active', installMode === 'agent');
-        installCode.textContent = installMode === 'cmd' ? cmdSnippet : t.agent_prompt;
+      const inscrL = [0, 1, 2, 3].map((i) => ({
+        txt: document.getElementById('inscrL' + i),
+        vein: document.getElementById('veinL' + i),
+        node: document.getElementById('nodeL' + i)
+      }));
+      const inscrR = [0, 1, 2, 3].map((i) => ({
+        txt: document.getElementById('inscrR' + i),
+        vein: document.getElementById('veinR' + i),
+        node: document.getElementById('nodeR' + i)
+      }));
+
+      let currentLang = 'zh';
+      let currentTab = 'cli';
+
+      // Header scroll glass
+      const syncHeader = () => header.classList.toggle('scrolled', window.scrollY > 18);
+      window.addEventListener('scroll', syncHeader, { passive: true });
+      syncHeader();
+
+      // Mobile nav drawer
+      function closeDrawer() {
+        mobileDrawer.classList.remove('open');
+        header.classList.remove('menu-open');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+      mobileMenuBtn.addEventListener('click', () => {
+        const opening = !mobileDrawer.classList.contains('open');
+        mobileDrawer.classList.toggle('open', opening);
+        header.classList.toggle('menu-open', opening);
+        mobileMenuBtn.setAttribute('aria-expanded', String(opening));
+      });
+      mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+
+      function renderInstallTab() {
+        if (currentTab === 'cli') {
+          installCode.classList.remove('multiline');
+          installCode.textContent = CLI_CMD;
+        } else {
+          installCode.classList.add('multiline');
+          installCode.textContent = AGENT_PROMPTS[currentLang] || AGENT_PROMPTS.en;
+        }
+        tabBtns.forEach((b) => {
+          const active = b.dataset.tab === currentTab;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
       }
 
       function applyLanguage(lang) {
-        currentLang = i18n[lang] ? lang : 'zh';
-        const t = i18n[currentLang];
+        if (!i18n[lang]) lang = 'zh';
+        currentLang = lang;
+        const t = i18n[lang];
         document.documentElement.lang = t.htmlLang;
-        document.title = t.title;
-        langSelect.value = currentLang;
-        try { localStorage.setItem('jadebamboo_lang', currentLang); } catch {}
+        document.title = t.pageTitle;
+        langSelect.value = lang;
+        try { localStorage.setItem('voiceinput_lang', lang); } catch {}
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const k = el.getAttribute('data-i18n');
           if (t[k] !== undefined) el.textContent = t[k];
         });
-        capSkill.textContent = t.sk_listen;
-        renderInstall();
+        capSkill.textContent = t.cap_idle;
+        renderInstallTab();
       }
 
-      function litInscriptions(lIdx, rIdx) {
-        inscrL.forEach((el, i) => el && el.classList.toggle('lit', i === lIdx));
-        inscrR.forEach((el, i) => el && el.classList.toggle('lit', i === rIdx));
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      let savedLang = null;
+      try { savedLang = localStorage.getItem('voiceinput_lang'); } catch {}
+      const navLang = (navigator.language || 'zh').toLowerCase();
+      const browserLang = navLang.startsWith('zh') ? 'zh' : navLang.startsWith('ja') ? 'ja' : navLang.startsWith('ko') ? 'ko' : navLang.startsWith('fr') ? 'fr' : 'en';
+      applyLanguage((urlLang && i18n[urlLang]) ? urlLang : ((savedLang && i18n[savedLang]) ? savedLang : browserLang));
+      langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
+
+      // Section 2: Synchronized 4-Root Gems, Mineral Veins & 4 Capability Columns
+      function selectRoot(root) {
+        rootGems.forEach((g) => g.classList.toggle('active', g.dataset.root === root));
+        rootVeins.forEach((v) => v.classList.toggle('active', v.dataset.root === root));
+        rootCards.forEach((c) => c.classList.toggle('active', c.dataset.root === root));
       }
-
-      // 1. Hero 1-2-3-2-1 Bamboo-Node Animation + Continuous Real-Time Timer
-      const colWeights = [0.55, 0.82, 1.0, 0.82, 0.55];
-      let holding = false;
-      let startMs = 0;
-      let waveInt = null;
-      let clockInt = null;
-      let finishTimers = [];
-
-      function animateHeroAndCapsule(mode) {
-        const now = Date.now() / 160;
-        capCols.forEach((col, i) => {
-          let sy = 1.0;
-          if (mode === 'rec') sy = 0.72 + (0.35 + Math.random() * 0.65) * colWeights[i] * 0.62;
-          else if (mode === 'ref') sy = 0.85 + Math.sin(now - i * 0.75) * 0.24 * colWeights[i];
-          col.style.transform = `scaleY(${sy.toFixed(2)})`;
-          if (heroPillars[i]) heroPillars[i].style.transform = `scaleY(${sy.toFixed(2)})`;
-        });
-      }
-
-      function fmtClock(ms) {
-        const s = Math.max(0, ms / 1000);
-        const m = Math.floor(s / 60);
-        const rem = (s % 60).toFixed(1).padStart(4, '0');
-        return String(m).padStart(2, '0') + ':' + rem;
-      }
-
-      function onHoldStart(e) {
-        e.preventDefault();
-        if (holding) return;
-        finishTimers.forEach(clearTimeout);
-        finishTimers = [];
-        holding = true;
-        startMs = performance.now();
-        const t = i18n[currentLang];
-        holdBtn.classList.add('pressed');
-        capDot.className = 'cap-dot rec';
-        capSkill.textContent = t.sk_listen;
-        capTime.className = 'cap-time live';
-        capTime.textContent = '00:00.0';
-        litInscriptions(0, 0);
-
-        clearInterval(waveInt);
-        waveInt = setInterval(() => animateHeroAndCapsule('rec'), 80);
-        clearInterval(clockInt);
-        clockInt = setInterval(() => {
-          const el = performance.now() - startMs;
-          capTime.textContent = fmtClock(el);
-          if (el > 1400) litInscriptions(1, 0);
-        }, 100);
-      }
-
-      function onHoldEnd() {
-        if (!holding) return;
-        holding = false;
-        holdBtn.classList.remove('pressed');
-        clearInterval(clockInt);
-        const t = i18n[currentLang];
-        capDot.className = 'cap-dot ref';
-        capSkill.textContent = t.sk_polish;
-        capTime.className = 'cap-time';
-        capTime.textContent = '0.2s';
-        litInscriptions(2, 1);
-
-        clearInterval(waveInt);
-        waveInt = setInterval(() => animateHeroAndCapsule('ref'), 85);
-
-        finishTimers.push(setTimeout(() => {
-          const cur = i18n[currentLang];
-          clearInterval(waveInt);
-          animateHeroAndCapsule('idle');
-          capDot.className = 'cap-dot done';
-          capSkill.textContent = cur.sk_done;
-          capTime.className = 'cap-time done';
-          capTime.textContent = '190ms';
-          litInscriptions(-1, 1);
-        }, 550));
-
-        finishTimers.push(setTimeout(() => {
-          const cur = i18n[currentLang];
-          capDot.className = 'cap-dot';
-          capSkill.textContent = cur.sk_listen;
-          capTime.className = 'cap-time';
-          capTime.textContent = '00:00.0';
-          litInscriptions(-1, -1);
-        }, 2400));
-      }
-
-      holdBtn.addEventListener('pointerdown', onHoldStart);
-      window.addEventListener('pointerup', onHoldEnd);
-      window.addEventListener('pointercancel', onHoldEnd);
-
-      // 2. Section 2: Four Spiritual Roots Sync
-      function setRoot(key) {
-        rootPins.forEach((p) => p.classList.toggle('active', p.dataset.root === key));
-        rootCards.forEach((c) => c.classList.toggle('active', c.dataset.root === key));
-      }
-      rootPins.forEach((p) => {
-        p.addEventListener('click', () => setRoot(p.dataset.root));
-        p.addEventListener('mouseenter', () => setRoot(p.dataset.root));
-      });
+      rootGems.forEach((g) => g.addEventListener('click', () => selectRoot(g.dataset.root)));
       rootCards.forEach((c) => {
-        c.addEventListener('click', () => setRoot(c.dataset.root));
-        c.addEventListener('mouseenter', () => setRoot(c.dataset.root));
-      });
-
-      // 3. Section 3: Circular WuXing Orbit + Live 1-2-3-2-1 Bamboo-Node Equalizer
-      let activeStep = 0;
-      let orbitHovered = false;
-      function setStep(idx) {
-        activeStep = idx;
-        orbitNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
-        orbitCols.forEach((c, i) => c.classList.toggle('lit', i === idx));
-      }
-      orbitNodes.forEach((n, i) => {
-        n.addEventListener('mouseenter', () => { orbitHovered = true; setStep(i); });
-        n.addEventListener('mouseleave', () => { orbitHovered = false; });
-        n.addEventListener('click', () => setStep(i));
-      });
-      setInterval(() => {
-        const t = Date.now() / 190;
-        orbitCols.forEach((c, i) => {
-          const amp = (i === activeStep) ? 0.36 : 0.16;
-          const sy = 0.92 + Math.sin(t - i * 0.85) * amp;
-          c.style.transform = `scaleY(${sy.toFixed(2)})`;
+        c.addEventListener('click', () => selectRoot(c.dataset.root));
+        c.addEventListener('mouseenter', () => selectRoot(c.dataset.root));
+        c.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRoot(c.dataset.root); }
         });
-      }, 85);
-      setInterval(() => {
-        if (!orbitHovered) setStep((activeStep + 1) % 5);
-      }, 2400);
-      setStep(0);
+      });
 
-      // 4. Section 5: Install Tabs & Copy
-      tabCmd.addEventListener('click', () => { installMode = 'cmd'; renderInstall(); });
-      tabAgent.addEventListener('click', () => { installMode = 'agent'; renderInstall(); });
+      // Section 3: Synchronized Five-Element Orbit + Traveling Bead + Rhythmic 1-2-3-2-1 Bamboo Core
+      let activeStep = 0;
+      const orbitAnglesDeg = [-90, -18, 54, 126, 198];
+      function setOrbitStep(step) {
+        activeStep = step % 5;
+        orbitNodes.forEach((n) => n.classList.toggle('active', Number(n.dataset.step) === activeStep));
+        orbitArcs.forEach((a) => a.classList.toggle('lit', Number(a.dataset.arc) === activeStep));
+        orbitBars.forEach((b, i) => b.classList.toggle('lit', i === activeStep));
+      }
+      orbitNodes.forEach((n) => {
+        const idx = Number(n.dataset.step);
+        n.addEventListener('click', () => setOrbitStep(idx));
+        n.addEventListener('mouseenter', () => setOrbitStep(idx));
+      });
+      setInterval(() => setOrbitStep((activeStep + 1) % 5), 2600);
+
+      // Section 4: Ward decree hover gently illuminates Xin Ruyin medallion
+      wardDecrees.forEach((d) => {
+        d.addEventListener('mouseenter', () => wardFrame.classList.add('boosted'));
+        d.addEventListener('mouseleave', () => wardFrame.classList.remove('boosted'));
+      });
+
+      // Section 5: Install Tabs + Copy
+      tabBtns.forEach((b) => b.addEventListener('click', () => {
+        currentTab = b.dataset.tab;
+        renderInstallTab();
+      }));
       copyBtn.addEventListener('click', async () => {
         const t = i18n[currentLang];
         try {
           await navigator.clipboard.writeText(installCode.textContent);
           copyBtn.textContent = t.copied_btn;
-          setTimeout(() => { copyBtn.textContent = i18n[currentLang].copy_btn; }, 1600);
-        } catch {}
+          setTimeout(() => { copyBtn.textContent = i18n[currentLang].copy_btn; }, 1700);
+        } catch {
+          copyBtn.textContent = '⌘C';
+          setTimeout(() => { copyBtn.textContent = i18n[currentLang].copy_btn; }, 1700);
+        }
       });
 
-      const urlLang = new URLSearchParams(window.location.search).get('lang');
-      let saved = null;
-      try { saved = localStorage.getItem('jadebamboo_lang'); } catch {}
-      applyLanguage((urlLang && i18n[urlLang]) ? urlLang : ((saved && i18n[saved]) ? saved : 'zh'));
-      langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
+      // Hero Hold-to-Dictate Live Continuous Animation & Timer (NEVER stops at 2s!)
+      const weights = [0.56, 0.80, 1.0, 0.80, 0.56];
+      let holding = false;
+      let holdStart = 0;
+      let finishTimers = [];
+
+      function clearFinish() { finishTimers.forEach(clearTimeout); finishTimers = []; }
+      function fmtTime(ms) {
+        const s = Math.floor(ms / 1000);
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        const d = Math.floor((ms % 1000) / 100);
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0') + '.' + d;
+      }
+      function setInscrLit(lIdx, rIdx) {
+        inscrL.forEach((item, i) => {
+          const on = i === lIdx;
+          if (item.txt) item.txt.classList.toggle('lit', on);
+          if (item.vein) item.vein.classList.toggle('lit', on);
+          if (item.node) item.node.classList.toggle('lit', on);
+        });
+        inscrR.forEach((item, i) => {
+          const on = i === rIdx;
+          if (item.txt) item.txt.classList.toggle('lit', on);
+          if (item.vein) item.vein.classList.toggle('lit', on);
+          if (item.node) item.node.classList.toggle('lit', on);
+        });
+      }
+
+      function startHold() {
+        if (holding) return;
+        clearFinish();
+        holding = true;
+        holdStart = performance.now();
+        holdBtn.classList.add('pressed');
+        capDot.className = 'cap-dot rec';
+        capSkill.textContent = i18n[currentLang].cap_rec;
+        capTime.className = 'cap-time live';
+        capTime.textContent = '00:00.0';
+        heroPillars.forEach((p) => p.classList.add('active-glow'));
+        setInscrLit(0, 0);
+      }
+
+      function endHold() {
+        if (!holding) return;
+        holding = false;
+        holdBtn.classList.remove('pressed');
+        capDot.className = 'cap-dot ref';
+        capSkill.textContent = i18n[currentLang].cap_ref;
+        setInscrLit(2, 1);
+
+        finishTimers.push(setTimeout(() => {
+          capDot.className = 'cap-dot done';
+          capSkill.textContent = i18n[currentLang].cap_done;
+          capTime.className = 'cap-time done';
+          capTime.textContent = '185ms';
+          heroPillars.forEach((p) => p.classList.remove('active-glow'));
+          setInscrLit(1, 2);
+        }, 560));
+
+        finishTimers.push(setTimeout(() => {
+          capDot.className = 'cap-dot';
+          capSkill.textContent = i18n[currentLang].cap_idle;
+          capTime.className = 'cap-time';
+          capTime.textContent = '00:00.0';
+          setInscrLit(-1, -1);
+        }, 2300));
+      }
+
+      holdBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        try { holdBtn.setPointerCapture(e.pointerId); } catch {}
+        startHold();
+      });
+      holdBtn.addEventListener('pointerup', endHold);
+      holdBtn.addEventListener('pointercancel', endHold);
+      holdBtn.addEventListener('keydown', (e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startHold(); }
+      });
+      holdBtn.addEventListener('keyup', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') endHold();
+      });
+
+      // Unified smooth animation loop (Hero 1-2-3-2-1 Bamboo Pillars + Capsule + WuXing Orbit Core & Bead)
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function frame(now) {
+        if (holding) {
+          const elapsed = now - holdStart;
+          capTime.textContent = fmtTime(elapsed);
+          // Cycle inscription branch highlight smoothly while speaking
+          const phase = Math.floor(elapsed / 900) % 4;
+          setInscrLit(phase, phase);
+        }
+
+        if (!reducedMotion) {
+          // 1. Hero & Capsule 1-2-3-2-1 bamboo bars
+          for (let i = 0; i < 5; i++) {
+            const w = weights[i];
+            if (holding) {
+              const pulse = 0.55 + 0.45 * Math.abs(Math.sin(now / 150 + i * 1.15) * Math.cos(now / 260 - i * 0.6));
+              // Keep Hero pillar scale bounded (0.88..1.09) so center pillar NEVER overflows inner golden circle!
+              heroPillars[i].style.transform = `scaleY(${(0.88 + pulse * 0.21 * w).toFixed(3)})`;
+              capBars[i].style.height = (10 + (0.35 + pulse * 0.65) * 18 * w).toFixed(1) + 'px';
+              capBars[i].style.opacity = '1';
+            } else {
+              const idle = 0.5 + 0.5 * Math.sin(now / 950 + i * 0.85);
+              heroPillars[i].style.transform = `scaleY(${(0.97 + idle * 0.045 * w).toFixed(3)})`;
+              capBars[i].style.height = (11 + (13 + idle * 3) * w).toFixed(1) + 'px';
+              capBars[i].style.opacity = '0.88';
+            }
+
+            // 2. WuXing Center 1-2-3-2-1 Bamboo Core rhythmic breath synchronized with active elemental step
+            const dist = Math.min(Math.abs(i - activeStep), 5 - Math.abs(i - activeStep));
+            const boost = dist === 0 ? 1.14 : dist === 1 ? 1.03 : 0.94;
+            const wave = Math.sin(now / 360 + i * 0.95) * 0.09;
+            orbitBars[i].style.transform = `scaleY(${(boost + wave).toFixed(3)})`;
+          }
+
+          // 3. Smoothly orbit the golden spirit bead along the circular five-element track (r = 228)
+          if (orbitBead) {
+            const ang = ((now / 13000) * Math.PI * 2) - Math.PI / 2;
+            orbitBead.setAttribute('cx', (280 + Math.cos(ang) * 228).toFixed(1));
+            orbitBead.setAttribute('cy', (280 + Math.sin(ang) * 228).toFixed(1));
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
