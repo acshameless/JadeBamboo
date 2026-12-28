@@ -1145,10 +1145,10 @@ final class VoiceInputTests: XCTestCase {
         XCTAssertTrue(AppProfileRuleEngine.shouldAutoPressEnter(globalAutoEnter: true, smartProfilesEnabled: true, category: .chatOrIM))
         XCTAssertTrue(AppProfileRuleEngine.shouldAutoPressEnter(globalAutoEnter: true, smartProfilesEnabled: false, category: .terminalOrIDE))
 
-        // 3. Private LAN host validation (RFC1918 + .local allowed, public HTTP rejected)
+        // 3. Private LAN host validation (strict RFC1918 + loopback allowed; unauthenticated .local & public HTTP rejected per JD-005/JD4-002)
         XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("192.168.1.50"))
         XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("10.0.0.12"))
-        XCTAssertTrue(LANASRDiscoveryService.isPrivateOrLoopbackHost("gpu-box.local"))
+        XCTAssertFalse(LANASRDiscoveryService.isPrivateOrLoopbackHost("gpu-box.local"))
         XCTAssertFalse(LANASRDiscoveryService.isPrivateOrLoopbackHost("api.example.com"))
         XCTAssertNoThrow(try LLMRefiner.validatedEndpointURL(baseURL: "http://192.168.1.50:8080/v1"))
 
