@@ -30,8 +30,16 @@ public final class UpdateChecker: @unchecked Sendable {
     }
 
     private let session: URLSession
+    private let currentVersionOverride: String?
+    private let currentCommitOverride: String?
 
-    public init(session: URLSession? = nil) {
+    public init(
+        session: URLSession? = nil,
+        currentVersion: String? = nil,
+        currentCommit: String? = nil
+    ) {
+        self.currentVersionOverride = currentVersion
+        self.currentCommitOverride = currentCommit
         if let session = session {
             self.session = session
         } else {
@@ -43,8 +51,8 @@ public final class UpdateChecker: @unchecked Sendable {
     }
 
     public func checkForUpdates() async -> UpdateCheckStatus {
-        let current = Self.currentVersion.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
-        let localCommit = Self.currentCommit
+        let current = (currentVersionOverride ?? Self.currentVersion).trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+        let localCommit = currentCommitOverride ?? Self.currentCommit
 
         // 1. Primary: GitHub Releases JSON API (no version fingerprint in User-Agent; gated strictly on newer release tag)
         var req = URLRequest(url: Self.releasesAPIURL)

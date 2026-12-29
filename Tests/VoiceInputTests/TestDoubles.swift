@@ -120,6 +120,7 @@ final class MockSpeechRecognizer: SpeechRecognizing {
     var startError: Error?
     var stopOutcomesBySession: [UInt64: SpeechRecognitionOutcome] = [:]
     var stopDelayNanoseconds: UInt64 = 0
+    var onStopStarted: (() -> Void)?
     private(set) var stopCallCount = 0
     private(set) var cancelledSessionIDs: [UInt64?] = []
 
@@ -133,6 +134,7 @@ final class MockSpeechRecognizer: SpeechRecognizing {
 
     func stopRecording(sessionID: UInt64) async -> SpeechRecognitionOutcome {
         stopCallCount += 1
+        onStopStarted?()
         if stopDelayNanoseconds > 0 {
             try? await Task.sleep(nanoseconds: stopDelayNanoseconds)
         }
@@ -150,12 +152,14 @@ final class MockTextInjector: TextInjecting {
     private(set) var enterFlags: [Bool] = []
     var outcomeToReturn: TextInjectionOutcome = .injected(clipboardPreserved: true)
     var prePostDelayNanoseconds: UInt64 = 0
+    var onInjectStarted: (() -> Void)?
 
     func inject(
         _ text: String,
         pressEnterAfterPaste: Bool,
         validateFocus: @escaping @MainActor () -> Bool
     ) async -> TextInjectionOutcome {
+        onInjectStarted?()
         if prePostDelayNanoseconds > 0 {
             do {
                 try await Task.sleep(nanoseconds: prePostDelayNanoseconds)
@@ -174,11 +178,13 @@ final class MockTextInjector: TextInjecting {
 final class MockLLMRefiner: LLMRefining, @unchecked Sendable {
     var result: Result<String, Error> = .success("refined text")
     var delayNanoseconds: UInt64 = 0
+    var onRefineStarted: (() -> Void)?
     private(set) var refineCallCount = 0
     private(set) var commandCallCount = 0
 
     func refine(text: String, configuration: LLMConfiguration) async throws -> String {
         refineCallCount += 1
+        onRefineStarted?()
         if delayNanoseconds > 0 {
             try? await Task.sleep(nanoseconds: delayNanoseconds)
         }

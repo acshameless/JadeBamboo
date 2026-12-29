@@ -97,9 +97,15 @@ final class SessionAndHotkeyTests: XCTestCase {
 
     // MARK: DictationSessionController
 
+    private func makeTestSettings() -> AppSettings {
+        let s = AppSettings(defaults: defaults, secretStore: secretStore)
+        s.soundFeedbackEnabled = false
+        return s
+    }
+
     @MainActor
     func testStopReentrancyDoesNotDoubleInject() async {
-        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        let settings = makeTestSettings()
         let speech = MockSpeechRecognizer()
         speech.stopDelayNanoseconds = 60_000_000
         speech.stopOutcomesBySession[1] = SpeechRecognitionOutcome(text: "你好世界", isFinal: true, timedOut: false)
@@ -129,9 +135,9 @@ final class SessionAndHotkeyTests: XCTestCase {
 
     @MainActor
     func testFocusBindingFailClosedAndABASwitchSavesToDraftPad() async {
-        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        let settings = makeTestSettings()
         let speech = MockSpeechRecognizer()
-        speech.stopDelayNanoseconds = 40_000_000
+        speech.stopDelayNanoseconds = 80_000_000
         speech.stopOutcomesBySession[1] = SpeechRecognitionOutcome(text: "测试文本", isFinal: true, timedOut: false)
 
         let injector = MockTextInjector()
@@ -149,13 +155,16 @@ final class SessionAndHotkeyTests: XCTestCase {
         controller.handleFnDown()
         XCTAssertEqual(controller.state, .idle)
 
-        // A -> B -> A mid-session switch cancels injection and shows localized notice
+        // A -> B -> A mid-session switch cancels injection and shows localized notice deterministically
+        speech.onStopStarted = {
+            Task { @MainActor in
+                focus.simulateAppSwitch(to: 2002)
+                focus.simulateAppSwitch(to: 1001)
+            }
+        }
         focus.currentPID = 1001
         controller.handleFnDown()
         let task = controller.handleFnUp()
-        try? await Task.sleep(nanoseconds: 10_000_000)
-        focus.simulateAppSwitch(to: 2002)
-        focus.simulateAppSwitch(to: 1001)
 
         await task?.value
         XCTAssertTrue(injector.injectedTexts.isEmpty)
@@ -165,21 +174,25 @@ final class SessionAndHotkeyTests: XCTestCase {
 
     @MainActor
     func testCancelDuringInjectionPreventsPaste() async {
-        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        let settings = makeTestSettings()
         let speech = MockSpeechRecognizer()
         speech.stopOutcomesBySession[1] = SpeechRecognitionOutcome(text: "不应注入", isFinal: true, timedOut: false)
 
         let injector = MockTextInjector()
-        injector.prePostDelayNanoseconds = 60_000_000
+        injector.prePostDelayNanoseconds = 500_000_000
         let controller = DictationSessionController(
             settings: settings, speechService: speech, textInjector: injector,
             llmRefiner: MockLLMRefiner(), focusTracker: MockFocusTracker(), hud: MockHUD()
         )
+        // Deterministically cancel right after inject() begins awaiting pre-post delay (no CI sleep race)
+        injector.onInjectStarted = { [weak controller] in
+            Task { @MainActor in
+                controller?.handleFnCancel()
+            }
+        }
 
         controller.handleFnDown()
         let task = controller.handleFnUp()
-        try? await Task.sleep(nanoseconds: 15_000_000)
-        controller.handleFnCancel()
         await task?.value
 
         XCTAssertTrue(injector.injectedTexts.isEmpty)
@@ -188,7 +201,7 @@ final class SessionAndHotkeyTests: XCTestCase {
 
     @MainActor
     func testCancelledLLMTaskDoesNotPolluteNewSessionNotice() async throws {
-        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        let settings = makeTestSettings()
         try settings.saveLLMConfiguration(baseURL: "https://api.openai.com/v1", apiKey: "sk-test", model: "gpt-4o-mini")
         settings.llmEnabled = true
 
@@ -197,7 +210,7 @@ final class SessionAndHotkeyTests: XCTestCase {
         speech.stopOutcomesBySession[2] = SpeechRecognitionOutcome(text: "第二句", isFinal: true, timedOut: false)
 
         let llm = MockLLMRefiner()
-        llm.delayNanoseconds = 60_000_000
+        llm.delayNanoseconds = 300_000_000
         llm.result = .failure(LLMRefinerError.httpError(statusCode: 500, message: "Boom"))
 
         var statusMessages: [String?] = []
@@ -206,13 +219,15 @@ final class SessionAndHotkeyTests: XCTestCase {
             llmRefiner: llm, focusTracker: MockFocusTracker(), hud: MockHUD()
         )
         controller.onStatusMessage = { statusMessages.append($0) }
+        llm.onRefineStarted = { [weak controller] in
+            Task { @MainActor in
+                controller?.handleFnCancel()
+                controller?.handleFnDown()
+            }
+        }
 
         controller.handleFnDown()
         let firstTask = controller.handleFnUp()
-        try? await Task.sleep(nanoseconds: 15_000_000)
-
-        controller.handleFnCancel()
-        controller.handleFnDown()
         await firstTask?.value
 
         XCTAssertFalse(statusMessages.compactMap { $0 }.contains(L10n.t("status_llm_fallback")))
@@ -220,7 +235,7 @@ final class SessionAndHotkeyTests: XCTestCase {
 
     @MainActor
     func testSpeechErrorResetsToIdleAndSalvagesPartialTranscript() async {
-        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        let settings = makeTestSettings()
         let speech = MockSpeechRecognizer()
         var salvaged: [(String, String)] = []
         let controller = DictationSessionController(
@@ -231,9 +246,9 @@ final class SessionAndHotkeyTests: XCTestCase {
 
         controller.handleFnDown()
         speech.onPartialResult?(1, "已经说了一半的句子")
-        try? await Task.sleep(nanoseconds: 15_000_000)
+        try? await Task.sleep(nanoseconds: 50_000_000)
         speech.onError?(1, SpeechServiceError.microphoneNotAuthorized)
-        try? await Task.sleep(nanoseconds: 25_000_000)
+        try? await Task.sleep(nanoseconds: 50_000_000)
 
         XCTAssertEqual(controller.state, .idle)
         XCTAssertEqual(speech.cancelledSessionIDs, [1])
@@ -242,7 +257,7 @@ final class SessionAndHotkeyTests: XCTestCase {
 
     @MainActor
     func testSuccessfulLLMRefinementAndPasteFailureFallbackPreservesText() async throws {
-        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        let settings = makeTestSettings()
         try settings.saveLLMConfiguration(baseURL: "https://api.openai.com/v1", apiKey: "sk-test", model: "gpt-4o-mini")
         settings.llmEnabled = true
 
@@ -277,7 +292,7 @@ final class SessionAndHotkeyTests: XCTestCase {
 
     @MainActor
     func testConcurrentMultiAppDictationWhilePreviousRefining() async throws {
-        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        let settings = makeTestSettings()
         try settings.saveLLMConfiguration(baseURL: "https://api.openai.com/v1", apiKey: "sk-test", model: "gpt-4o-mini")
         settings.llmEnabled = true
 
@@ -322,7 +337,7 @@ final class SessionAndHotkeyTests: XCTestCase {
 
     @MainActor
     func testVoiceCommandModeRewritesSelectedTextAndBlocksSecureContext() async throws {
-        let settings = AppSettings(defaults: defaults, secretStore: secretStore)
+        let settings = makeTestSettings()
         try settings.saveLLMConfiguration(baseURL: "https://api.openai.com/v1", apiKey: "sk-test", model: "gpt-4o-mini")
         settings.llmEnabled = false
 

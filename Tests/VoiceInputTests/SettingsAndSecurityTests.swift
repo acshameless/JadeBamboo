@@ -198,18 +198,19 @@ final class SettingsAndSecurityTests: XCTestCase {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MockURLProtocol.self]
         let session = URLSession(configuration: config)
-        let checker = UpdateChecker(session: session)
+        let checker = UpdateChecker(session: session, currentVersion: "0.9.5", currentCommit: "abc1234")
 
         MockURLProtocol.handler = { request in
             let body = """
-            {"tag_name":"v\(UpdateChecker.currentVersion)","html_url":"https://github.com/acshameless/JadeBamboo/releases/tag/v\(UpdateChecker.currentVersion)","body":"notes"}
+            {"tag_name":"v0.9.5","html_url":"https://github.com/acshameless/JadeBamboo/releases/tag/v0.9.5","body":"notes"}
             """
             let resp = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
             return (resp, Data(body.utf8))
         }
         let sameStatus = await checker.checkForUpdates()
-        if case .upToDate = sameStatus {
-            // expected
+        if case .upToDate(let ver, let commit) = sameStatus {
+            XCTAssertEqual(ver, "0.9.5")
+            XCTAssertEqual(commit, "abc1234")
         } else {
             XCTFail("Expected .upToDate for same tag, got \(sameStatus)")
         }
