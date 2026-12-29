@@ -51,7 +51,7 @@ public final class TranscriptStateManager: @unchecked Sendable {
         guard !cleaned.isEmpty else { return nil }
 
         if let explicit = explicitStablePrefix, !explicit.isEmpty, cleaned.hasPrefix(explicit) {
-            if explicit.count >= stablePrefix.count {
+            if explicit.count >= stablePrefix.count || !cleaned.hasPrefix(stablePrefix) {
                 stablePrefix = explicit
             }
             partialTail = String(cleaned.dropFirst(stablePrefix.count))

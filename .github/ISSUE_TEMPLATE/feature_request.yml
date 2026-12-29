@@ -1,0 +1,30 @@
+name: Feature Request
+description: Propose an improvement or new capability
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Target Area
+      options:
+        - macOS App
+        - Windows App
+        - Both Platforms
+        - ASR / Audio / LLM Pipeline
+        - Documentation / Website
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Workflow Need
+      description: Describe the real-world dictation workflow this improves.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How should it work while preserving local-first privacy and low latency?
+    validations:
+      required: true

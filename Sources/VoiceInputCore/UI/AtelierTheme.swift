@@ -15,6 +15,25 @@ public enum AtelierTheme {
     public static let ivoryMuted = NSColor(srgbRed: 198/255, green: 212/255, blue: 205/255, alpha: 1.0)  // #C6D4CD
     public static let statusRed = NSColor(srgbRed: 229/255, green: 72/255, blue: 77/255, alpha: 1.0)     // #E5484D
     public static let statusGreen = NSColor(srgbRed: 47/255, green: 168/255, blue: 102/255, alpha: 1.0)  // #2FA866
+    /// High-contrast jade green for text on parchment light surfaces (5.75:1 contrast, WCAG AA).
+    public static let statusGreenInk = NSColor(srgbRed: 22/255, green: 107/255, blue: 64/255, alpha: 1.0) // #166B40
+
+    /// Unified motion duration & spring tokens across HUD, Draft Pad, and Settings.
+    public enum Motion {
+        public static let micro: TimeInterval = 0.14
+        public static let standard: TimeInterval = 0.18
+        public static let panelEntry: TimeInterval = 0.16
+        public static let panelExit: TimeInterval = 0.16
+        public static let reduced: TimeInterval = 0.10
+        public static let pulseCadence: TimeInterval = 0.65
+    }
+
+    public static var statusGreenText: NSColor {
+        NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            return isDark ? statusGreen : statusGreenInk
+        }
+    }
 
     // Adaptive Settings surfaces that harmonize with both macOS Light & Dark appearances
     public static var settingsBackground: NSColor {

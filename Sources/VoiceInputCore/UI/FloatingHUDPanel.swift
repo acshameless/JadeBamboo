@@ -2,25 +2,24 @@ import AppKit
 import QuartzCore
 
 /// Three-section Venetian Emerald & Antique Gold Xianxia floating HUD capsule:
-/// [ Left: 4-char Xianxia skill badge (传音法阵 / 凝声成字 / 神识润色 / 灵识改写 / 落字成章) ]
-/// [ Center: 5-bar real-time golden bamboo waveform + spiritual-qi shimmer effect ]
-/// [ Right: Crisp monospaced live timer (00:01.4) or concise commit telemetry — zero duplicate copy ]
+/// [ Left: Localized skill badge (传音法阵 / 凝声成字 / 神识润色 / 灵识改写 / 落字成章) ]
+/// [ Center: 5-bar real-time golden bamboo waveform ]
+/// [ Right: Crisp monospaced live timer (00:01.4) or concise commit telemetry ]
 @MainActor
 public final class FloatingHUDPanel: HUDPresenting {
     private static let panelHeight: CGFloat = 48
     private static let cornerRadius: CGFloat = 24
-    /// Exact 1 : 1 : 1 equal-thirds geometry (112 | 112 | 112 = 336px default).
-    private static let sectionWidth: CGFloat = 112
-    private static let maxRightWidth: CGFloat = 220
-    private static let badgeWidth: CGFloat = 92
+    private static let baseSectionWidth: CGFloat = 112
+    private static let maxLeftWidth: CGFloat = 148
+    private static let maxRightWidth: CGFloat = 240
     private static let badgeHeight: CGFloat = 28
     private static let statusDotSize: CGFloat = 7
     private static let dividerWidth: CGFloat = 1
     private static let bottomMargin: CGFloat = 76
 
-    private static let entryDuration: TimeInterval = 0.16
-    private static let resizeDuration: TimeInterval = 0.16
-    private static let exitDuration: TimeInterval = 0.16
+    private static let entryDuration: TimeInterval = AtelierTheme.Motion.panelEntry
+    private static let resizeDuration: TimeInterval = AtelierTheme.Motion.standard
+    private static let exitDuration: TimeInterval = AtelierTheme.Motion.panelExit
 
     private let panel: NSPanel
     private let effectView: NSVisualEffectView
@@ -40,7 +39,9 @@ public final class FloatingHUDPanel: HUDPresenting {
         case hiding
     }
 
-    private var currentRightWidth: CGFloat = FloatingHUDPanel.sectionWidth
+    private var currentLeftWidth: CGFloat = FloatingHUDPanel.baseSectionWidth
+    private var currentRightWidth: CGFloat = FloatingHUDPanel.baseSectionWidth
+    private var lockedVisibleFrame: NSRect?
     private var displayState: DisplayState = .hidden
     private var hideGeneration = 0
     private var pendingHideCompletions: [() -> Void] = []
@@ -48,9 +49,11 @@ public final class FloatingHUDPanel: HUDPresenting {
     private var liveTimerTask: Task<Void, Never>?
     private var phaseStartTime: CFAbsoluteTime = 0
     private var commandSelectedCharCount: Int? = nil
+    private var screenObserver: NSObjectProtocol?
+    private var a11yObserver: NSObjectProtocol?
 
     public init() {
-        let initialWidth = Self.totalWidth(forRightWidth: Self.sectionWidth)
+        let initialWidth = Self.totalWidth(leftWidth: Self.baseSectionWidth, rightWidth: Self.baseSectionWidth)
         let initialRect = NSRect(x: 0, y: 0, width: initialWidth, height: Self.panelHeight)
 
         let panel = NSPanel(
@@ -96,21 +99,18 @@ public final class FloatingHUDPanel: HUDPresenting {
         emeraldGradient.frame = initialRect
         emeraldTintView.layer?.addSublayer(emeraldGradient)
 
-        // Section 1 (Left Third: 0 ..< 112): Clean borderless Xianxia skill label + pulsing dot (no inner button box)
-        let badgeX = (Self.sectionWidth - Self.badgeWidth) / 2.0
+        // Section 1 (Left): Clean borderless Xianxia skill label + pulsing dot
         let statusBadgeView = NSView(frame: NSRect(
-            x: badgeX,
+            x: 10,
             y: (Self.panelHeight - Self.badgeHeight) / 2.0,
-            width: Self.badgeWidth,
+            width: Self.baseSectionWidth - 20,
             height: Self.badgeHeight
         ))
         statusBadgeView.wantsLayer = true
         statusBadgeView.layer?.backgroundColor = NSColor.clear.cgColor
-        statusBadgeView.layer?.borderWidth = 0
-        statusBadgeView.layer?.borderColor = NSColor.clear.cgColor
 
         let statusDotView = NSView(frame: NSRect(
-            x: 10,
+            x: 6,
             y: (Self.badgeHeight - Self.statusDotSize) / 2.0,
             width: Self.statusDotSize,
             height: Self.statusDotSize
@@ -124,21 +124,23 @@ public final class FloatingHUDPanel: HUDPresenting {
         statusDotView.layer?.shadowOffset = .zero
 
         let statusBadgeLabel = NSTextField(labelWithString: L10n.t("hud_badge_listen"))
-        statusBadgeLabel.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+        statusBadgeLabel.font = NSFont.preferredFont(forTextStyle: .footnote)
         statusBadgeLabel.textColor = AtelierTheme.goldBright
         statusBadgeLabel.alignment = .left
+        statusBadgeLabel.lineBreakMode = .byTruncatingTail
+        statusBadgeLabel.maximumNumberOfLines = 1
+        statusBadgeLabel.usesSingleLineMode = true
         statusBadgeLabel.backgroundColor = .clear
         statusBadgeLabel.isBezeled = false
         statusBadgeLabel.isEditable = false
         statusBadgeLabel.isSelectable = false
-        statusBadgeLabel.frame = NSRect(x: 21, y: 5, width: Self.badgeWidth - 25, height: 18)
+        statusBadgeLabel.frame = NSRect(x: 18, y: 5, width: Self.baseSectionWidth - 38, height: 18)
 
         statusBadgeView.addSubview(statusDotView)
         statusBadgeView.addSubview(statusBadgeLabel)
 
-        let leftDivX = Self.sectionWidth
         let leftDividerView = NSView(frame: NSRect(
-            x: leftDivX,
+            x: Self.baseSectionWidth,
             y: 12,
             width: Self.dividerWidth,
             height: Self.panelHeight - 24
@@ -146,18 +148,16 @@ public final class FloatingHUDPanel: HUDPresenting {
         leftDividerView.wantsLayer = true
         leftDividerView.layer?.backgroundColor = AtelierTheme.gold.withAlphaComponent(0.32).cgColor
 
-        // Section 2 (Center Third: 112 ..< 224): Centered Five-Element (五行灵根) waveform
-        let waveformX = Self.sectionWidth + (Self.sectionWidth - WaveformView.preferredSize.width) / 2.0
+        // Section 2 (Center): Five-pillar bamboo waveform
         let waveformView = WaveformView(frame: NSRect(
-            x: waveformX,
+            x: Self.baseSectionWidth + (Self.baseSectionWidth - WaveformView.preferredSize.width) / 2.0,
             y: (Self.panelHeight - WaveformView.preferredSize.height) / 2.0,
             width: WaveformView.preferredSize.width,
             height: WaveformView.preferredSize.height
         ))
 
-        let rightDivX = Self.sectionWidth * 2.0
         let rightDividerView = NSView(frame: NSRect(
-            x: rightDivX,
+            x: Self.baseSectionWidth * 2.0,
             y: 12,
             width: Self.dividerWidth,
             height: Self.panelHeight - 24
@@ -165,7 +165,7 @@ public final class FloatingHUDPanel: HUDPresenting {
         rightDividerView.wantsLayer = true
         rightDividerView.layer?.backgroundColor = AtelierTheme.gold.withAlphaComponent(0.32).cgColor
 
-        // Section 3 (Right Third: 224 ..< 336): Centered monospaced timer or concise result
+        // Section 3 (Right): Monospaced timer or concise commit telemetry
         let textLabel = NSTextField(labelWithString: "00:00.0")
         textLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 13.5, weight: .medium)
         textLabel.textColor = AtelierTheme.ivory
@@ -177,16 +177,12 @@ public final class FloatingHUDPanel: HUDPresenting {
         textLabel.isBezeled = false
         textLabel.isEditable = false
         textLabel.isSelectable = false
-
-        let labelX = rightDivX + 8
-        let labelHeight: CGFloat = 20
         textLabel.frame = NSRect(
-            x: labelX,
-            y: (Self.panelHeight - labelHeight) / 2.0,
-            width: Self.sectionWidth - 16,
-            height: labelHeight
+            x: Self.baseSectionWidth * 2.0 + 8,
+            y: (Self.panelHeight - 20) / 2.0,
+            width: Self.baseSectionWidth - 16,
+            height: 20
         )
-        textLabel.autoresizingMask = [.width]
 
         effectView.addSubview(emeraldTintView)
         effectView.addSubview(statusBadgeView)
@@ -207,9 +203,53 @@ public final class FloatingHUDPanel: HUDPresenting {
         self.waveformView = waveformView
         self.rightDividerView = rightDividerView
         self.textLabel = textLabel
+
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self = self else { return }
+                self.lockedVisibleFrame = nil
+                if self.displayState == .showing {
+                    let frame = self.centeredFrame(leftWidth: self.currentLeftWidth, rightWidth: self.currentRightWidth)
+                    self.panel.setFrame(frame, display: true)
+                    self.layoutSubviews(width: frame.width)
+                }
+            }
+        }
+
+        a11yObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.applyAccessibilityMaterialIfNeeded()
+            }
+        }
+    }
+
+    deinit {
+        if let obs = screenObserver {
+            NotificationCenter.default.removeObserver(obs)
+        }
+        if let obs = a11yObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(obs)
+        }
+    }
+
+    public func setClipping(_ clipping: Bool) {
+        waveformView.setClipping(clipping)
     }
 
     public func showRecording(placeholder: String = "") {
+        let isHandsFree = placeholder.contains("🔒") || placeholder == L10n.t("hud_locked")
+        showRecording(handsFree: isHandsFree, isCommandMode: false, concurrentCount: 1, targetScreenFrame: nil)
+    }
+
+    public func showRecording(handsFree: Bool, isCommandMode: Bool, concurrentCount: Int, targetScreenFrame: NSRect?) {
         noticeDismissTask?.cancel()
         noticeDismissTask = nil
         liveTimerTask?.cancel()
@@ -217,65 +257,56 @@ public final class FloatingHUDPanel: HUDPresenting {
         hideGeneration += 1
         phaseStartTime = CFAbsoluteTimeGetCurrent()
         commandSelectedCharCount = nil
+        lockedVisibleFrame = targetScreenFrame ?? activeScreen()?.visibleFrame
 
-        let isHandsFree = placeholder.contains("🔒")
-        let badgeTitle = isHandsFree ? L10n.t("hud_badge_locked") : L10n.t("hud_badge_listen")
-        let dotColor = isHandsFree ? AtelierTheme.goldBright : AtelierTheme.statusRed
+        let badgeTitle = handsFree ? L10n.t("hud_badge_locked") : L10n.t("hud_badge_listen")
+        let dotColor = handsFree ? AtelierTheme.goldBright : AtelierTheme.statusRed
 
         applyAccessibilityMaterialIfNeeded()
         panel.setAccessibilityRole(.popover)
-        panel.setAccessibilityLabel("JadeBamboo Dictation Status")
+        panel.setAccessibilityLabel(L10n.t("hud_a11y_label"))
 
-        setBadge(
-            title: badgeTitle,
-            dotColor: dotColor,
-            textColor: AtelierTheme.goldBright,
-            fillColor: AtelierTheme.emeraldDeep.withAlphaComponent(0.92),
-            borderColor: AtelierTheme.gold.withAlphaComponent(0.65),
-            pulsing: true
-        )
-        stopQiShimmer()
+        setBadge(title: badgeTitle, dotColor: dotColor, textColor: AtelierTheme.goldBright, pulsing: true)
 
         textLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 13.5, weight: .medium)
         textLabel.textColor = AtelierTheme.ivory
-        textLabel.stringValue = "00:00.0"
+        textLabel.stringValue = concurrentCount > 1 ? "×\(concurrentCount) · 00:00.0" : "00:00.0"
 
-        currentRightWidth = Self.sectionWidth
-        let targetFrame = centeredFrame(forRightWidth: Self.sectionWidth)
+        currentLeftWidth = measuredLeftWidth(for: badgeTitle)
+        currentRightWidth = measuredRightWidth(for: textLabel.stringValue)
+        let targetFrame = centeredFrame(leftWidth: currentLeftWidth, rightWidth: currentRightWidth)
         panel.setFrame(targetFrame, display: true)
-        syncLayerFrames(width: targetFrame.width)
+        layoutSubviews(width: targetFrame.width)
 
         waveformView.startAnimating()
         waveformView.setMode(.recording)
         presentWithSpringAnimation()
         startLiveTimer(mode: .recording)
+        announceVoiceOver(badgeTitle)
     }
 
     public func updateAudioLevel(_ normalizedRMS: Double) {
         waveformView.setAudioLevel(normalizedRMS)
     }
 
-    /// Keeps the clean 3-section layout (Skill | Waveform | Timer) without noisy partial subtitles;
-    /// switches into the Decoding ("凝声成字") skill state with spiritual-qi shimmer when transcribing begins.
+    public func showTranscribing() {
+        enterProcessingPhase(
+            badgeTitle: L10n.t("hud_badge_transcribe"),
+            dotColor: AtelierTheme.goldBright,
+            textColor: AtelierTheme.goldBright
+        )
+    }
+
     public func updateTranscript(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed == L10n.t("hud_transcribing") {
-            enterProcessingPhase(
-                badgeTitle: L10n.t("hud_badge_transcribe"),
-                dotColor: AtelierTheme.goldBright,
-                textColor: AtelierTheme.goldBright,
-                fillColor: AtelierTheme.gold.withAlphaComponent(0.20),
-                borderColor: AtelierTheme.goldBright.withAlphaComponent(0.80),
-                shimmerColor: AtelierTheme.goldBright
-            )
-        } else if trimmed == L10n.t("hud_no_selection") {
+            showTranscribing()
+        } else if trimmed == L10n.t("hud_no_selection") || trimmed == L10n.t("hud_listening") {
             commandSelectedCharCount = nil
             setBadge(
                 title: L10n.t("hud_badge_listen"),
                 dotColor: AtelierTheme.statusRed,
                 textColor: AtelierTheme.goldBright,
-                fillColor: AtelierTheme.emeraldDeep.withAlphaComponent(0.92),
-                borderColor: AtelierTheme.gold.withAlphaComponent(0.65),
                 pulsing: true
             )
         }
@@ -288,17 +319,11 @@ public final class FloatingHUDPanel: HUDPresenting {
     public func showCommandMode(selectedCharCount: Int) {
         commandSelectedCharCount = selectedCharCount
         let purpleBright = NSColor(srgbRed: 226/255, green: 196/255, blue: 255/255, alpha: 1.0)
-        setBadge(
-            title: L10n.t("hud_badge_cmd"),
-            dotColor: NSColor.systemPurple,
-            textColor: purpleBright,
-            fillColor: NSColor.systemPurple.withAlphaComponent(0.28),
-            borderColor: NSColor.systemPurple.withAlphaComponent(0.85),
-            pulsing: true
-        )
-        startQiShimmer(tint: NSColor.systemPurple, duration: 1.5)
+        let title = L10n.t("hud_badge_cmd")
+        setBadge(title: title, dotColor: NSColor.systemPurple, textColor: purpleBright, pulsing: true)
         waveformView.setMode(.recording)
         updateCommandTimerDisplay(elapsed: CFAbsoluteTimeGetCurrent() - phaseStartTime)
+        announceVoiceOver(title)
     }
 
     public func showRefining() {
@@ -306,11 +331,8 @@ public final class FloatingHUDPanel: HUDPresenting {
         noticeDismissTask = nil
         enterProcessingPhase(
             badgeTitle: L10n.t("hud_badge_refine"),
-            dotColor: AtelierTheme.emeraldDeep,
-            textColor: AtelierTheme.emeraldDeep,
-            fillColor: AtelierTheme.goldBright,
-            borderColor: AtelierTheme.goldBright,
-            shimmerColor: AtelierTheme.goldBright
+            dotColor: AtelierTheme.goldBright,
+            textColor: AtelierTheme.goldBright
         )
     }
 
@@ -321,32 +343,29 @@ public final class FloatingHUDPanel: HUDPresenting {
         hideGeneration += 1
         commandSelectedCharCount = nil
 
-        setBadge(
-            title: L10n.t("hud_badge_done"),
-            dotColor: AtelierTheme.statusGreen,
-            textColor: AtelierTheme.ivory,
-            fillColor: AtelierTheme.statusGreen.withAlphaComponent(0.30),
-            borderColor: AtelierTheme.statusGreen.withAlphaComponent(0.88),
-            pulsing: false
-        )
-        startQiShimmer(tint: AtelierTheme.statusGreen, duration: 0.9)
+        let badge = L10n.t("hud_badge_done")
+        setBadge(title: badge, dotColor: AtelierTheme.statusGreen, textColor: AtelierTheme.ivory, pulsing: false)
         waveformView.stopAnimating()
 
         let concise = message.replacingOccurrences(of: "✓ ", with: "")
-        textLabel.font = NSFont.systemFont(ofSize: 13, weight: .medium)
+        textLabel.font = NSFont.preferredFont(forTextStyle: .callout)
         textLabel.stringValue = concise
         textLabel.textColor = AtelierTheme.ivory
 
+        let targetLeft = measuredLeftWidth(for: badge)
+        let targetRight = measuredRightWidth(for: concise)
+
         if displayState == .showing {
-            animateWidthIfNeeded(for: concise)
+            animateFrameIfNeeded(leftWidth: targetLeft, rightWidth: targetRight)
         } else {
-            let measuredWidth = measuredRightWidth(for: concise)
-            currentRightWidth = measuredWidth
-            let targetFrame = centeredFrame(forRightWidth: measuredWidth)
+            currentLeftWidth = targetLeft
+            currentRightWidth = targetRight
+            let targetFrame = centeredFrame(leftWidth: targetLeft, rightWidth: targetRight)
             panel.setFrame(targetFrame, display: true)
-            syncLayerFrames(width: targetFrame.width)
+            layoutSubviews(width: targetFrame.width)
             presentWithSpringAnimation()
         }
+        announceVoiceOver("\(badge): \(concise)")
 
         let currentGen = hideGeneration
         noticeDismissTask = Task { @MainActor [weak self] in
@@ -357,43 +376,66 @@ public final class FloatingHUDPanel: HUDPresenting {
     }
 
     public func showTemporaryNotice(_ message: String) {
+        let style: HUDNoticeStyle = message.contains("🔒") ? .security : .info
+        showTemporaryNotice(message, style: style)
+    }
+
+    public func showTemporaryNotice(_ message: String, style: HUDNoticeStyle) {
         noticeDismissTask?.cancel()
         liveTimerTask?.cancel()
         liveTimerTask = nil
         hideGeneration += 1
         commandSelectedCharCount = nil
 
-        let isGuard = message.contains("🔒")
-        setBadge(
-            title: isGuard ? L10n.t("hud_badge_guard") : L10n.t("hud_badge_notice"),
-            dotColor: .systemOrange,
-            textColor: AtelierTheme.goldBright,
-            fillColor: NSColor.systemOrange.withAlphaComponent(0.22),
-            borderColor: NSColor.systemOrange.withAlphaComponent(0.82),
-            pulsing: false
-        )
-        stopQiShimmer()
+        let badgeTitle: String
+        let dotColor: NSColor
+        let holdNanos: UInt64
+        switch style {
+        case .security:
+            badgeTitle = L10n.t("hud_badge_guard")
+            dotColor = .systemOrange
+            holdNanos = 3_200_000_000
+        case .error:
+            badgeTitle = L10n.t("hud_badge_notice")
+            dotColor = AtelierTheme.statusRed
+            holdNanos = 3_200_000_000
+        case .warning:
+            badgeTitle = L10n.t("hud_badge_notice")
+            dotColor = .systemOrange
+            holdNanos = 2_600_000_000
+        case .info:
+            badgeTitle = L10n.t("hud_badge_notice")
+            dotColor = AtelierTheme.goldBright
+            holdNanos = 2_000_000_000
+        }
+
+        setBadge(title: badgeTitle, dotColor: dotColor, textColor: AtelierTheme.goldBright, pulsing: false)
+        waveformView.startAnimating()
         waveformView.setMode(.refining)
 
         let concise = message.replacingOccurrences(of: "🔒 ", with: "")
-        textLabel.font = NSFont.systemFont(ofSize: 13, weight: .medium)
+        textLabel.font = NSFont.preferredFont(forTextStyle: .callout)
         textLabel.stringValue = concise
         textLabel.textColor = AtelierTheme.goldBright
 
+        let targetLeft = measuredLeftWidth(for: badgeTitle)
+        let targetRight = measuredRightWidth(for: concise)
+
         if displayState == .showing {
-            animateWidthIfNeeded(for: concise)
+            animateFrameIfNeeded(leftWidth: targetLeft, rightWidth: targetRight)
         } else {
-            let measuredWidth = measuredRightWidth(for: concise)
-            currentRightWidth = measuredWidth
-            let targetFrame = centeredFrame(forRightWidth: measuredWidth)
+            currentLeftWidth = targetLeft
+            currentRightWidth = targetRight
+            let targetFrame = centeredFrame(leftWidth: targetLeft, rightWidth: targetRight)
             panel.setFrame(targetFrame, display: true)
-            syncLayerFrames(width: targetFrame.width)
+            layoutSubviews(width: targetFrame.width)
             presentWithSpringAnimation()
         }
+        announceVoiceOver("\(badgeTitle): \(concise)")
 
         let currentGen = hideGeneration
         noticeDismissTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            try? await Task.sleep(nanoseconds: holdNanos)
             guard let self = self, !Task.isCancelled, self.hideGeneration == currentGen else { return }
             self.hide(completion: nil)
         }
@@ -404,11 +446,11 @@ public final class FloatingHUDPanel: HUDPresenting {
         noticeDismissTask = nil
         liveTimerTask?.cancel()
         liveTimerTask = nil
-        stopQiShimmer()
 
         switch displayState {
         case .hidden:
             waveformView.stopAnimating()
+            lockedVisibleFrame = nil
             completion?()
             return
         case .hiding:
@@ -430,6 +472,7 @@ public final class FloatingHUDPanel: HUDPresenting {
             waveformView.stopAnimating()
             panel.orderOut(nil)
             displayState = .hidden
+            lockedVisibleFrame = nil
             flushHideCompletions()
             return
         }
@@ -452,7 +495,7 @@ public final class FloatingHUDPanel: HUDPresenting {
         }
 
         NSAnimationContext.runAnimationGroup({ context in
-            context.duration = reduceMotion ? 0.12 : Self.exitDuration
+            context.duration = reduceMotion ? AtelierTheme.Motion.reduced : Self.exitDuration
             context.timingFunction = CAMediaTimingFunction(name: .easeIn)
             panel.animator().alphaValue = 0.0
         }, completionHandler: { [weak self] in
@@ -464,47 +507,34 @@ public final class FloatingHUDPanel: HUDPresenting {
                 self.effectView.layer?.transform = CATransform3DIdentity
                 self.panel.alphaValue = 1.0
                 self.displayState = .hidden
+                self.lockedVisibleFrame = nil
                 self.flushHideCompletions()
             }
         })
     }
 
-    // MARK: - Xianxia Phase & Spiritual-Qi Shimmer
+    // MARK: - Phase & Timer Helpers
 
     private enum TimerDisplayMode {
         case recording
         case processing
     }
 
-    private func enterProcessingPhase(
-        badgeTitle: String,
-        dotColor: NSColor,
-        textColor: NSColor,
-        fillColor: NSColor,
-        borderColor: NSColor,
-        shimmerColor: NSColor
-    ) {
+    private func enterProcessingPhase(badgeTitle: String, dotColor: NSColor, textColor: NSColor) {
         liveTimerTask?.cancel()
         liveTimerTask = nil
         phaseStartTime = CFAbsoluteTimeGetCurrent()
         commandSelectedCharCount = nil
 
-        setBadge(
-            title: badgeTitle,
-            dotColor: dotColor,
-            textColor: textColor,
-            fillColor: fillColor,
-            borderColor: borderColor,
-            pulsing: true
-        )
+        setBadge(title: badgeTitle, dotColor: dotColor, textColor: textColor, pulsing: true)
         waveformView.setMode(.refining)
-        startQiShimmer(tint: shimmerColor, duration: 1.15)
 
         textLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 13.5, weight: .medium)
         textLabel.textColor = AtelierTheme.goldBright
         textLabel.stringValue = "0.0s"
-        animateWidthIfNeeded(for: "0.0s")
+        animateFrameIfNeeded(leftWidth: measuredLeftWidth(for: badgeTitle), rightWidth: measuredRightWidth(for: "0.0s"))
         startLiveTimer(mode: .processing)
+        announceVoiceOver(badgeTitle)
     }
 
     private func startLiveTimer(mode: TimerDisplayMode) {
@@ -539,14 +569,20 @@ public final class FloatingHUDPanel: HUDPresenting {
         let charsPart = String(format: L10n.t("hud_chars_fmt"), count)
         let label = String(format: "%@ · %02d:%04.1f", charsPart, mins, secs)
         textLabel.stringValue = label
-        animateWidthIfNeeded(for: label)
+        animateFrameIfNeeded(leftWidth: measuredLeftWidth(for: statusBadgeLabel.stringValue), rightWidth: measuredRightWidth(for: label))
     }
 
-    private func startQiShimmer(tint: NSColor, duration: CFTimeInterval) {
-        // Elemental aura now lives cleanly inside the center Five-Element (五行灵根) waveform bars.
+    private func announceVoiceOver(_ message: String) {
+        guard NSWorkspace.shared.isVoiceOverEnabled else { return }
+        NSAccessibility.post(
+            element: NSApp as Any,
+            notification: .announcementRequested,
+            userInfo: [
+                .announcement: message,
+                .priority: NSAccessibilityPriorityLevel.high.rawValue
+            ]
+        )
     }
-
-    private func stopQiShimmer() {}
 
     private func flushHideCompletions() {
         let callbacks = pendingHideCompletions
@@ -557,6 +593,7 @@ public final class FloatingHUDPanel: HUDPresenting {
     }
 
     private func presentWithSpringAnimation() {
+        let wasHiding = (displayState == .hiding)
         flushHideCompletions()
         applyAccessibilityMaterialIfNeeded()
         guard let layer = effectView.layer else {
@@ -567,26 +604,27 @@ public final class FloatingHUDPanel: HUDPresenting {
         }
 
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let currentTransform = wasHiding ? (layer.presentation()?.transform ?? layer.transform) : centeredScaleTransform(scale: 0.86, for: layer)
         layer.removeAllAnimations()
-        panel.alphaValue = 0.0
+        if !wasHiding {
+            panel.alphaValue = 0.0
+        }
         panel.orderFrontRegardless()
         displayState = .showing
 
         if reduceMotion {
             layer.transform = CATransform3DIdentity
             NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.12
+                context.duration = AtelierTheme.Motion.reduced
                 context.timingFunction = CAMediaTimingFunction(name: .easeOut)
                 panel.animator().alphaValue = 1.0
             }
             return
         }
 
-        let startTransform = centeredScaleTransform(scale: 0.86, for: layer)
-        layer.transform = startTransform
-
+        layer.transform = currentTransform
         let spring = CASpringAnimation(keyPath: "transform")
-        spring.fromValue = NSValue(caTransform3D: startTransform)
+        spring.fromValue = NSValue(caTransform3D: currentTransform)
         spring.toValue = NSValue(caTransform3D: CATransform3DIdentity)
         spring.mass = 0.65
         spring.stiffness = 460
@@ -621,50 +659,63 @@ public final class FloatingHUDPanel: HUDPresenting {
         }
     }
 
-    private func syncLayerFrames(width: CGFloat) {
+    private func layoutSubviews(width: CGFloat) {
+        let leftW = currentLeftWidth
+        let centerW = Self.baseSectionWidth
+        let rightW = max(Self.baseSectionWidth, width - leftW - centerW)
+
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         emeraldGradient.frame = CGRect(x: 0, y: 0, width: width, height: Self.panelHeight)
         CATransaction.commit()
+
+        statusBadgeView.frame = NSRect(x: 8, y: (Self.panelHeight - Self.badgeHeight) / 2.0, width: leftW - 14, height: Self.badgeHeight)
+        statusBadgeLabel.frame = NSRect(x: 18, y: 5, width: max(40, statusBadgeView.frame.width - 20), height: 18)
+        leftDividerView.frame = NSRect(x: leftW, y: 12, width: Self.dividerWidth, height: Self.panelHeight - 24)
+        waveformView.frame = NSRect(
+            x: leftW + (centerW - WaveformView.preferredSize.width) / 2.0,
+            y: (Self.panelHeight - WaveformView.preferredSize.height) / 2.0,
+            width: WaveformView.preferredSize.width,
+            height: WaveformView.preferredSize.height
+        )
+        rightDividerView.frame = NSRect(x: leftW + centerW, y: 12, width: Self.dividerWidth, height: Self.panelHeight - 24)
+        textLabel.frame = NSRect(x: leftW + centerW + 8, y: (Self.panelHeight - 20) / 2.0, width: max(40, rightW - 16), height: 20)
     }
 
-    private func setBadge(
-        title: String,
-        dotColor: NSColor,
-        textColor: NSColor,
-        fillColor: NSColor,
-        borderColor: NSColor,
-        pulsing: Bool
-    ) {
+    private func setBadge(title: String, dotColor: NSColor, textColor: NSColor, pulsing: Bool) {
         statusBadgeLabel.stringValue = title
         statusBadgeLabel.textColor = textColor
-        statusBadgeView.layer?.backgroundColor = NSColor.clear.cgColor
-        statusBadgeView.layer?.borderColor = NSColor.clear.cgColor
         setStatusDot(color: dotColor, pulsing: pulsing)
+    }
+
+    private func measuredLeftWidth(for title: String) -> CGFloat {
+        let font = statusBadgeLabel.font ?? NSFont.preferredFont(forTextStyle: .footnote)
+        let measured = ceil((title as NSString).size(withAttributes: [.font: font]).width) + 38
+        return max(Self.baseSectionWidth, min(Self.maxLeftWidth, measured))
     }
 
     private func measuredRightWidth(for text: String) -> CGFloat {
         let font = textLabel.font ?? NSFont.monospacedDigitSystemFont(ofSize: 13.5, weight: .medium)
-        let measured = ceil((text as NSString).size(withAttributes: [.font: font]).width) + 20
-        return max(Self.sectionWidth, min(Self.maxRightWidth, measured))
+        let measured = ceil((text as NSString).size(withAttributes: [.font: font]).width) + 22
+        return max(Self.baseSectionWidth, min(Self.maxRightWidth, measured))
     }
 
-    private func animateWidthIfNeeded(for text: String) {
-        let targetWidth = measuredRightWidth(for: text)
-        guard abs(targetWidth - currentRightWidth) > 2 else { return }
-        currentRightWidth = targetWidth
+    private func animateFrameIfNeeded(leftWidth: CGFloat, rightWidth: CGFloat) {
+        guard abs(leftWidth - currentLeftWidth) > 2 || abs(rightWidth - currentRightWidth) > 2 else { return }
+        currentLeftWidth = leftWidth
+        currentRightWidth = rightWidth
 
-        let targetFrame = centeredFrame(forRightWidth: targetWidth)
-        syncLayerFrames(width: targetFrame.width)
+        let targetFrame = centeredFrame(leftWidth: leftWidth, rightWidth: rightWidth)
+        layoutSubviews(width: targetFrame.width)
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = Self.resizeDuration
+            context.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? AtelierTheme.Motion.reduced : Self.resizeDuration
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             panel.animator().setFrame(targetFrame, display: true)
         }
     }
 
-    private static func totalWidth(forRightWidth rightWidth: CGFloat) -> CGFloat {
-        sectionWidth * 2.0 + rightWidth
+    private static func totalWidth(leftWidth: CGFloat, rightWidth: CGFloat) -> CGFloat {
+        leftWidth + baseSectionWidth + rightWidth
     }
 
     private func setStatusDot(color: NSColor, pulsing: Bool) {
@@ -678,7 +729,7 @@ public final class FloatingHUDPanel: HUDPresenting {
             let pulse = CABasicAnimation(keyPath: "opacity")
             pulse.fromValue = 1.0
             pulse.toValue = 0.30
-            pulse.duration = 0.65
+            pulse.duration = AtelierTheme.Motion.pulseCadence
             pulse.autoreverses = true
             pulse.repeatCount = .infinity
             pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -686,10 +737,9 @@ public final class FloatingHUDPanel: HUDPresenting {
         }
     }
 
-    private func centeredFrame(forRightWidth rightWidth: CGFloat) -> NSRect {
-        let width = Self.totalWidth(forRightWidth: rightWidth)
-        let screen = activeScreen()
-        let visibleFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+    private func centeredFrame(leftWidth: CGFloat, rightWidth: CGFloat) -> NSRect {
+        let width = Self.totalWidth(leftWidth: leftWidth, rightWidth: rightWidth)
+        let visibleFrame = lockedVisibleFrame ?? activeScreen()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         let x = round(visibleFrame.midX - width / 2.0)
         let y = round(visibleFrame.minY + Self.bottomMargin)
         return NSRect(x: x, y: y, width: width, height: Self.panelHeight)

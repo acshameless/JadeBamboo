@@ -18,6 +18,7 @@ public struct FnKeyStateMachine {
     public private(set) var isFnDown = false
     public private(set) var isToggleLocked = false
     public private(set) var fnComboTriggered = false
+    private var suppressedRegularKeyDown = false
     private var capsLockActiveAtFnDown = false
     private var lastTapDownTime: TimeInterval = 0
     private var lastTapUpTime: TimeInterval = 0
@@ -43,6 +44,7 @@ public struct FnKeyStateMachine {
     public mutating func setHotkey(_ newHotkey: PushToTalkKey, customHotkey: CustomHotkeyConfig? = nil) -> Action {
         hotkey = newHotkey
         self.customHotkey = customHotkey
+        suppressedRegularKeyDown = false
         if isFnDown || isToggleLocked {
             isFnDown = false
             isToggleLocked = false
@@ -53,6 +55,7 @@ public struct FnKeyStateMachine {
     }
 
     public mutating func handleTapDisabled() -> Action {
+        suppressedRegularKeyDown = false
         guard isFnDown || isToggleLocked else { return .none(suppressEvent: false) }
         isFnDown = false
         isToggleLocked = false
@@ -64,6 +67,7 @@ public struct FnKeyStateMachine {
         isToggleLocked = false
         isFnDown = false
         fnComboTriggered = false
+        suppressedRegularKeyDown = false
     }
 
     /// Handles a keyDown event. Supports custom non-modifier Push-to-Talk keys (e.g. F5, F13, Backtick)
@@ -78,9 +82,13 @@ public struct FnKeyStateMachine {
         guard !isSynthetic else { return .none(suppressEvent: false) }
 
         if isRegularKeyMode && keyCode == effectiveKeyCode {
-            guard !hasModifiers else { return .none(suppressEvent: false) }
-            if isAutoRepeat { return .none(suppressEvent: true) }
+            guard !hasModifiers else {
+                suppressedRegularKeyDown = false
+                return .none(suppressEvent: false)
+            }
+            if isAutoRepeat { return .none(suppressEvent: suppressedRegularKeyDown) }
 
+            suppressedRegularKeyDown = true
             if isToggleLocked {
                 isToggleLocked = false
                 isFnDown = false
@@ -118,6 +126,10 @@ public struct FnKeyStateMachine {
         guard !isSynthetic, isRegularKeyMode, keyCode == effectiveKeyCode else {
             return .none(suppressEvent: false)
         }
+        // Only suppress keyUp if we actually suppressed its matching keyDown (so Cmd+F5 never loses keyUp)
+        let shouldSuppress = suppressedRegularKeyDown
+        suppressedRegularKeyDown = false
+        guard shouldSuppress else { return .none(suppressEvent: false) }
         if isToggleLocked {
             isFnDown = false
             return .none(suppressEvent: true)
@@ -145,7 +157,9 @@ public struct FnKeyStateMachine {
         }
         let isTargetKey = (keyCode == effectiveKeyCode)
         let isCapsLockKey = (keyCode == Int64(kVK_CapsLock))
-        let suppress = hotkey.shouldSuppressFlagsChanged
+        let suppress = (hotkey == .custom)
+            ? (effectiveKeyCode == Int64(kVK_Function))
+            : hotkey.shouldSuppressFlagsChanged
 
         if isTargetKey {
             if fnFlagPresent && !hasOtherModifiers {
@@ -321,6 +335,20 @@ public final class FnKeyMonitor {
         return true
     }
 
+    public static var isSecureInputActive: Bool {
+        IsSecureEventInputEnabled()
+    }
+
+    /// Resets held/toggle-locked hotkey state on system sleep, screen lock, or fast-user-switch.
+    public func resetState() {
+        let action = stateMachine.handleTapDisabled()
+        if case .fnCancel = action {
+            DispatchQueue.main.async { [weak self] in
+                self?.onFnCancel?()
+            }
+        }
+    }
+
     public func stop() {
         if let tap = eventTap {
             CGEvent.tapEnable(tap: tap, enable: false)
@@ -360,12 +388,15 @@ public final class FnKeyMonitor {
             return Unmanaged.passUnretained(event)
         }
 
+        let ownPID = Int64(ProcessInfo.processInfo.processIdentifier)
         let action: FnKeyStateMachine.Action
         switch type {
         case .keyDown:
             let userData = event.getIntegerValueField(.eventSourceUserData)
             let sourcePID = event.getIntegerValueField(.eventSourceUnixProcessID)
-            let isSynthetic = (userData == VoiceInputEventMarker.syntheticEventTag) || (sourcePID != 0)
+            // Ignore ONLY our own synthetic events (tagged or posted by own PID) so legitimate key remappers
+            // like Karabiner-Elements / BetterTouchTool continue to work seamlessly.
+            let isSynthetic = (userData == VoiceInputEventMarker.syntheticEventTag) || (sourcePID == ownPID)
             let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
             if !isSynthetic && keyCode == Int64(kVK_Escape) && (stateMachine.isFnDown || stateMachine.isToggleLocked) {
                 stateMachine.unlockToggleIfNeeded()
@@ -398,7 +429,7 @@ public final class FnKeyMonitor {
         case .keyUp:
             let userData = event.getIntegerValueField(.eventSourceUserData)
             let sourcePID = event.getIntegerValueField(.eventSourceUnixProcessID)
-            let isSynthetic = (userData == VoiceInputEventMarker.syntheticEventTag) || (sourcePID != 0)
+            let isSynthetic = (userData == VoiceInputEventMarker.syntheticEventTag) || (sourcePID == ownPID)
             let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
             action = stateMachine.handleKeyUp(
                 keyCode: keyCode,
@@ -409,12 +440,23 @@ public final class FnKeyMonitor {
             let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
             let flags = event.flags
             let targetKey = stateMachine.hotkey
+            let effectiveKeyCode = (targetKey == .custom)
+                ? (stateMachine.customHotkey?.keyCode ?? targetKey.keyCode)
+                : targetKey.keyCode
             let targetModFlag = (targetKey == .custom)
                 ? (stateMachine.customHotkey?.modifierFlag ?? [])
                 : targetKey.modifierFlag
             let allMods: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate, .maskShift, .maskSecondaryFn]
             let otherModsMask = allMods.subtracting(targetModFlag)
-            let targetFlagPresent = !targetModFlag.isEmpty && flags.contains(targetModFlag)
+            // Use device-dependent left/right NX modifier bits when available so pressing Left+Right Option
+            // and releasing the target side still detects release accurately.
+            let targetFlagPresent: Bool
+            if let sideMask = CustomHotkeyConfig.deviceModifierMask(for: effectiveKeyCode),
+               (flags.rawValue & 0xFFFF) != 0 {
+                targetFlagPresent = !targetModFlag.isEmpty && flags.contains(targetModFlag) && ((flags.rawValue & sideMask) != 0)
+            } else {
+                targetFlagPresent = !targetModFlag.isEmpty && flags.contains(targetModFlag)
+            }
             let hasOtherModifiers = !flags.intersection(otherModsMask).isEmpty
             let capsLockActive = flags.contains(.maskAlphaShift)
             action = stateMachine.handleFlagsChanged(

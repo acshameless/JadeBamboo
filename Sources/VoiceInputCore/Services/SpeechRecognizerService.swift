@@ -12,13 +12,13 @@ public enum SpeechServiceError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .recognizerUnavailable(let locale):
-            return "Speech recognizer is unavailable for \(locale.identifier)."
+            return String(format: L10n.t("err_speech_unavailable_fmt"), locale.identifier)
         case .speechNotAuthorized:
-            return "Speech Recognition permission is not granted."
+            return L10n.t("err_speech_not_auth")
         case .microphoneNotAuthorized:
-            return "Microphone permission is not granted."
+            return L10n.t("err_mic_not_auth")
         case .audioEngineFailed(let error):
-            return "Audio engine failed: \(error.localizedDescription)"
+            return String(format: L10n.t("err_audio_start_fmt"), error.localizedDescription)
         }
     }
 }
@@ -205,12 +205,22 @@ public final class SpeechRecognizerService: SpeechRecognizing {
             request.shouldReportPartialResults = true
             request.addsPunctuation = true
             request.taskHint = .dictation
-            request.contextualStrings = [
+            if recognizer.supportsOnDeviceRecognition {
+                request.requiresOnDeviceRecognition = true
+            }
+            var contextual = [
                 "Python", "JSON", "Git", "GitHub", "Docker", "API", "LLM", "macOS", "iOS",
                 "Swift", "SwiftUI", "AppKit", "React", "TypeScript", "JavaScript", "Node",
                 "Claude", "Gemini", "DeepSeek", "OpenAI", "Whisper", "Ollama", "Cloudflare",
-                "Markdown", "VoiceInput", "Qwen3", "SenseVoice", "ModelScope"
-            ] + AppSettings.shared.customVocabularyTerms + PersonalVoiceProfileStore.shared.topLearnedTerms(limit: 20)
+                "Markdown", "JadeBamboo", "Qwen3", "SenseVoice", "ModelScope"
+            ]
+            // Only attach personal vocabulary / learned terms when recognizing strictly on-device
+            // or when the user has explicitly opted in to sharing personal voice profile terms.
+            if request.requiresOnDeviceRecognition || AppSettings.shared.sendVoiceProfileToLLM {
+                contextual.append(contentsOf: AppSettings.shared.customVocabularyTerms)
+                contextual.append(contentsOf: PersonalVoiceProfileStore.shared.topLearnedTerms(limit: 20))
+            }
+            request.contextualStrings = contextual
 
             let inputNode = engine.inputNode
             let recordingFormat = inputNode.outputFormat(forBus: 0)
@@ -274,9 +284,11 @@ public final class SpeechRecognizerService: SpeechRecognizing {
 
                     guard isCurrent else { return }
 
-                    DispatchQueue.main.async {
-                        guard self.isActiveSession(sessionID) else { return }
-                        self.onPartialResult?(sessionID, text)
+                    if !isFinal {
+                        DispatchQueue.main.async {
+                            guard self.isActiveSession(sessionID) else { return }
+                            self.onPartialResult?(sessionID, text)
+                        }
                     }
 
                     if let cont = contToResume, let outcome = outcome {

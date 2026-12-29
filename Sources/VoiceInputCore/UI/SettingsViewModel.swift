@@ -1,6 +1,8 @@
 import AppKit
 import Carbon
+import ServiceManagement
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Observable state bridge backing the native SwiftUI Atelier Settings window.
 /// Syncs bidirectionally with `AppSettings`, `LocalASRModelManager`, and macOS permission states.
@@ -23,32 +25,45 @@ public final class SettingsViewModel: ObservableObject {
         }
     }
 
-    /// Clean 3-category voice engine classification: On-Device, Cloud API, or LAN Node.
     public enum EngineCategory: Int, CaseIterable, Identifiable {
         case onDevice = 0
         case cloudAPI = 1
         case lanNode = 2
 
         public var id: Int { rawValue }
-        public var title: String {
-            switch self {
-            case .onDevice: return "On-Device"
-            case .cloudAPI: return "Cloud API"
-            case .lanNode: return "LAN Node"
-            }
-        }
-        public var subtitle: String {
-            switch self {
-            case .onDevice: return "本机离线"
-            case .cloudAPI: return "云端引擎"
-            case .lanNode: return "局域网节点"
+    }
+
+    public enum PreferencesSegment: Int, CaseIterable, Identifiable {
+        case trigger = 0
+        case profile = 1
+        case permissions = 2
+
+        public var id: Int { rawValue }
+    }
+
+    public enum InboxSegment: Int, CaseIterable, Identifiable {
+        case transcripts = 0
+        case clipboard = 1
+
+        public var id: Int { rawValue }
+    }
+
+    @Published public var selectedTab: SidebarTab = .speech {
+        didSet {
+            if selectedTab != oldValue {
+                stopRecordingCustomKey()
             }
         }
     }
-
-    @Published public var selectedTab: SidebarTab = .speech
     @Published public var selectedEngineCategory: EngineCategory = .onDevice
-    @Published public var preferencesSegment: Int = 0 // 0 = Trigger & Audio, 1 = Voice Profile, 2 = Permissions
+    @Published public var preferencesSegment: PreferencesSegment = .trigger {
+        didSet {
+            if preferencesSegment != oldValue {
+                stopRecordingCustomKey()
+            }
+        }
+    }
+    @Published public var settingsSearchQuery: String = ""
 
     // Shared settings state
     @Published public var uiLanguage: AppUILanguage = .defaultLanguage
@@ -58,6 +73,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var hotkey: PushToTalkKey = .fn
     @Published public var customHotkey: CustomHotkeyConfig? = nil
     @Published public var isRecordingCustomKey: Bool = false
+    @Published public var hotkeyRejectionMessage: String = ""
     @Published public var downloadSource: ModelDownloadSource = .defaultSource
     @Published public var updateStatus: UpdateCheckStatus = .idle
 
@@ -79,7 +95,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var cloudModel: String = "qwen3-asr-flash"
     @Published public var showCloudKey: Bool = false
 
-    // Dedicated LAN Node fields (local/RFC1918 OpenAI-compatible Whisper server — blank by default to prevent accidental LAN audio exfiltration, JD4-004)
+    // Dedicated LAN Node fields (blank by default to prevent accidental LAN audio exfiltration, JD4-004)
     @Published public var lanBaseURL: String = ""
     @Published public var lanAPIKey: String = ""
     @Published public var lanModel: String = "whisper-1"
@@ -103,29 +119,33 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var llmStatusMessage: String = ""
     @Published public var llmStatusIsError: Bool = false
     @Published public var llmStatusIsSuccess: Bool = false
+    @Published public var llmPromptTokensTotal: Int = 0
+    @Published public var llmCompletionTokensTotal: Int = 0
 
-    // General: Custom vocabulary, Local Voice Profile & Sound feedback
+    // General: Custom vocabulary, Local Voice Profile, Delivery & Privacy
     @Published public var customVocabulary: String = ""
     @Published public var soundFeedbackEnabled: Bool = true
     @Published public var autoPressEnter: Bool = false
     @Published public var smartPunctuationEnabled: Bool = true
+    @Published public var saveDictationHistory: Bool = true
+    @Published public var showDraftPadOnSuccess: Bool = false
     @Published public var captureSystemClipboardHistory: Bool = false
     @Published public var smartAppProfilesEnabled: Bool = true
-    @Published public var voiceIsolationEnabled: Bool = false
-    @Published public var provisionalPreviewEnabled: Bool = true
+    @Published public var launchAtLogin: Bool = false
     @Published public var historyLimit: Int = 100
     @Published public var accentProfile: AccentProfile = .standard
     @Published public var learnedTerms: [String] = []
     @Published public var learnedDictationCount: Int = 0
     @Published public var voiceprintFilterEnabled: Bool = false
     @Published public var voiceprintSamplesCount: Int = 0
+    @Published public var diagnosticsStatusMessage: String = ""
 
     // LAN ASR Discovery
     @Published public var discoveredLANNodes: [DiscoveredLANNode] = []
     @Published public var isScanningLAN: Bool = false
 
     // Transcript Inbox & Clipboard History
-    @Published public var inboxSegment: Int = 0 // 0 = Transcripts, 1 = Clipboard
+    @Published public var inboxSegment: InboxSegment = .transcripts
     @Published public var historyRecords: [DictationRecord] = []
     @Published public var clipboardRecords: [ClipboardRecord] = []
     @Published public var historySearch: String = ""
@@ -146,7 +166,18 @@ public final class SettingsViewModel: ObservableObject {
     private var settingsObserver: NSObjectProtocol?
     private var historyObserver: NSObjectProtocol?
     private var clipboardObserver: NSObjectProtocol?
+    private var voiceProfileObserver: NSObjectProtocol?
+    private var activeAppObserver: NSObjectProtocol?
+    private var lanObserverID: UUID?
     private var keyCaptureMonitor: Any?
+
+    // Snapshot of saved form fields for unsaved-edit dirty detection
+    private var savedCloudBaseURL = ""
+    private var savedCloudAPIKey = ""
+    private var savedCloudModel = ""
+    private var savedLLMBaseURL = ""
+    private var savedLLMAPIKey = ""
+    private var savedLLMModel = ""
 
     public var onSettingsChanged: (() -> Void)?
     public var onSelectHotkey: ((PushToTalkKey) -> Void)?
@@ -158,6 +189,18 @@ public final class SettingsViewModel: ObservableObject {
         LocalWhisperModel.find(id: selectedLocalModelID)
     }
 
+    public var allRequiredPermissionsGranted: Bool {
+        let speechOK = settings.isUsingNonAppleASR || speechGranted
+        return axGranted && micGranted && speechOK
+    }
+
+    public var hasUnsavedEndpointEdits: Bool {
+        let llmDirty = (llmBaseURL != savedLLMBaseURL || llmAPIKey != savedLLMAPIKey || llmModel != savedLLMModel)
+        let cloudDirty = (selectedEngineCategory == .cloudAPI &&
+                          (cloudBaseURL != savedCloudBaseURL || cloudAPIKey != savedCloudAPIKey || cloudModel != savedCloudModel))
+        return llmDirty || cloudDirty
+    }
+
     public func isLocalModelInstalled(_ model: LocalWhisperModel) -> Bool {
         installedLocalModelIDs.contains(model.id)
     }
@@ -167,6 +210,10 @@ public final class SettingsViewModel: ObservableObject {
             settings.localWhisperModelID == model.id &&
             isLocalModelInstalled(model) &&
             runtimeAvailable
+    }
+
+    private func t(_ key: String) -> String {
+        L10n.t(key, lang: uiLanguage)
     }
 
     public init(
@@ -211,7 +258,25 @@ public final class SettingsViewModel: ObservableObject {
                 self?.clipboardRecords = self?.clipboardStore.records ?? []
             }
         }
-        LANASRDiscoveryService.shared.onNodesUpdated = { [weak self] nodes in
+        voiceProfileObserver = NotificationCenter.default.addObserver(
+            forName: .voiceInputVoiceProfileDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.syncVoiceProfile()
+            }
+        }
+        activeAppObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.refreshPermissions()
+            }
+        }
+        lanObserverID = LANASRDiscoveryService.shared.addObserver { [weak self] nodes in
             Task { @MainActor [weak self] in
                 self?.discoveredLANNodes = nodes
             }
@@ -219,18 +284,13 @@ public final class SettingsViewModel: ObservableObject {
     }
 
     deinit {
-        if let observer = settingsObserver {
-            NotificationCenter.default.removeObserver(observer)
-        }
-        if let observer = historyObserver {
-            NotificationCenter.default.removeObserver(observer)
-        }
-        if let observer = clipboardObserver {
-            NotificationCenter.default.removeObserver(observer)
-        }
-        if let monitor = keyCaptureMonitor {
-            NSEvent.removeMonitor(monitor)
-        }
+        if let observer = settingsObserver { NotificationCenter.default.removeObserver(observer) }
+        if let observer = historyObserver { NotificationCenter.default.removeObserver(observer) }
+        if let observer = clipboardObserver { NotificationCenter.default.removeObserver(observer) }
+        if let observer = voiceProfileObserver { NotificationCenter.default.removeObserver(observer) }
+        if let observer = activeAppObserver { NotificationCenter.default.removeObserver(observer) }
+        if let id = lanObserverID { LANASRDiscoveryService.shared.removeObserver(id) }
+        if let monitor = keyCaptureMonitor { NSEvent.removeMonitor(monitor) }
     }
 
     public func reloadFromSettings() {
@@ -246,7 +306,6 @@ public final class SettingsViewModel: ObservableObject {
         refreshInstalledLocalModels()
         downloadingLocalModelID = localModelCatalog.first(where: { modelManager.isDownloading($0.id) })?.id
 
-        // Hydrate Cloud API vs LAN Node fields from saved ASR config
         let savedASRURL = settings.asrBaseURL
         let savedPreset = ASRProviderPreset.detect(from: savedASRURL)
         if savedPreset == .localWhisper {
@@ -259,8 +318,10 @@ public final class SettingsViewModel: ObservableObject {
             cloudAPIKey = settings.asrAPIKey
             cloudModel = settings.asrModel
         }
+        savedCloudBaseURL = cloudBaseURL
+        savedCloudAPIKey = cloudAPIKey
+        savedCloudModel = cloudModel
 
-        // Default engine category reflects currently active engine
         switch activeEngine {
         case .localWhisper, .localQwen3, .appleSpeech:
             selectedEngineCategory = .onDevice
@@ -269,7 +330,6 @@ public final class SettingsViewModel: ObservableObject {
         }
         qwen3RuntimeInstalled = LocalQwen3ASRService.isRuntimeInstalled
 
-        // LLM & General
         targetOutputLanguage = settings.targetOutputLanguage
         llmEnabled = settings.llmEnabled
         sendVoiceProfileToLLM = settings.sendVoiceProfileToLLM
@@ -277,22 +337,58 @@ public final class SettingsViewModel: ObservableObject {
         llmPreset = LLMProviderPreset.detect(from: llmBaseURL)
         llmAPIKey = settings.llmAPIKey
         llmModel = settings.llmModel
+        savedLLMBaseURL = llmBaseURL
+        savedLLMAPIKey = llmAPIKey
+        savedLLMModel = llmModel
+        llmPromptTokensTotal = settings.llmPromptTokensTotal
+        llmCompletionTokensTotal = settings.llmCompletionTokensTotal
+
         customVocabulary = settings.customVocabulary
         soundFeedbackEnabled = settings.soundFeedbackEnabled
         autoPressEnter = settings.autoPressEnter
         smartPunctuationEnabled = settings.smartPunctuationEnabled
+        saveDictationHistory = settings.saveDictationHistory
+        showDraftPadOnSuccess = settings.showDraftPadOnSuccess
         captureSystemClipboardHistory = settings.captureSystemClipboardHistory
         smartAppProfilesEnabled = settings.smartAppProfilesEnabled
-        voiceIsolationEnabled = settings.voiceIsolationEnabled
-        provisionalPreviewEnabled = settings.provisionalPreviewEnabled
+        launchAtLogin = (SMAppService.mainApp.status == .enabled)
         historyLimit = settings.historyLimit
+        syncVoiceProfile()
+        historyRecords = historyStore.records
+        clipboardRecords = clipboardStore.records
+    }
+
+    private func syncVoiceProfile() {
         accentProfile = PersonalVoiceProfileStore.shared.accent
-        learnedTerms = PersonalVoiceProfileStore.shared.topLearnedTerms(limit: 12)
+        learnedTerms = PersonalVoiceProfileStore.shared.topLearnedTerms(limit: 16)
         learnedDictationCount = PersonalVoiceProfileStore.shared.totalDictations
         voiceprintFilterEnabled = PersonalVoiceProfileStore.shared.voiceprintFilterEnabled
         voiceprintSamplesCount = PersonalVoiceProfileStore.shared.voiceprintSamplesCount
-        historyRecords = historyStore.records
-        clipboardRecords = clipboardStore.records
+    }
+
+    public func jumpToMatchingSetting() {
+        let q = settingsSearchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return }
+        if q.contains("qwen") || q.contains("whisper") || q.contains("lan") || q.contains("mirror") || q.contains("model") || q.contains("千问") || q.contains("局域网") || q.contains("模型") || q.contains("语种") {
+            selectedTab = .speech
+            if q.contains("lan") || q.contains("局域网") { selectedEngineCategory = .lanNode }
+            else if q.contains("cloud") || q.contains("groq") || q.contains("云端") { selectedEngineCategory = .cloudAPI }
+            else { selectedEngineCategory = .onDevice }
+        } else if q.contains("llm") || q.contains("ai") || q.contains("deepseek") || q.contains("openai") || q.contains("gemini") || q.contains("tab") || q.contains("润色") || q.contains("指令") {
+            selectedTab = .llm
+        } else if q.contains("history") || q.contains("inbox") || q.contains("clip") || q.contains("符笺") || q.contains("剪贴板") || q.contains("记录") {
+            selectedTab = .history
+            inboxSegment = (q.contains("clip") || q.contains("剪贴")) ? .clipboard : .transcripts
+        } else if q.contains("accent") || q.contains("vocab") || q.contains("voiceprint") || q.contains("口音") || q.contains("声纹") || q.contains("词库") {
+            selectedTab = .general
+            preferencesSegment = .profile
+        } else if q.contains("perm") || q.contains("update") || q.contains("diag") || q.contains("erase") || q.contains("权限") || q.contains("更新") || q.contains("诊断") || q.contains("清除") {
+            selectedTab = .general
+            preferencesSegment = .permissions
+        } else {
+            selectedTab = .general
+            preferencesSegment = .trigger
+        }
     }
 
     public var isLocalQwen3Active: Bool {
@@ -307,14 +403,14 @@ public final class SettingsViewModel: ObservableObject {
         qwen3RuntimeInstalled = true
         activeEngine = .localQwen3
         settings.asrEngine = .localQwen3
-        setASRStatus("Switched to Local Qwen3-ASR (Apple Silicon MLX).", isSuccess: true)
+        setASRStatus(t("status_qwen3_activated"), isSuccess: true)
     }
 
     public func installLocalQwen3Runtime() {
         guard !isInstallingQwen3 else { return }
         isInstallingQwen3 = true
         let source = downloadSource
-        setASRStatus("Installing isolated Apple Silicon MLX runtime for Qwen3-ASR…")
+        setASRStatus(t("status_qwen3_installing"))
         Task { [weak self] in
             guard let self else { return }
             do {
@@ -328,7 +424,7 @@ public final class SettingsViewModel: ObservableObject {
                 if qwen3RuntimeInstalled {
                     activeEngine = .localQwen3
                     settings.asrEngine = .localQwen3
-                    setASRStatus("Local Qwen3-ASR (MLX) installed and activated!", isSuccess: true)
+                    setASRStatus(t("status_qwen3_installed_active"), isSuccess: true)
                 }
             } catch {
                 isInstallingQwen3 = false
@@ -352,13 +448,14 @@ public final class SettingsViewModel: ObservableObject {
         PersonalVoiceProfileStore.shared.voiceprintFilterEnabled = enabled
     }
 
+    public func removeLearnedTerm(_ term: String) {
+        PersonalVoiceProfileStore.shared.removeLearnedTerm(term)
+        syncVoiceProfile()
+    }
+
     public func resetLocalVoiceProfile() {
         PersonalVoiceProfileStore.shared.reset()
-        accentProfile = .standard
-        learnedTerms = []
-        learnedDictationCount = 0
-        voiceprintFilterEnabled = false
-        voiceprintSamplesCount = 0
+        syncVoiceProfile()
     }
 
     public func saveCustomVocabulary(_ value: String) {
@@ -381,6 +478,16 @@ public final class SettingsViewModel: ObservableObject {
         settings.smartPunctuationEnabled = enabled
     }
 
+    public func setSaveDictationHistory(_ enabled: Bool) {
+        saveDictationHistory = enabled
+        settings.saveDictationHistory = enabled
+    }
+
+    public func setShowDraftPadOnSuccess(_ enabled: Bool) {
+        showDraftPadOnSuccess = enabled
+        settings.showDraftPadOnSuccess = enabled
+    }
+
     public func setCaptureSystemClipboardHistory(_ enabled: Bool) {
         captureSystemClipboardHistory = enabled
         settings.captureSystemClipboardHistory = enabled
@@ -396,14 +503,18 @@ public final class SettingsViewModel: ObservableObject {
         settings.smartAppProfilesEnabled = enabled
     }
 
-    public func setVoiceIsolation(_ enabled: Bool) {
-        voiceIsolationEnabled = enabled
-        settings.voiceIsolationEnabled = enabled
-    }
-
-    public func setProvisionalPreview(_ enabled: Bool) {
-        provisionalPreviewEnabled = enabled
-        settings.provisionalPreviewEnabled = enabled
+    public func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            launchAtLogin = (SMAppService.mainApp.status == .enabled)
+        } catch {
+            launchAtLogin = (SMAppService.mainApp.status == .enabled)
+            diagnosticsStatusMessage = error.localizedDescription
+        }
     }
 
     public func setHistoryLimit(_ limit: Int) {
@@ -431,6 +542,43 @@ public final class SettingsViewModel: ObservableObject {
         NSWorkspace.shared.open(url)
     }
 
+    public func copyRedactedDiagnostics() {
+        let summary = AppLogger.diagnosticSummary(
+            axGranted: axGranted,
+            micGranted: micGranted,
+            speechGranted: speechGranted,
+            activeEngine: activeEngineBadgeText,
+            hotkey: hotkey.shortLabel
+        )
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(summary, forType: .string)
+        diagnosticsStatusMessage = t("status_diag_copied")
+    }
+
+    public func exportDictationHistory() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json, .plainText]
+        panel.nameFieldStringValue = "JadeBamboo-Transcripts.json"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            if url.pathExtension.lowercased() == "md" || url.pathExtension.lowercased() == "txt" {
+                try historyStore.exportMarkdown().write(to: url, atomically: true, encoding: .utf8)
+            } else {
+                let data = try historyStore.exportJSON()
+                try data.write(to: url, options: .atomic)
+            }
+            diagnosticsStatusMessage = String(format: t("status_exported_fmt"), url.lastPathComponent)
+        } catch {
+            diagnosticsStatusMessage = error.localizedDescription
+        }
+    }
+
+    public func eraseAllLocalData() {
+        settings.eraseAllLocalData()
+        reloadFromSettings()
+        diagnosticsStatusMessage = t("status_erased_all")
+    }
+
     private func refreshInstalledLocalModels() {
         installedLocalModelIDs = Set(localModelCatalog.filter { modelManager.isInstalled($0) }.map(\.id))
     }
@@ -439,7 +587,8 @@ public final class SettingsViewModel: ObservableObject {
         isScanningLAN = true
         LANASRDiscoveryService.shared.startScanning()
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 3_500_000_000)
+            try? await Task.sleep(nanoseconds: 4_500_000_000)
+            LANASRDiscoveryService.shared.stopScanning()
             self?.isScanningLAN = false
         }
     }
@@ -448,7 +597,7 @@ public final class SettingsViewModel: ObservableObject {
         lanBaseURL = node.baseURL
         if lanAPIKey.isEmpty { lanAPIKey = "lan" }
         if lanModel.isEmpty { lanModel = "whisper-1" }
-        setASRStatus("Selected LAN node \(node.name) (\(node.baseURL))", isSuccess: true)
+        setASRStatus(String(format: t("status_lan_selected_fmt"), node.name, node.baseURL), isSuccess: true)
     }
 
     public var filteredClipboardHistory: [ClipboardRecord] {
@@ -515,18 +664,21 @@ public final class SettingsViewModel: ObservableObject {
         uiLanguage = settings.uiLanguage
         activeEngine = settings.asrEngine
         language = settings.language
+        targetOutputLanguage = settings.targetOutputLanguage
         hotkey = settings.pushToTalkKey
         customHotkey = settings.customHotkey
         downloadSource = settings.modelDownloadSource
         llmEnabled = settings.llmEnabled
         sendVoiceProfileToLLM = settings.sendVoiceProfileToLLM
+        saveDictationHistory = settings.saveDictationHistory
+        showDraftPadOnSuccess = settings.showDraftPadOnSuccess
+        llmPromptTokensTotal = settings.llmPromptTokensTotal
+        llmCompletionTokensTotal = settings.llmCompletionTokensTotal
         runtimeAvailable = LocalASRModelManager.isRuntimeAvailable
         selectedLocalModelID = settings.localWhisperModelID
         refreshInstalledLocalModels()
         historyLimit = settings.historyLimit
-        voiceprintFilterEnabled = PersonalVoiceProfileStore.shared.voiceprintFilterEnabled
-        voiceprintSamplesCount = PersonalVoiceProfileStore.shared.voiceprintSamplesCount
-        learnedDictationCount = PersonalVoiceProfileStore.shared.totalDictations
+        syncVoiceProfile()
         refreshPermissions()
     }
 
@@ -540,22 +692,18 @@ public final class SettingsViewModel: ObservableObject {
     public var activeEngineBadgeText: String {
         switch activeEngine {
         case .appleSpeech:
-            return L10n.t("eng_apple", lang: uiLanguage)
+            return t("eng_apple")
         case .localQwen3:
-            return qwen3RuntimeInstalled
-                ? L10n.t("eng_local_qwen3", lang: uiLanguage)
-                : L10n.t("eng_apple", lang: uiLanguage)
+            return qwen3RuntimeInstalled ? t("eng_local_qwen3") : t("eng_apple")
         case .localWhisper:
-            return isLocalWhisperActive
-                ? L10n.t("eng_whisper", lang: uiLanguage)
-                : L10n.t("eng_apple", lang: uiLanguage)
+            return isLocalWhisperActive ? t("eng_whisper") : t("eng_apple")
         case .whisperAPI:
             let preset = ASRProviderPreset.detect(from: settings.asrBaseURL)
-            if preset == .dashScope { return L10n.t("eng_qwen", lang: uiLanguage) }
-            if preset == .siliconFlow { return L10n.t("eng_sensevoice", lang: uiLanguage) }
-            if preset == .groq { return L10n.t("eng_groq", lang: uiLanguage) }
-            if preset == .localWhisper { return L10n.t("eng_lan", lang: uiLanguage) }
-            return L10n.t("eng_cloud", lang: uiLanguage)
+            if preset == .dashScope { return t("eng_qwen") }
+            if preset == .siliconFlow { return t("eng_sensevoice") }
+            if preset == .groq { return t("eng_groq") }
+            if preset == .localWhisper { return t("eng_lan") }
+            return t("eng_cloud")
         }
     }
 
@@ -582,12 +730,13 @@ public final class SettingsViewModel: ObservableObject {
     public func selectLanguage(_ lang: RecognitionLanguage) {
         language = lang
         settings.language = lang
-        setASRStatus("Language set to \(lang.displayName)", isSuccess: true)
+        setASRStatus(String(format: t("status_lang_set_fmt"), lang.displayName), isSuccess: true)
         onSettingsChanged?()
     }
 
     public func selectHotkey(_ key: PushToTalkKey) {
         stopRecordingCustomKey()
+        hotkeyRejectionMessage = ""
         hotkey = key
         settings.pushToTalkKey = key
         onSelectHotkey?(key)
@@ -599,6 +748,7 @@ public final class SettingsViewModel: ObservableObject {
             stopRecordingCustomKey()
             return
         }
+        hotkeyRejectionMessage = ""
         isRecordingCustomKey = true
         keyCaptureMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
             guard let self = self else { return event }
@@ -623,15 +773,28 @@ public final class SettingsViewModel: ObservableObject {
                     default: return []
                     }
                 }()
-                // Trigger only on key-down (flag becoming active)
                 guard event.modifierFlags.contains(nsFlag) else { return nil }
+                // Route Fn directly to built-in .fn so Fn-specific emoji/dictation suppression stays consistent
+                if code == Int64(kVK_Function) {
+                    Task { @MainActor [weak self] in self?.selectHotkey(.fn) }
+                    return nil
+                }
                 let label = CustomHotkeyConfig.keyLabel(for: code)
                 let cfg = CustomHotkeyConfig(keyCode: code, isModifier: true, modifierFlagRaw: modFlag.rawValue, label: label)
                 Task { @MainActor [weak self] in self?.applyRecordedCustomHotkey(cfg) }
                 return nil
             }
 
-            // Regular or function key (F1-F20, Backtick, etc.)
+            // Reject dangerous regular typing keys (letters, numbers, Space, Return, Tab, Delete)
+            if CustomHotkeyConfig.isDangerousCustomKey(code) {
+                Task { @MainActor [weak self] in
+                    guard let self = self else { return }
+                    self.stopRecordingCustomKey()
+                    self.hotkeyRejectionMessage = self.t("status_hotkey_rejected")
+                }
+                return nil
+            }
+
             let label = CustomHotkeyConfig.keyLabel(for: code, characters: event.charactersIgnoringModifiers)
             let cfg = CustomHotkeyConfig(keyCode: code, isModifier: false, modifierFlagRaw: 0, label: label)
             Task { @MainActor [weak self] in self?.applyRecordedCustomHotkey(cfg) }
@@ -649,6 +812,7 @@ public final class SettingsViewModel: ObservableObject {
 
     private func applyRecordedCustomHotkey(_ cfg: CustomHotkeyConfig) {
         stopRecordingCustomKey()
+        hotkeyRejectionMessage = ""
         customHotkey = cfg
         settings.customHotkey = cfg
         hotkey = .custom
@@ -665,7 +829,7 @@ public final class SettingsViewModel: ObservableObject {
     public func switchToAppleSpeech() {
         settings.asrEngine = .appleSpeech
         activeEngine = .appleSpeech
-        setASRStatus("Switched to Apple Speech (Built-in).", isSuccess: true)
+        setASRStatus(t("status_apple_activated"), isSuccess: true)
         onSettingsChanged?()
     }
 
@@ -681,18 +845,14 @@ public final class SettingsViewModel: ObservableObject {
     }
 
     public func testCloudASR() {
-        let config = ASRConfiguration(
-            baseURL: cloudBaseURL,
-            apiKey: cloudAPIKey,
-            model: cloudModel
-        )
+        let config = ASRConfiguration(baseURL: cloudBaseURL, apiKey: cloudAPIKey, model: cloudModel)
         runASRTest(config: config)
     }
 
     public func saveAndActivateCloudASR() {
         let key = cloudAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty else {
-            setASRStatus("Please paste your API Key.", isError: true)
+            setASRStatus(t("err_asr_missing_key"), isError: true)
             return
         }
         do {
@@ -702,8 +862,11 @@ public final class SettingsViewModel: ObservableObject {
                 apiKey: key,
                 model: cloudModel
             )
+            savedCloudBaseURL = cloudBaseURL
+            savedCloudAPIKey = key
+            savedCloudModel = cloudModel
             activeEngine = .whisperAPI
-            setASRStatus("Cloud ASR (\(cloudModel)) is now active!", isSuccess: true)
+            setASRStatus(String(format: t("status_cloud_active_fmt"), cloudModel), isSuccess: true)
             onSettingsChanged?()
         } catch {
             setASRStatus(error.localizedDescription, isError: true)
@@ -712,11 +875,7 @@ public final class SettingsViewModel: ObservableObject {
 
     public func testLANASR() {
         let key = lanAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "lan" : lanAPIKey
-        let config = ASRConfiguration(
-            baseURL: lanBaseURL,
-            apiKey: key,
-            model: lanModel
-        )
+        let config = ASRConfiguration(baseURL: lanBaseURL, apiKey: key, model: lanModel)
         runASRTest(config: config)
     }
 
@@ -730,19 +889,19 @@ public final class SettingsViewModel: ObservableObject {
                 model: lanModel
             )
             activeEngine = .whisperAPI
-            setASRStatus("LAN Node (\(lanBaseURL)) is now active!", isSuccess: true)
+            setASRStatus(String(format: t("status_lan_active_fmt"), lanBaseURL), isSuccess: true)
             onSettingsChanged?()
         } catch {
             setASRStatus(error.localizedDescription, isError: true)
         }
     }
 
-    // MARK: - Actions: Card #2 Local Whisper
+    // MARK: - Actions: Local Whisper
 
     public func installLocalRuntime() {
         guard !isInstallingRuntime else { return }
         isInstallingRuntime = true
-        setASRStatus("Installing whisper.cpp Metal runtime via Homebrew…")
+        setASRStatus(t("status_brew_installing"))
         LocalASRModelManager.installRuntimeViaHomebrew { [weak self] result in
             Task { @MainActor [weak self] in
                 guard let self = self else { return }
@@ -750,7 +909,7 @@ public final class SettingsViewModel: ObservableObject {
                 self.runtimeAvailable = LocalASRModelManager.isRuntimeAvailable
                 switch result {
                 case .success:
-                    self.setASRStatus("whisper.cpp Metal runtime ready!", isSuccess: true)
+                    self.setASRStatus(self.t("status_brew_ready"), isSuccess: true)
                 case .failure(let err):
                     self.setASRStatus(err.localizedDescription, isError: true)
                 }
@@ -762,18 +921,18 @@ public final class SettingsViewModel: ObservableObject {
     public func activateLocalWhisper(model: LocalWhisperModel? = nil) {
         let target = model ?? selectedLocalModel
         guard runtimeAvailable else {
-            setASRStatus("Install the whisper.cpp Metal runtime first.", isError: true)
+            setASRStatus(t("status_install_runtime_first"), isError: true)
             return
         }
         guard isLocalModelInstalled(target) else {
-            setASRStatus("Download \(target.displayName) first.", isError: true)
+            setASRStatus(String(format: t("status_download_model_first_fmt"), target.displayName), isError: true)
             return
         }
         selectedLocalModelID = target.id
         settings.localWhisperModelID = target.id
         settings.asrEngine = .localWhisper
         activeEngine = .localWhisper
-        setASRStatus("\(target.displayName) (On-Device Metal) is now active!", isSuccess: true)
+        setASRStatus(String(format: t("status_whisper_active_fmt"), target.displayName), isSuccess: true)
         onSettingsChanged?()
     }
 
@@ -784,7 +943,7 @@ public final class SettingsViewModel: ObservableObject {
             downloadingLocalModelID = nil
             downloadProgress = 0
             downloadStatusText = ""
-            setASRStatus("Download cancelled.")
+            setASRStatus(t("status_download_cancelled"))
             return
         }
 
@@ -794,8 +953,8 @@ public final class SettingsViewModel: ObservableObject {
         selectedLocalModelID = target.id
         downloadingLocalModelID = target.id
         downloadProgress = 0
-        downloadStatusText = "Connecting to \(downloadSource.displayName)…"
-        setASRStatus("Downloading \(target.displayName) (\(target.sizeDescription))…")
+        downloadStatusText = String(format: t("status_connecting_fmt"), downloadSource.displayName)
+        setASRStatus(String(format: t("status_downloading_fmt"), target.displayName, target.sizeDescription))
 
         modelManager.download(
             model: target,
@@ -820,14 +979,14 @@ public final class SettingsViewModel: ObservableObject {
                         if self.runtimeAvailable {
                             self.settings.asrEngine = .localWhisper
                             self.activeEngine = .localWhisper
-                            self.setASRStatus("Downloaded & activated \(target.displayName)!", isSuccess: true)
+                            self.setASRStatus(String(format: self.t("status_downloaded_active_fmt"), target.displayName), isSuccess: true)
                         } else {
-                            self.setASRStatus("Model downloaded! Install runtime to activate.", isSuccess: true)
+                            self.setASRStatus(self.t("status_downloaded_need_rt"), isSuccess: true)
                         }
                         self.onSettingsChanged?()
                     case .failure(let error):
                         self.downloadStatusText = ""
-                        self.setASRStatus("Download failed: \(error.localizedDescription)", isError: true)
+                        self.setASRStatus(String(format: self.t("status_download_failed_fmt"), error.localizedDescription), isError: true)
                     }
                 }
             }
@@ -848,7 +1007,7 @@ public final class SettingsViewModel: ObservableObject {
                     activeEngine = .appleSpeech
                 }
             }
-            setASRStatus("Removed \(target.displayName).")
+            setASRStatus(String(format: t("status_model_removed_fmt"), target.displayName))
             onSettingsChanged?()
         } catch {
             setASRStatus(error.localizedDescription, isError: true)
@@ -858,13 +1017,13 @@ public final class SettingsViewModel: ObservableObject {
     private func runASRTest(config: ASRConfiguration) {
         guard !isTestingASR else { return }
         isTestingASR = true
-        setASRStatus("Testing ASR endpoint…")
+        setASRStatus(t("status_testing_asr"))
         Task { @MainActor [weak self] in
             guard let self = self else { return }
             defer { self.isTestingASR = false }
             do {
                 let res = try await self.whisperTester.testConnection(configuration: config)
-                self.setASRStatus("Connected: \(res)", isSuccess: true)
+                self.setASRStatus(String(format: self.t("status_connected_fmt"), res), isSuccess: true)
             } catch {
                 self.setASRStatus(error.localizedDescription, isError: true)
             }
@@ -885,11 +1044,14 @@ public final class SettingsViewModel: ObservableObject {
                 let key = llmAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
                 if key.isEmpty {
                     llmEnabled = false
-                    setLLMStatus("Paste an API Key first to enable LLM Refinement.", isError: true)
+                    setLLMStatus(t("status_llm_need_key"), isError: true)
                     return
                 }
                 do {
                     try settings.saveLLMConfiguration(baseURL: llmBaseURL, apiKey: key, model: llmModel)
+                    savedLLMBaseURL = llmBaseURL
+                    savedLLMAPIKey = key
+                    savedLLMModel = llmModel
                 } catch {
                     llmEnabled = false
                     setLLMStatus(error.localizedDescription, isError: true)
@@ -898,11 +1060,11 @@ public final class SettingsViewModel: ObservableObject {
             }
             settings.llmEnabled = true
             llmEnabled = true
-            setLLMStatus("LLM Refinement enabled.", isSuccess: true)
+            setLLMStatus(t("status_llm_enabled"), isSuccess: true)
         } else {
             settings.llmEnabled = false
             llmEnabled = false
-            setLLMStatus("LLM Refinement disabled.")
+            setLLMStatus(t("status_llm_disabled"))
         }
         onSettingsChanged?()
     }
@@ -922,14 +1084,14 @@ public final class SettingsViewModel: ObservableObject {
     public func testLLMConnection() {
         guard !isTestingLLM else { return }
         isTestingLLM = true
-        setLLMStatus("Testing LLM connection…")
+        setLLMStatus(t("status_testing_llm"))
         let config = LLMConfiguration(baseURL: llmBaseURL, apiKey: llmAPIKey, model: llmModel)
         Task { @MainActor [weak self] in
             guard let self = self else { return }
             defer { self.isTestingLLM = false }
             do {
                 let output = try await self.refiner.testConnection(configuration: config)
-                self.setLLMStatus("Connected! Sample: \(output)", isSuccess: true)
+                self.setLLMStatus(String(format: self.t("status_llm_connected_fmt"), output), isSuccess: true)
             } catch {
                 self.setLLMStatus(error.localizedDescription, isError: true)
             }
@@ -939,13 +1101,16 @@ public final class SettingsViewModel: ObservableObject {
     public func saveLLMSettings() {
         do {
             try settings.saveLLMConfiguration(baseURL: llmBaseURL, apiKey: llmAPIKey, model: llmModel)
+            savedLLMBaseURL = llmBaseURL
+            savedLLMAPIKey = llmAPIKey
+            savedLLMModel = llmModel
             let shouldEnable = llmEnabled && settings.isLLMConfigured
             settings.llmEnabled = shouldEnable
             llmEnabled = shouldEnable
             if settings.llmAPIKey.isEmpty {
-                setLLMStatus("Saved (API Key removed from Keychain).", isSuccess: true)
+                setLLMStatus(t("status_llm_saved_cleared"), isSuccess: true)
             } else {
-                setLLMStatus("LLM settings saved.", isSuccess: true)
+                setLLMStatus(t("status_llm_saved"), isSuccess: true)
             }
             onSettingsChanged?()
         } catch {

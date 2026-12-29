@@ -8,12 +8,12 @@ public enum KeychainError: LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .encodingFailed:
-            return "Failed to encode secret as UTF-8."
+            return L10n.t("err_keychain_encoding")
         case .osStatus(let status):
             if let message = SecCopyErrorMessageString(status, nil) as String? {
-                return "Keychain error (\(status)): \(message)"
+                return String(format: L10n.t("err_keychain_osstatus"), status, message)
             }
-            return "Keychain error (OSStatus \(status))."
+            return String(format: L10n.t("err_keychain_osstatus_short"), status)
         }
     }
 }
@@ -24,12 +24,38 @@ public protocol SecretStoring: Sendable {
     func deleteSecret(account: String) -> Result<Void, KeychainError>
 }
 
-/// Keychain-backed secret storage using kSecAttrAccessibleWhenUnlockedThisDeviceOnly.
-public final class KeychainSecretStore: SecretStoring, @unchecked Sendable {
-    private let service: String
+/// Testable seam over macOS Security.framework SecItem* functions (REL-P1-25).
+public protocol SecItemClient: Sendable {
+    func copyMatching(_ query: CFDictionary, _ result: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus
+    func update(_ query: CFDictionary, _ attributesToUpdate: CFDictionary) -> OSStatus
+    func add(_ attributes: CFDictionary, _ result: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus
+    func delete(_ query: CFDictionary) -> OSStatus
+}
 
-    public init(service: String = "com.voiceinput.app") {
+public struct SystemSecItemClient: SecItemClient {
+    public init() {}
+    public func copyMatching(_ query: CFDictionary, _ result: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus {
+        SecItemCopyMatching(query, result)
+    }
+    public func update(_ query: CFDictionary, _ attributesToUpdate: CFDictionary) -> OSStatus {
+        SecItemUpdate(query, attributesToUpdate)
+    }
+    public func add(_ attributes: CFDictionary, _ result: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus {
+        SecItemAdd(attributes, result)
+    }
+    public func delete(_ query: CFDictionary) -> OSStatus {
+        SecItemDelete(query)
+    }
+}
+
+/// Keychain-backed secret storage using kSecAttrAccessibleWhenUnlockedThisDeviceOnly.
+public final class KeychainSecretStore: SecretStoring, Sendable {
+    private let service: String
+    private let client: SecItemClient
+
+    public init(service: String = "com.voiceinput.app", client: SecItemClient = SystemSecItemClient()) {
         self.service = service
+        self.client = client
     }
 
     public func readSecret(account: String) -> Result<String?, KeychainError> {
@@ -42,7 +68,7 @@ public final class KeychainSecretStore: SecretStoring, @unchecked Sendable {
         ]
 
         var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        let status = client.copyMatching(query as CFDictionary, &item)
         if status == errSecItemNotFound {
             return .success(nil)
         }
@@ -72,7 +98,7 @@ public final class KeychainSecretStore: SecretStoring, @unchecked Sendable {
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         ]
 
-        let updateStatus = SecItemUpdate(query as CFDictionary, attributesToUpdate as CFDictionary)
+        let updateStatus = client.update(query as CFDictionary, attributesToUpdate as CFDictionary)
         if updateStatus == errSecSuccess {
             return .success(())
         }
@@ -86,9 +112,17 @@ public final class KeychainSecretStore: SecretStoring, @unchecked Sendable {
         addQuery[kSecValueData as String] = data
         addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
 
-        let addStatus = SecItemAdd(addQuery as CFDictionary, nil)
+        let addStatus = client.add(addQuery as CFDictionary, nil)
         if addStatus == errSecSuccess {
             return .success(())
+        }
+        // I6-FILE-P3-02: Retry SecItemUpdate once if a concurrent writer created the item in between.
+        if addStatus == errSecDuplicateItem {
+            let retryStatus = client.update(query as CFDictionary, attributesToUpdate as CFDictionary)
+            if retryStatus == errSecSuccess {
+                return .success(())
+            }
+            return .failure(.osStatus(retryStatus))
         }
         return .failure(.osStatus(addStatus))
     }
@@ -99,7 +133,7 @@ public final class KeychainSecretStore: SecretStoring, @unchecked Sendable {
             kSecAttrService as String: service,
             kSecAttrAccount as String: account
         ]
-        let status = SecItemDelete(query as CFDictionary)
+        let status = client.delete(query as CFDictionary)
         if status == errSecSuccess || status == errSecItemNotFound {
             return .success(())
         }

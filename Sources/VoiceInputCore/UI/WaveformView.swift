@@ -37,7 +37,7 @@ public struct WaveformEnvelope {
     }
 }
 
-/// 44×32px 5-bar real-time audio RMS waveform view.
+/// 72×32px 5-bar real-time audio RMS bamboo waveform view.
 public final class WaveformView: NSView {
     public enum Mode {
         case recording
@@ -46,14 +46,31 @@ public final class WaveformView: NSView {
 
     public static let preferredSize = NSSize(width: 72, height: 32)
 
-    /// 源自首页墨玉烫金青竹符箓主图的五柱真实纹路（运行时从 Bundle/Resources/Bars/bar_1..5.png 加载；测试环境回退鎏金渐变）
+    /// Five-pillar embossed golden bamboo slices cached once per process; falls back to gold gradient in unit tests.
     private static let goldIvoryTop = NSColor(srgbRed: 248/255, green: 238/255, blue: 210/255, alpha: 1.0)
     private static let goldIvoryMid = NSColor(srgbRed: 229/255, green: 200/255, blue: 129/255, alpha: 1.0)
     private static let goldIvoryBot = NSColor(srgbRed: 184/255, green: 145/255, blue: 70/255, alpha: 1.0)
     private static let goldBorder   = NSColor(srgbRed: 235/255, green: 207/255, blue: 140/255, alpha: 0.95)
 
+    private static let cachedHeroBarImages: [Int: CGImage] = {
+        var result: [Int: CGImage] = [:]
+        for idx in 1...5 {
+            let name = "bar_\(idx)"
+            let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Bars")
+                ?? Bundle.main.url(forResource: name, withExtension: "png")
+            if let url, let img = NSImage(contentsOf: url) {
+                var rect = CGRect(origin: .zero, size: img.size)
+                if let cg = img.cgImage(forProposedRect: &rect, context: nil, hints: nil) {
+                    result[idx] = cg
+                }
+            }
+        }
+        return result
+    }()
+
     private var envelope = WaveformEnvelope()
     private var currentInputRMS: Double = 0.0
+    private var isClipping = false
     private var mode: Mode = .recording
     private var displayTimer: Timer?
     private var barLayers: [CALayer] = []
@@ -81,6 +98,21 @@ public final class WaveformView: NSView {
         Self.preferredSize
     }
 
+    public override func layout() {
+        super.layout()
+        let totalWidth = CGFloat(barCount) * barWidth + CGFloat(barCount - 1) * barSpacing
+        let startX = (bounds.width - totalWidth) / 2.0
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (i, bar) in barLayers.enumerated() {
+            let x = startX + CGFloat(i) * (barWidth + barSpacing)
+            let h = bar.frame.height > 0 ? bar.frame.height : minBarHeight
+            let y = (bounds.height - h) / 2.0
+            bar.frame = CGRect(x: x, y: y, width: barWidth, height: h)
+        }
+        CATransaction.commit()
+    }
+
     public override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         updateBarColors(alpha: currentAlpha)
@@ -90,15 +122,17 @@ public final class WaveformView: NSView {
         wantsLayer = true
         layer?.masksToBounds = false
 
+        let w = bounds.width > 0 ? bounds.width : Self.preferredSize.width
+        let h = bounds.height > 0 ? bounds.height : Self.preferredSize.height
         let totalWidth = CGFloat(barCount) * barWidth + CGFloat(barCount - 1) * barSpacing
-        let startX = (Self.preferredSize.width - totalWidth) / 2.0
+        let startX = (w - totalWidth) / 2.0
 
         for i in 0..<barCount {
             let x = startX + CGFloat(i) * (barWidth + barSpacing)
-            let y = (Self.preferredSize.height - minBarHeight) / 2.0
+            let y = (h - minBarHeight) / 2.0
             let frame = CGRect(x: x, y: y, width: barWidth, height: minBarHeight)
 
-            if let cgImg = Self.loadHeroBarCGImage(index: i + 1) {
+            if let cgImg = Self.cachedHeroBarImages[i + 1] {
                 let bar = CALayer()
                 bar.frame = frame
                 bar.contents = cgImg
@@ -129,19 +163,15 @@ public final class WaveformView: NSView {
         updateBarColors(alpha: currentAlpha)
     }
 
-    private static func loadHeroBarCGImage(index: Int) -> CGImage? {
-        let name = "bar_\(index)"
-        let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Bars")
-            ?? Bundle.main.url(forResource: name, withExtension: "png")
-        guard let url, let img = NSImage(contentsOf: url) else { return nil }
-        var rect = CGRect(origin: .zero, size: img.size)
-        return img.cgImage(forProposedRect: &rect, context: nil, hints: nil)
+    public func setClipping(_ clipping: Bool) {
+        isClipping = clipping
     }
 
     public func startAnimating() {
         stopAnimating()
         mode = .recording
         currentInputRMS = 0.0
+        isClipping = false
         envelope.reset()
         refiningPhase = 0.0
         updateBarColors(alpha: 0.95)
@@ -158,6 +188,7 @@ public final class WaveformView: NSView {
         displayTimer?.invalidate()
         displayTimer = nil
         currentInputRMS = 0.0
+        isClipping = false
         envelope.reset()
         applyBarHeights(Array(repeating: minBarHeight, count: barCount), levels: Array(repeating: 0.0, count: barCount))
     }
@@ -172,6 +203,7 @@ public final class WaveformView: NSView {
         case .recording:
             updateBarColors(alpha: 0.96)
         case .refining:
+            isClipping = false
             updateBarColors(alpha: 0.90)
         }
     }
@@ -208,6 +240,7 @@ public final class WaveformView: NSView {
     private func applyBarHeights(_ heights: [CGFloat], levels: [Double]) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        let glowColor = isClipping ? AtelierTheme.statusRed.cgColor : Self.goldIvoryMid.cgColor
         for (index, bar) in barLayers.enumerated() where index < heights.count {
             let h = max(minBarHeight, min(maxBarHeight, heights[index]))
             let y = (bounds.height - h) / 2.0
@@ -215,10 +248,10 @@ public final class WaveformView: NSView {
 
             let intensity = CGFloat(index < levels.count ? levels[index] : 0.0)
             bar.opacity = Float(0.72 + 0.28 * intensity)
-            bar.shadowColor = Self.goldIvoryMid.cgColor
+            bar.shadowColor = glowColor
             bar.shadowOffset = .zero
             bar.shadowRadius = 1.8 + intensity * 4.5
-            bar.shadowOpacity = Float(0.18 + intensity * 0.55)
+            bar.shadowOpacity = Float(isClipping ? 0.85 : (0.18 + intensity * 0.55))
         }
         CATransaction.commit()
     }

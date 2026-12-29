@@ -50,7 +50,7 @@ public enum ASRProviderPreset: Int, CaseIterable {
     public var title: String {
         switch self {
         case .groq: return "Groq (Whisper Large v3 Turbo · Fastest)"
-        case .dashScope: return "Alibaba DashScope (Qwen3-ASR · Top CJK+EN+JA+KO)"
+        case .dashScope: return "Alibaba DashScope (Qwen3-ASR · Multilingual CJK+EN+JA+KO)"
         case .siliconFlow: return "SiliconFlow (SenseVoiceSmall · China Low-Latency)"
         case .openAI: return "OpenAI (GPT-4o Transcribe / Whisper)"
         case .localWhisper: return "Local / LAN Whisper Server (局域网算力节点)"
@@ -72,7 +72,8 @@ public enum ASRProviderPreset: Int, CaseIterable {
     public var suggestedModels: [String] {
         switch self {
         case .groq: return ["whisper-large-v3-turbo", "whisper-large-v3"]
-        case .dashScope: return ["qwen3-asr-flash", "paraformer-v2"]
+        // ASR-P1-9: Removed paraformer-v2 because DashScope's OpenAI-compatible endpoint only serves qwen3-asr-* via chat/completions.
+        case .dashScope: return ["qwen3-asr-flash"]
         case .siliconFlow: return ["FunAudioLLM/SenseVoiceSmall", "TeleAI/TeleSpeechASR"]
         case .openAI: return ["gpt-4o-transcribe", "gpt-4o-mini-transcribe", "whisper-1"]
         case .localWhisper: return ["whisper-1", "large-v3-turbo"]
@@ -80,14 +81,19 @@ public enum ASRProviderPreset: Int, CaseIterable {
         }
     }
 
+    /// Parses host strictly via URLComponents rather than substring matching (ASR-P2-06).
     public static func detect(from baseURL: String) -> ASRProviderPreset {
-        let lower = baseURL.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if lower.contains("api.groq.com") { return .groq }
-        if lower.contains("dashscope.aliyuncs.com") { return .dashScope }
-        if lower.contains("siliconflow.cn") { return .siliconFlow }
-        if lower.contains("api.openai.com") { return .openAI }
-        if lower.contains("localhost") || lower.contains("127.0.0.1") || lower.contains(".local") ||
-            lower.contains("192.168.") || lower.contains("10.") { return .localWhisper }
+        let trimmed = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed), let host = url.host?.lowercased() else {
+            return .custom
+        }
+        if host == "api.groq.com" { return .groq }
+        if host == "dashscope.aliyuncs.com" || host.hasSuffix(".dashscope.aliyuncs.com") { return .dashScope }
+        if host == "api.siliconflow.cn" { return .siliconFlow }
+        if host == "api.openai.com" { return .openAI }
+        if LANASRDiscoveryService.isPrivateOrLoopbackHost(host) || host.hasSuffix(".local") {
+            return .localWhisper
+        }
         return .custom
     }
 }
@@ -100,8 +106,16 @@ public enum ModelDownloadSource: String, CaseIterable, Codable, Sendable {
     case huggingFace = "huggingFace"
 
     public static var defaultSource: ModelDownloadSource {
-        let preferred = Locale.preferredLanguages.first?.lowercased() ?? ""
-        let region = Locale.current.region?.identifier.uppercased() ?? ""
+        defaultSource(
+            regionCode: Locale.current.region?.identifier,
+            preferredLanguage: Locale.preferredLanguages.first
+        )
+    }
+
+    /// Parameterized selector for deterministic CI testing (I5-QA-P3-07).
+    public static func defaultSource(regionCode: String?, preferredLanguage: String?) -> ModelDownloadSource {
+        let preferred = preferredLanguage?.lowercased() ?? ""
+        let region = regionCode?.uppercased() ?? ""
         if region == "CN" || preferred.hasPrefix("zh-hans") || preferred.hasPrefix("zh-cn") {
             return .modelScope
         }

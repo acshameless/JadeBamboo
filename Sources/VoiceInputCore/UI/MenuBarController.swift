@@ -5,7 +5,7 @@ import Foundation
 public final class MenuBarController: NSObject, NSMenuDelegate {
     public enum Status: Equatable {
         case idle
-        case recording(language: RecognitionLanguage)
+        case recording(language: RecognitionLanguage, handsFree: Bool = false)
         case stopping
         case refining
         case missingPermission(String)
@@ -15,6 +15,10 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     public var onSelectASREngine: ((ASREngine) -> Void)?
     public var onSelectHotkey: ((PushToTalkKey) -> Void)?
     public var onToggleLLM: ((Bool) -> Void)?
+    public var onStartDictation: (() -> Void)?
+    public var onStopDictation: (() -> Void)?
+    public var onCancelDictation: (() -> Void)?
+    public var onNoticeClicked: (() -> Void)?
     public var onOpenLLMSettings: (() -> Void)?
     public var onOpenASRSettings: (() -> Void)?
     public var onOpenPreferences: (() -> Void)?
@@ -31,11 +35,13 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private let menu = NSMenu()
 
-    private let statusMenuItem = NSMenuItem(title: "Hold Fn to Dictate", action: nil, keyEquivalent: "")
-    private let noticeMenuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let accessibilityItem = NSMenuItem(title: "Grant Accessibility Permission…", action: #selector(handleOpenAccessibility), keyEquivalent: "")
-    private let microphoneItem = NSMenuItem(title: "Grant Microphone Permission…", action: #selector(handleOpenMicrophone), keyEquivalent: "")
-    private let speechItem = NSMenuItem(title: "Grant Speech Recognition Permission…", action: #selector(handleOpenSpeech), keyEquivalent: "")
+    private let statusMenuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let noticeMenuItem = NSMenuItem(title: "", action: #selector(handleNoticeClicked), keyEquivalent: "")
+    private let dictationActionItem = NSMenuItem(title: "", action: #selector(handleDictationToggle), keyEquivalent: "")
+    private let cancelDictationItem = NSMenuItem(title: "", action: #selector(handleCancelDictation), keyEquivalent: "")
+    private let accessibilityItem = NSMenuItem(title: "", action: #selector(handleOpenAccessibility), keyEquivalent: "")
+    private let microphoneItem = NSMenuItem(title: "", action: #selector(handleOpenMicrophone), keyEquivalent: "")
+    private let speechItem = NSMenuItem(title: "", action: #selector(handleOpenSpeech), keyEquivalent: "")
 
     private var languageMenuItems: [RecognitionLanguage: NSMenuItem] = [:]
     private let languageParent = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -50,15 +56,18 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     private let quitItem = NSMenuItem(title: "", action: #selector(handleQuit), keyEquivalent: "q")
     private var historyObserver: NSObjectProtocol?
     private var clipboardObserver: NSObjectProtocol?
+    private var settingsObserver: NSObjectProtocol?
 
     private var currentStatus: Status = .idle
     private var missingAccessibility = false
     private var missingMicrophone = false
     private var missingSpeech = false
     private var lastNotice: String?
+    private var noticeExpiryTask: Task<Void, Never>?
+    private var recentMenuDirty = true
     private var pulseTimer: Timer?
     private var pulsePhase = false
-    private var settingsObserver: NSObjectProtocol?
+    private var isDismantled = false
 
     public init(settings: AppSettings = .shared) {
         self.settings = settings
@@ -73,7 +82,9 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.refreshMenuState()
+                guard let self = self else { return }
+                self.recentMenuDirty = true
+                self.refreshMenuState()
             }
         }
         historyObserver = NotificationCenter.default.addObserver(
@@ -82,7 +93,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.rebuildRecentMenu()
+                self?.recentMenuDirty = true
             }
         }
         clipboardObserver = NotificationCenter.default.addObserver(
@@ -91,13 +102,14 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.rebuildRecentMenu()
+                self?.recentMenuDirty = true
             }
         }
-        rebuildRecentMenu()
     }
 
     deinit {
+        pulseTimer?.invalidate()
+        noticeExpiryTask?.cancel()
         if let observer = settingsObserver {
             NotificationCenter.default.removeObserver(observer)
         }
@@ -109,28 +121,59 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         }
     }
 
+    /// Cleanly tears down timers, observers, and the system status item on application termination.
+    public func dismantle() {
+        guard !isDismantled else { return }
+        isDismantled = true
+        pulseTimer?.invalidate()
+        pulseTimer = nil
+        noticeExpiryTask?.cancel()
+        noticeExpiryTask = nil
+        if let observer = settingsObserver {
+            NotificationCenter.default.removeObserver(observer)
+            settingsObserver = nil
+        }
+        if let observer = historyObserver {
+            NotificationCenter.default.removeObserver(observer)
+            historyObserver = nil
+        }
+        if let observer = clipboardObserver {
+            NotificationCenter.default.removeObserver(observer)
+            clipboardObserver = nil
+        }
+        NSStatusBar.system.removeStatusItem(statusItem)
+    }
+
     private func configureStatusItem() {
         updateIcon(for: .idle)
+        menu.autoenablesItems = false
         menu.delegate = self
         statusItem.menu = menu
     }
 
     public func menuWillOpen(_ menu: NSMenu) {
+        if recentMenuDirty {
+            rebuildRecentMenu()
+        }
         onMenuWillOpen?()
     }
 
-    /// Clean, Apple-HIG menu bar hierarchy:
-    /// 1. Live status & active engine summary (plus permission actions only when needed)
-    /// 2. Daily quick actions: Language, 1-click AI Refinement toggle, Recent Dictations
-    /// 3. Direct top-level navigation: 青竹传音笺 (Inbox & Clipboard) and Settings… (⌘,)
-    /// 4. About & Quit
     private func buildMenu() {
         statusMenuItem.isEnabled = false
         menu.addItem(statusMenuItem)
 
-        noticeMenuItem.isEnabled = false
+        noticeMenuItem.target = self
         noticeMenuItem.isHidden = true
         menu.addItem(noticeMenuItem)
+
+        dictationActionItem.target = self
+        dictationActionItem.image = NSImage(systemSymbolName: "mic.fill", accessibilityDescription: nil)
+        menu.addItem(dictationActionItem)
+
+        cancelDictationItem.target = self
+        cancelDictationItem.image = NSImage(systemSymbolName: "xmark.circle", accessibilityDescription: nil)
+        cancelDictationItem.isHidden = true
+        menu.addItem(cancelDictationItem)
 
         accessibilityItem.target = self
         accessibilityItem.isHidden = true
@@ -179,7 +222,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         llmEnableItem.target = self
         menu.addItem(llmEnableItem)
 
-        // 3. Direct Transcript Inbox & Clipboard submenu (click any item to copy immediately!)
+        // 3. Direct Transcript Inbox & Clipboard submenu (click any item to copy immediately)
         inboxParent.image = NSImage(systemSymbolName: "tray.full", accessibilityDescription: nil)
         inboxParent.submenu = recentSubmenu
         menu.addItem(inboxParent)
@@ -219,19 +262,35 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         refreshMenuState()
     }
 
-    public func setNotice(_ message: String?) {
+    public func setNotice(_ message: String?, autoClearAfter seconds: TimeInterval = 30.0) {
+        noticeExpiryTask?.cancel()
+        noticeExpiryTask = nil
         lastNotice = message
         refreshMenuState()
+        if let msg = message, !msg.isEmpty, seconds > 0 {
+            noticeExpiryTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                guard let self = self, !Task.isCancelled, self.lastNotice == msg else { return }
+                self.lastNotice = nil
+                self.refreshMenuState()
+            }
+        }
     }
 
     public func refreshMenuState() {
         let activeLang = settings.language
         let lockControls: Bool
+        let isRecordingNow: Bool
         switch currentStatus {
-        case .recording, .stopping, .refining:
+        case .recording:
             lockControls = true
+            isRecordingNow = true
+        case .stopping, .refining:
+            lockControls = true
+            isRecordingNow = false
         case .idle, .missingPermission:
             lockControls = false
+            isRecordingNow = false
         }
 
         for (lang, item) in languageMenuItems {
@@ -260,9 +319,17 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         aboutItem.title = L10n.t("menu_about", lang: lang)
         quitItem.title = L10n.t("menu_quit", lang: lang)
 
+        // Accessible pointer-driven dictation start/stop & cancel actions
+        dictationActionItem.title = isRecordingNow
+            ? L10n.t("menu_stop_dictation", lang: lang)
+            : L10n.t("menu_start_dictation", lang: lang)
+        dictationActionItem.isEnabled = isRecordingNow || (!lockControls && !missingMicrophone)
+        cancelDictationItem.title = L10n.t("menu_cancel_dictation", lang: lang)
+        cancelDictationItem.isHidden = !lockControls
+
         llmEnableItem.state = settings.llmEnabled ? .on : .off
         llmEnableItem.title = L10n.t("menu_ai_refine", lang: lang)
-        rebuildRecentMenu()
+        llmEnableItem.isEnabled = !lockControls
 
         accessibilityItem.isHidden = !missingAccessibility
         microphoneItem.isHidden = !missingMicrophone
@@ -271,6 +338,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         if let notice = lastNotice, !notice.isEmpty {
             noticeMenuItem.title = notice
             noticeMenuItem.isHidden = false
+            noticeMenuItem.isEnabled = true
         } else {
             noticeMenuItem.isHidden = true
         }
@@ -298,8 +366,8 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         switch currentStatus {
         case .idle:
             statusMenuItem.title = "\(L10n.t("menu_hold", lang: lang)) \(activeHotkey.shortLabel) · \(engineLabel) (\(activeLang == .auto ? L10n.t("lang_auto", lang: lang) : activeLang.shortLabel))"
-        case .recording:
-            statusMenuItem.title = L10n.t("hud_listening", lang: lang)
+        case .recording(_, let handsFree):
+            statusMenuItem.title = handsFree ? L10n.t("hud_badge_locked", lang: lang) : L10n.t("hud_listening", lang: lang)
         case .stopping:
             statusMenuItem.title = L10n.t("hud_transcribing", lang: lang)
         case .refining:
@@ -315,26 +383,30 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         pulsePhase = false
 
         guard statusItem.button != nil else { return }
+        let lang = settings.uiLanguage
 
         switch status {
         case .idle:
-            applySymbol("mic.fill", description: "VoiceInput", tint: nil)
+            applySymbol("mic.fill", description: L10n.t("a11y_menubar_idle", lang: lang), tint: nil)
         case .recording, .stopping:
-            applySymbol("record.circle.fill", description: "Recording", tint: .systemRed)
-            let timer = Timer(timeInterval: 0.55, repeats: true) { [weak self] _ in
-                Task { @MainActor [weak self] in
-                    guard let self = self else { return }
-                    self.pulsePhase.toggle()
-                    let symbol = self.pulsePhase ? "waveform.circle.fill" : "record.circle.fill"
-                    self.applySymbol(symbol, description: "Recording", tint: .systemRed)
+            applySymbol("record.circle.fill", description: L10n.t("a11y_menubar_recording", lang: lang), tint: .systemRed)
+            if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                let timer = Timer(timeInterval: 0.55, repeats: true) { [weak self] _ in
+                    Task { @MainActor [weak self] in
+                        guard let self = self else { return }
+                        self.pulsePhase.toggle()
+                        let symbol = self.pulsePhase ? "waveform.circle.fill" : "record.circle.fill"
+                        self.applySymbol(symbol, description: L10n.t("a11y_menubar_recording", lang: self.settings.uiLanguage), tint: .systemRed)
+                    }
                 }
+                RunLoop.main.add(timer, forMode: .common)
+                pulseTimer = timer
             }
-            RunLoop.main.add(timer, forMode: .common)
-            pulseTimer = timer
         case .refining:
-            applySymbol("sparkles", description: "Refining", tint: .systemBlue)
+            applySymbol("sparkles", description: L10n.t("a11y_menubar_refining", lang: lang), tint: .systemBlue)
         case .missingPermission:
-            applySymbol("mic.slash", description: "Permission Required", tint: .systemOrange)
+            let symbol = missingMicrophone ? "mic.slash" : "exclamationmark.triangle.fill"
+            applySymbol(symbol, description: L10n.t("a11y_menubar_permission", lang: lang), tint: .systemOrange)
         }
     }
 
@@ -354,6 +426,23 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
             button.image = image
             button.contentTintColor = nil
         }
+    }
+
+    @objc private func handleDictationToggle() {
+        if case .recording = currentStatus {
+            onStopDictation?()
+        } else {
+            onStartDictation?()
+        }
+    }
+
+    @objc private func handleCancelDictation() {
+        onCancelDictation?()
+    }
+
+    @objc private func handleNoticeClicked() {
+        setNotice(nil)
+        onNoticeClicked?()
     }
 
     @objc private func handleOpenASRSettings() {
@@ -418,9 +507,10 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     private func rebuildRecentMenu() {
+        recentMenuDirty = false
         recentSubmenu.removeAllItems()
         let uiLang = settings.uiLanguage
-        let recent = Array(DictationHistoryStore.shared.records.prefix(12))
+        let recent = DictationHistoryStore.shared.recentRecords(limit: 12)
         if recent.isEmpty {
             let empty = NSMenuItem(title: L10n.t("menu_empty", lang: uiLang), action: nil, keyEquivalent: "")
             empty.isEnabled = false
@@ -436,7 +526,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
             }
         }
 
-        let clipItems = Array(ClipboardHistoryStore.shared.records.prefix(8))
+        let clipItems = ClipboardHistoryStore.shared.recentRecords(limit: 8)
         if !clipItems.isEmpty {
             recentSubmenu.addItem(.separator())
             let header = NSMenuItem(title: L10n.t("menu_clipboard_header", lang: uiLang), action: nil, keyEquivalent: "")
@@ -462,7 +552,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         guard let text = sender.representedObject as? String else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        setNotice("Copied recent dictation to clipboard")
+        setNotice(L10n.t("menu_copied_recent", lang: settings.uiLanguage), autoClearAfter: 8.0)
     }
 
     @objc private func handleQuit() {

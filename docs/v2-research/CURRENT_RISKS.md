@@ -1,4 +1,6 @@
-# VoiceInput 当前系统风险清单（CURRENT_RISKS.md）
+# VoiceInput → JadeBamboo 历史风险基线清单（CURRENT_RISKS.md）
+
+> **归档状态说明（2026-12 更新）**：本表为 `v0.9.0` 架构审计时的历史基线快照。其中 **R-01**（双端密码框/凭据管理器拦截）、**R-03**（`TranscriptStateManager`）、**R-04**（Windows UIA/多格式剪贴板/DSP/xUnit 测试）、**R-07**（`UnitNormalizer` 与 LLM 三重守恒）、**R-08**（剪贴板无痕标记）、**R-09**（110s/120s 时长告警）已在 `v0.9.x` 中落地修复；剩余 **R-02 / R-05 / R-06 / R-10**（原生增量流式 ONNX、Silero VAD、推理中断取消、免配置 Windows CPU 运行时）保留至 V2.0 路线。详见 [README.md](README.md)。
 
 > 按严重度（P0 阻断级 / P1 高危 / P2 中等）排序，每条均附源码证据与 V2.0 缓解策略。
 

@@ -20,7 +20,9 @@ let package = Package(
                 .linkedFramework("Speech"),
                 .linkedFramework("Carbon"),
                 .linkedFramework("QuartzCore"),
-                .linkedFramework("Security")
+                .linkedFramework("Security"),
+                .linkedFramework("MetricKit"),
+                .linkedFramework("ServiceManagement")
             ]
         ),
         .executableTarget(

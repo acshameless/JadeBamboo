@@ -1,0 +1,55 @@
+name: Bug Report
+description: Report a bug on macOS, Windows, or the website
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows 11 (x64)
+        - Windows 10 (x64)
+        - Website (voice.shameless.top)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App Version & Commit
+      placeholder: "e.g. v0.9.1 (abc1234)"
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Active ASR Engine
+      options:
+        - Apple Speech (Built-in)
+        - Local Qwen3-ASR (MLX)
+        - Local Whisper (whisper.cpp)
+        - Cloud ASR / LAN Node
+        - N/A
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior. Do NOT paste API keys or private transcripts.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Hold hotkey in ...
+        2. Speak ...
+        3. Release key
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted Diagnostics (optional)
+      description: Use "Copy Diagnostics" in Settings -> Preferences -> Permissions & Updates.

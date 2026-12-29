@@ -3,6 +3,7 @@ import Foundation
 public enum RecognitionLanguage: String, CaseIterable, Codable, Sendable {
     case auto = "auto"
     case chinese = "zh-CN"
+    case chineseTraditional = "zh-TW"
     case english = "en-US"
     case japanese = "ja-JP"
     case korean = "ko-KR"
@@ -27,7 +28,7 @@ public enum RecognitionLanguage: String, CaseIterable, Codable, Sendable {
     public var whisperLanguageCode: String? {
         switch self {
         case .auto: return nil
-        case .chinese: return "zh"
+        case .chinese, .chineseTraditional: return "zh"
         case .english: return "en"
         case .japanese: return "ja"
         case .korean: return "ko"
@@ -40,7 +41,9 @@ public enum RecognitionLanguage: String, CaseIterable, Codable, Sendable {
         case .auto:
             return "Auto-Detect (Multilingual)"
         case .chinese:
-            return "中文 (Chinese)"
+            return "简体中文 (Simplified Chinese)"
+        case .chineseTraditional:
+            return "繁體中文 (Traditional Chinese)"
         case .english:
             return "English"
         case .japanese:
@@ -55,7 +58,8 @@ public enum RecognitionLanguage: String, CaseIterable, Codable, Sendable {
     public var shortLabel: String {
         switch self {
         case .auto: return "Auto"
-        case .chinese: return "中文"
+        case .chinese: return "简体中文"
+        case .chineseTraditional: return "繁體中文"
         case .english: return "EN"
         case .japanese: return "日本語"
         case .korean: return "한국어"
@@ -63,9 +67,16 @@ public enum RecognitionLanguage: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    private static func preferredAppleLocale() -> Locale {
-        for preferred in Locale.preferredLanguages {
+    /// Preserves Traditional Chinese (`zh-Hant`/`zh-TW`/`zh-HK`) instead of folding into `zh-CN` (DATA-P2-05, I5-IMPL-P2-01).
+    public static func preferredAppleLocale(preferredLanguages: [String] = Locale.preferredLanguages) -> Locale {
+        for preferred in preferredLanguages {
             let lower = preferred.lowercased()
+            if lower.hasPrefix("zh-hk") || lower.hasPrefix("zh-mo") || lower.hasPrefix("zh-hant-hk") || lower.hasPrefix("zh-hant-mo") {
+                return Locale(identifier: "zh-HK")
+            }
+            if lower.hasPrefix("zh-hant") || lower.hasPrefix("zh-tw") {
+                return Locale(identifier: "zh-TW")
+            }
             if lower.hasPrefix("zh") { return Locale(identifier: "zh-CN") }
             if lower.hasPrefix("ja") { return Locale(identifier: "ja-JP") }
             if lower.hasPrefix("ko") { return Locale(identifier: "ko-KR") }
@@ -81,6 +92,7 @@ public enum RecognitionLanguage: String, CaseIterable, Codable, Sendable {
 public enum TargetOutputLanguage: String, CaseIterable, Codable, Sendable {
     case sameAsSpoken = "same"
     case chinese = "zh-CN"
+    case chineseTraditional = "zh-TW"
     case english = "en"
     case japanese = "ja"
     case korean = "ko"
@@ -92,6 +104,7 @@ public enum TargetOutputLanguage: String, CaseIterable, Codable, Sendable {
         switch self {
         case .sameAsSpoken: return L10n.t("target_lang_same")
         case .chinese: return L10n.t("rec_lang_zh")
+        case .chineseTraditional: return L10n.t("rec_lang_zh_tw")
         case .english: return L10n.t("rec_lang_en")
         case .japanese: return L10n.t("rec_lang_ja")
         case .korean: return L10n.t("rec_lang_ko")
@@ -103,6 +116,7 @@ public enum TargetOutputLanguage: String, CaseIterable, Codable, Sendable {
         switch self {
         case .sameAsSpoken: return nil
         case .chinese: return "Simplified Chinese (简体中文)"
+        case .chineseTraditional: return "Traditional Chinese (繁體中文)"
         case .english: return "English"
         case .japanese: return "Japanese (日本語)"
         case .korean: return "Korean (한국어)"

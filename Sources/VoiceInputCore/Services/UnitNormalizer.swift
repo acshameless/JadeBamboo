@@ -44,28 +44,36 @@ public enum UnitNormalizer {
         ("微安", "μA")
     ]
 
-    private static let storageKeywords = ["内存", "显存", "硬盘", "存储", "空间", "容量", "流量", "文件", "磁盘", "RAM", "VRAM", "SSD"]
-    private static let radioKeywords = ["频", "通信", "网络", "基站", "制式", "信号", "技术", "载波", "波段", "天线", "标准", "时代", "手机", "带宽", "宽带", "速率", "网速", "赫兹", "-A", "A"]
+    private static let unitLookup: [String: String] = Dictionary(uniqueKeysWithValues: unitMap)
 
-    private static let literalSpanRegexes: [NSRegularExpression] = {
-        let patterns = [
-            // Backtick code spans or quoted literals
-            "`[^`]+`",
-            "\"[^\"]+\"",
-            "“[^”]+”",
-            "「[^」]+」",
-            // URLs
-            "https?://[^\\s，。！？；、]+",
-            // Unix / Windows file paths
-            "(?<![A-Za-z0-9_])(?:/[A-Za-z0-9._~-]+){2,}",
-            "[A-Za-z]:\\\\[^\\s，。！？；、]+",
-            // Common CLI commands + arguments up to punctuation
-            "(?<![A-Za-z0-9_])(?:git|curl|docker|kubectl|npm|npx|pnpm|yarn|cargo|swift|swiftc|python3?|pip3?|brew|pytest|sudo|chmod|rm|cp|mv|ls|cd|ssh|scp)\\s+[^，。！？；、\\n]+",
-            // CLI flags (--flag or -f)
-            "(?<!\\S)--?[A-Za-z][A-Za-z0-9_-]*"
-        ]
-        return patterns.compactMap { try? NSRegularExpression(pattern: $0, options: []) }
-    }()
+    private static let storageKeywords = ["内存", "显存", "硬盘", "存储", "空间", "容量", "流量", "文件", "磁盘", "RAM", "VRAM", "SSD"]
+    // Note: intentionally exclude bare "A" so "8G RAM" / "16G Mac" are not falsely treated as 5G-A radio terms.
+    private static let radioKeywords = ["频", "通信", "网络", "基站", "制式", "信号", "技术", "载波", "波段", "天线", "标准", "时代", "手机", "带宽", "宽带", "速率", "网速", "赫兹", "-A", "-a"]
+
+    private static func compileRegex(_ pattern: String) -> NSRegularExpression {
+        do {
+            return try NSRegularExpression(pattern: pattern, options: [])
+        } catch {
+            preconditionFailure("UnitNormalizer invalid static regex '\(pattern)': \(error)")
+        }
+    }
+
+    private static let literalSpanRegexes: [NSRegularExpression] = [
+        // Backtick code spans or quoted literals
+        "`[^`]+`",
+        "\"[^\"]+\"",
+        "“[^”]+”",
+        "「[^」]+」",
+        // URLs
+        "https?://[^\\s，。！？；、]+",
+        // Unix / Windows file paths
+        "(?<![A-Za-z0-9_])(?:/[A-Za-z0-9._~-]+){2,}",
+        "[A-Za-z]:\\\\[^\\s，。！？；、]+",
+        // Common CLI commands + arguments up to punctuation
+        "(?<![A-Za-z0-9_])(?:git|curl|docker|kubectl|npm|npx|pnpm|yarn|cargo|swift|swiftc|dotnet|python3?|pip3?|uv|node|go|make|gh|brew|pytest|sudo|chmod|rm|cp|mv|ls|cd|ssh|scp)\\s+[^，。！？；、\\n]+",
+        // CLI flags (--flag or -f)
+        "(?<!\\S)--?[A-Za-z][A-Za-z0-9_-]*"
+    ].map(compileRegex)
 
     private static let unitPatternString: String = {
         unitMap.map { NSRegularExpression.escapedPattern(for: $0.spoken) }.joined(separator: "|")
@@ -73,20 +81,17 @@ public enum UnitNormalizer {
 
     private static let cnNum = "[0-9零〇一二两三四五六七八九十百千万亿点.]"
 
-    private static let rangeOrSingleUnitRegex: NSRegularExpression? = {
-        let pattern = "(?<![A-Za-z0-9_第几])(\(cnNum){1,18})(?:\\s*(?:到|至|~|～|-)\\s*(\(cnNum){1,18}))?\\s*(?:个\\s*)?(\(unitPatternString)|[Gg])(?![A-Za-z0-9_])"
-        return try? NSRegularExpression(pattern: pattern, options: [])
-    }()
+    private static let rangeOrSingleUnitRegex: NSRegularExpression = compileRegex(
+        "(?<![A-Za-z0-9_第几])(\(cnNum){1,18})(?:\\s*(?:到|至|~|～|-)\\s*(\(cnNum){1,18}))?\\s*(?:个\\s*)?(\(unitPatternString)|[Gg])(?![A-Za-z0-9_])"
+    )
 
-    private static let percentRegex: NSRegularExpression? = {
-        let pattern = "百分之(\(cnNum){1,14})"
-        return try? NSRegularExpression(pattern: pattern, options: [])
-    }()
+    private static let percentRegex: NSRegularExpression = compileRegex(
+        "百分之(\(cnNum){1,14})"
+    )
 
-    private static let versionRegex: NSRegularExpression? = {
-        let pattern = "(?<![A-Za-z0-9_第])([零〇一二三四五六七八九十百]+点[零〇一二三四五六七八九]+(?:点[零〇一二三四五六七八九]+)?)\\s*(版本|版)"
-        return try? NSRegularExpression(pattern: pattern, options: [])
-    }()
+    private static let versionRegex: NSRegularExpression = compileRegex(
+        "(?<![A-Za-z0-9_第几])([零〇一二三四五六七八九十百]+点[零〇一二三四五六七八九]+(?:点[零〇一二三四五六七八九]+)?)\\s*(版本|版)"
+    )
 
     /// Returns protected UTF-16 ranges (`NSRange`) that must never be modified by normalizers or polishers.
     public static func literalSpans(in text: String) -> [NSRange] {
@@ -120,11 +125,10 @@ public enum UnitNormalizer {
     }
 
     private static func normalizePercentages(in text: String) -> String {
-        guard let regex = percentRegex else { return text }
-        let protected = literalSpans(in: text)
         let ns = text as NSString
-        let matches = regex.matches(in: text, options: [], range: NSRange(location: 0, length: ns.length))
+        let matches = percentRegex.matches(in: text, options: [], range: NSRange(location: 0, length: ns.length))
         guard !matches.isEmpty else { return text }
+        let protected = literalSpans(in: text)
 
         let mutable = NSMutableString(string: text)
         for match in matches.reversed() {
@@ -137,11 +141,10 @@ public enum UnitNormalizer {
     }
 
     private static func normalizeVersions(in text: String) -> String {
-        guard let regex = versionRegex else { return text }
-        let protected = literalSpans(in: text)
         let ns = text as NSString
-        let matches = regex.matches(in: text, options: [], range: NSRange(location: 0, length: ns.length))
+        let matches = versionRegex.matches(in: text, options: [], range: NSRange(location: 0, length: ns.length))
         guard !matches.isEmpty else { return text }
+        let protected = literalSpans(in: text)
 
         let mutable = NSMutableString(string: text)
         for match in matches.reversed() {
@@ -157,11 +160,10 @@ public enum UnitNormalizer {
     }
 
     private static func normalizeMeasurements(in text: String) -> String {
-        guard let regex = rangeOrSingleUnitRegex else { return text }
-        let protected = literalSpans(in: text)
         let ns = text as NSString
-        let matches = regex.matches(in: text, options: [], range: NSRange(location: 0, length: ns.length))
+        let matches = rangeOrSingleUnitRegex.matches(in: text, options: [], range: NSRange(location: 0, length: ns.length))
         guard !matches.isEmpty else { return text }
+        let protected = literalSpans(in: text)
 
         let mutable = NSMutableString(string: text)
         for match in matches.reversed() {
@@ -182,7 +184,7 @@ public enum UnitNormalizer {
 
             let resolvedSymbol: String
             if unitRaw == "G" || unitRaw == "g" {
-                // Distinguish 5G/5G-A radio from "2个G内存" -> "2 GB 内存"
+                // Distinguish 5G/5G-A radio from "2个G内存" / "8G RAM" -> "2 GB 内存"
                 let beforeStart = max(0, match.range.location - 12)
                 let beforeCtx = ns.substring(with: NSRange(location: beforeStart, length: match.range.location - beforeStart))
                 let afterEnd = min(ns.length, NSMaxRange(match.range) + 12)
@@ -196,8 +198,8 @@ public enum UnitNormalizer {
                     continue
                 }
                 resolvedSymbol = "GB"
-            } else if let found = unitMap.first(where: { $0.spoken == unitRaw }) {
-                resolvedSymbol = found.symbol
+            } else if let found = unitLookup[unitRaw] {
+                resolvedSymbol = found
             } else {
                 continue
             }
@@ -279,31 +281,52 @@ public enum UnitNormalizer {
         var section = 0
         var currentDigit = 0
         var hasCurrentDigit = false
+        var sawZero = false
 
         for ch in str {
             if let d = chineseDigit(ch) {
-                if hasCurrentDigit && d != 0 {
+                if d == 0 {
+                    // Explicit placeholder zero (e.g. "一百零五", "一千零二十四"); reject repeated zeros or bare leading zero before unit.
+                    if sawZero || hasCurrentDigit || (section == 0 && total == 0) {
+                        return nil
+                    }
+                    sawZero = true
+                    continue
+                }
+                if hasCurrentDigit {
                     // Reject two consecutive non-zero digits without a multiplier (e.g. "三四十")
                     return nil
                 }
                 currentDigit = d
                 hasCurrentDigit = true
+                sawZero = false
             } else {
                 switch ch {
                 case "十":
+                    if sawZero && !hasCurrentDigit { return nil }
                     section += (hasCurrentDigit ? currentDigit : 1) * 10
                     currentDigit = 0
                     hasCurrentDigit = false
+                    sawZero = false
                 case "百":
-                    guard hasCurrentDigit, currentDigit > 0 else { return nil }
-                    section += currentDigit * 100
+                    if hasCurrentDigit {
+                        guard currentDigit > 0 else { return nil }
+                        section += currentDigit * 100
+                    } else if !sawZero && section == 0 && total == 0 {
+                        // Support bare "百" as in "百分之百" -> 100%
+                        section += 100
+                    } else {
+                        return nil
+                    }
                     currentDigit = 0
                     hasCurrentDigit = false
+                    sawZero = false
                 case "千":
                     guard hasCurrentDigit, currentDigit > 0 else { return nil }
                     section += currentDigit * 1000
                     currentDigit = 0
                     hasCurrentDigit = false
+                    sawZero = false
                 case "万":
                     section += hasCurrentDigit ? currentDigit : 0
                     guard section > 0 else { return nil }
@@ -311,6 +334,7 @@ public enum UnitNormalizer {
                     section = 0
                     currentDigit = 0
                     hasCurrentDigit = false
+                    sawZero = false
                 case "亿":
                     section += hasCurrentDigit ? currentDigit : 0
                     guard section > 0 else { return nil }
@@ -318,6 +342,7 @@ public enum UnitNormalizer {
                     section = 0
                     currentDigit = 0
                     hasCurrentDigit = false
+                    sawZero = false
                 default:
                     return nil
                 }

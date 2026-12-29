@@ -1,6 +1,11 @@
 import Foundation
 
-/// Selectable local accent / dialect profile to improve recognition accuracy for regional Chinese & English speakers.
+public extension Notification.Name {
+    /// Dedicated notification for voice profile changes so it does not spoof AppSettings (I2-ARCH-P2-02).
+    static let voiceInputVoiceProfileDidChange = Notification.Name("VoiceInput.voiceProfileDidChange")
+}
+
+/// Selectable local accent / dialect profile to improve recognition accuracy for regional speakers.
 public enum AccentProfile: String, CaseIterable, Codable, Sendable {
     case standard = "standard"
     case chineseNorthern = "zh-north"
@@ -18,25 +23,9 @@ public enum AccentProfile: String, CaseIterable, Codable, Sendable {
     case englishAU = "en-AU"
     case englishIN = "en-IN"
 
+    /// Routed through L10n for all 5 UI languages (I5-PROD-P2-03, I2-SET-P3-06).
     public var displayName: String {
-        let isZH = (L10n.current == .zhHans)
-        switch self {
-        case .standard: return isZH ? "标准 / 自动识别" : "Standard / Auto"
-        case .chineseNorthern: return isZH ? "北方口音（京津冀 / 华北）" : "Chinese (Northern / Beijing-Hebei)"
-        case .chineseShandong: return isZH ? "山东口音（齐鲁官话）" : "Chinese (Shandong / Qilu)"
-        case .chineseNortheast: return isZH ? "东北口音（东北官话）" : "Chinese (Northeastern)"
-        case .chineseHenan: return isZH ? "河南 / 中原口音（中原官话）" : "Chinese (Henan / Central Plains)"
-        case .chineseNorthwest: return isZH ? "陕西 / 西北口音（关中 / 兰银）" : "Chinese (Shaanxi / Northwestern)"
-        case .chineseSouthwest: return isZH ? "川渝 / 西南口音（西南官话）" : "Chinese (Sichuan / Southwestern)"
-        case .chineseHunanHubei: return isZH ? "湘鄂口音（湖南 / 湖北）" : "Chinese (Hunan / Hubei)"
-        case .chineseSouthern: return isZH ? "江浙吴语口音（沪 / 苏 / 浙）" : "Chinese (Wu / Jiangsu-Zhejiang)"
-        case .chineseCantonese: return isZH ? "粤语 / 华南口音（广东 / 香港）" : "Chinese (Cantonese / Southern)"
-        case .chineseMinnan: return isZH ? "闽南 / 台湾口音（福建 / 台湾）" : "Chinese (Minnan / Taiwanese)"
-        case .englishUS: return isZH ? "美式英语" : "English (US / American)"
-        case .englishUK: return isZH ? "英式英语" : "English (UK / British)"
-        case .englishAU: return isZH ? "澳式英语" : "English (Australian)"
-        case .englishIN: return isZH ? "印度 / 新加坡英语" : "English (Indian / Singapore)"
-        }
+        L10n.t("accent_\(rawValue)")
     }
 
     /// Optional Apple Speech locale override when user dictates in English with a specific regional accent.
@@ -89,34 +78,75 @@ public enum DetectedTone: String, Codable, Sendable {
     }
 }
 
-/// 100% on-device adaptive voice memory (< 20 KB JSON in UserDefaults).
-/// Remembers recurring technical terms, personal names, accent/dialect preference, and tone patterns
-/// locally on this Mac to steadily improve recognition accuracy without ever uploading a profile.
+/// 100% on-device adaptive voice memory stored in Application Support with 0600 permissions
+/// and Time Machine exclusion (I2-SEC-P1-03, I2-SEC-P2-01), with .corrupt.bak quarantine (DATA-P1-28).
 public final class PersonalVoiceProfileStore: @unchecked Sendable {
     public static let shared = PersonalVoiceProfileStore()
 
-    private struct Snapshot: Codable {
-        var accent: AccentProfile = .standard
-        var termFrequencies: [String: Int] = [:]
-        var totalDictations: Int = 0
-        var voiceprintVector: [Float]? = nil
-        var voiceprintSamplesCount: Int = 0
-        var voiceprintFilterEnabled: Bool = false
+    public struct Snapshot: Codable, Sendable {
+        public var accent: AccentProfile = .standard
+        public var termFrequencies: [String: Int] = [:]
+        public var totalDictations: Int = 0
+        public var voiceprintVector: [Float]? = nil
+        public var voiceprintSamplesCount: Int = 0
+        public var voiceprintFilterEnabled: Bool = false
+
+        public init() {}
     }
 
     private let lock = NSLock()
-    private let defaults: UserDefaults
+    private let ioQueue = DispatchQueue(label: "com.voiceinput.voiceprofile.io", qos: .utility)
+    private let defaults: UserDefaults?
+    private let storageFileURL: URL?
     private let storageKey = "VoiceInput.personalVoiceProfile"
+    private let corruptBackupKey = "VoiceInput.personalVoiceProfile.corruptBackup"
     private let maxTrackedTerms = 180
     private var state: Snapshot
 
-    public init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        if let data = defaults.data(forKey: storageKey),
-           let decoded = try? JSONDecoder().decode(Snapshot.self, from: data) {
-            self.state = decoded
+    public init(defaults: UserDefaults? = nil, storageFileURL: URL? = nil) {
+        if let customDefaults = defaults {
+            self.defaults = customDefaults
+            self.storageFileURL = nil
+            if let data = customDefaults.data(forKey: storageKey) {
+                if let decoded = try? JSONDecoder().decode(Snapshot.self, from: data) {
+                    self.state = decoded
+                } else {
+                    customDefaults.set(data, forKey: corruptBackupKey)
+                    AppLogger.storage.error("PersonalVoiceProfileStore: corrupt UserDefaults JSON quarantined.")
+                    self.state = Snapshot()
+                }
+            } else {
+                self.state = Snapshot()
+            }
         } else {
-            self.state = Snapshot()
+            self.defaults = nil
+            let fileURL = storageFileURL
+                ?? AppLogger.appSupportDirectory().appendingPathComponent("voice-profile.json", isDirectory: false)
+            self.storageFileURL = fileURL
+
+            var loaded = Snapshot()
+            let fm = FileManager.default
+            if fm.fileExists(atPath: fileURL.path) {
+                if let data = try? Data(contentsOf: fileURL) {
+                    if let decoded = try? JSONDecoder().decode(Snapshot.self, from: data) {
+                        loaded = decoded
+                    } else {
+                        Self.quarantineCorruptFile(fileURL, rawData: data)
+                    }
+                }
+            } else if storageFileURL == nil, let legacyData = UserDefaults.standard.data(forKey: storageKey) {
+                // I2-SEC-P1-03: Migrate voiceprint & terms out of 0644 plist to 0600 App Support file.
+                if let decoded = try? JSONDecoder().decode(Snapshot.self, from: legacyData) {
+                    loaded = decoded
+                    Self.writeAtomicSecure(data: legacyData, to: fileURL)
+                } else {
+                    Self.quarantineCorruptFile(fileURL, rawData: legacyData)
+                }
+            }
+            if storageFileURL == nil && UserDefaults.standard.object(forKey: storageKey) != nil {
+                UserDefaults.standard.removeObject(forKey: storageKey)
+            }
+            self.state = loaded
         }
     }
 
@@ -129,9 +159,10 @@ public final class PersonalVoiceProfileStore: @unchecked Sendable {
         set {
             lock.lock()
             state.accent = newValue
-            persistLocked()
+            let snap = state
             lock.unlock()
-            NotificationCenter.default.post(name: .voiceInputSettingsDidChange, object: AppSettings.shared)
+            schedulePersist(snap)
+            NotificationCenter.default.post(name: .voiceInputVoiceProfileDidChange, object: self)
         }
     }
 
@@ -150,9 +181,10 @@ public final class PersonalVoiceProfileStore: @unchecked Sendable {
         set {
             lock.lock()
             state.voiceprintFilterEnabled = newValue
-            persistLocked()
+            let snap = state
             lock.unlock()
-            NotificationCenter.default.post(name: .voiceInputSettingsDidChange, object: AppSettings.shared)
+            schedulePersist(snap)
+            NotificationCenter.default.post(name: .voiceInputVoiceProfileDidChange, object: self)
         }
     }
 
@@ -176,8 +208,20 @@ public final class PersonalVoiceProfileStore: @unchecked Sendable {
         lock.lock()
         state.voiceprintVector = SpeakerVoiceprintFilter.blend(existing: state.voiceprintVector, sample: vec)
         state.voiceprintSamplesCount += 1
-        persistLocked()
+        let snap = state
         lock.unlock()
+        schedulePersist(snap)
+    }
+
+    /// Resets only the speaker voiceprint vector while keeping accent & learned terms (DATA-P3-01).
+    public func resetVoiceprintOnly() {
+        lock.lock()
+        state.voiceprintVector = nil
+        state.voiceprintSamplesCount = 0
+        let snap = state
+        lock.unlock()
+        schedulePersist(snap)
+        NotificationCenter.default.post(name: .voiceInputVoiceProfileDidChange, object: self)
     }
 
     /// Returns the top recurring personal / technical terms learned locally (sorted by frequency).
@@ -191,6 +235,16 @@ public final class PersonalVoiceProfileStore: @unchecked Sendable {
             .map(\.key)
     }
 
+    /// Removes a specific learned term (I2-GTM-P2-03).
+    public func removeLearnedTerm(_ term: String) {
+        lock.lock()
+        state.termFrequencies.removeValue(forKey: term)
+        let snap = state
+        lock.unlock()
+        schedulePersist(snap)
+        NotificationCenter.default.post(name: .voiceInputVoiceProfileDidChange, object: self)
+    }
+
     /// Extracts recurring technical identifiers / English proper terms from a completed transcript.
     public func learn(from transcript: String) {
         let tokens = Self.extractCandidateTerms(from: transcript)
@@ -199,28 +253,83 @@ public final class PersonalVoiceProfileStore: @unchecked Sendable {
         for token in tokens {
             state.termFrequencies[token, default: 0] += 1
         }
-        // Strictly cap dictionary size to keep RAM & disk footprint negligible
         if state.termFrequencies.count > maxTrackedTerms {
             let trimmed = state.termFrequencies
                 .sorted { $0.value > $1.value }
                 .prefix(maxTrackedTerms)
             state.termFrequencies = Dictionary(uniqueKeysWithValues: trimmed.map { ($0.key, $0.value) })
         }
-        persistLocked()
+        let snap = state
         lock.unlock()
+        schedulePersist(snap)
+    }
+
+    /// Exports local voice profile & learned terms as JSON (I5-PROD-P2-05).
+    public func exportJSON() throws -> Data {
+        lock.lock()
+        let snap = state
+        lock.unlock()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(snap)
     }
 
     public func reset() {
         lock.lock()
         state = Snapshot()
-        defaults.removeObject(forKey: storageKey)
+        if let defaults = defaults {
+            defaults.removeObject(forKey: storageKey)
+        } else if let fileURL = storageFileURL {
+            ioQueue.async { try? FileManager.default.removeItem(at: fileURL) }
+        }
         lock.unlock()
-        NotificationCenter.default.post(name: .voiceInputSettingsDidChange, object: AppSettings.shared)
+        NotificationCenter.default.post(name: .voiceInputVoiceProfileDidChange, object: self)
     }
 
-    private func persistLocked() {
-        if let data = try? JSONEncoder().encode(state) {
-            defaults.set(data, forKey: storageKey)
+    public func flush() {
+        ioQueue.sync {}
+    }
+
+    private func schedulePersist(_ snapshot: Snapshot) {
+        if let defaults = defaults {
+            do {
+                let data = try JSONEncoder().encode(snapshot)
+                defaults.set(data, forKey: storageKey)
+            } catch {
+                AppLogger.storage.error("PersonalVoiceProfileStore encode failed: \(error.localizedDescription, privacy: .public)")
+            }
+            return
+        }
+        guard let fileURL = storageFileURL else { return }
+        ioQueue.async {
+            do {
+                let data = try JSONEncoder().encode(snapshot)
+                Self.writeAtomicSecure(data: data, to: fileURL)
+            } catch {
+                AppLogger.storage.error("PersonalVoiceProfileStore persist failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    private static func quarantineCorruptFile(_ fileURL: URL, rawData: Data) {
+        let backupURL = fileURL.appendingPathExtension("corrupt.bak")
+        writeAtomicSecure(data: rawData, to: backupURL)
+        AppLogger.storage.error("PersonalVoiceProfileStore: corrupt JSON backed up to \(backupURL.lastPathComponent, privacy: .public)")
+    }
+
+    private static func writeAtomicSecure(data: Data, to fileURL: URL) {
+        let fm = FileManager.default
+        let dir = fileURL.deletingLastPathComponent()
+        do {
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+            try data.write(to: fileURL, options: .atomic)
+            try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+            var mutableURL = fileURL
+            var rv = URLResourceValues()
+            rv.isExcludedFromBackup = true
+            try? mutableURL.setResourceValues(rv)
+        } catch {
+            AppLogger.storage.error("PersonalVoiceProfileStore write error: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -230,18 +339,55 @@ public final class PersonalVoiceProfileStore: @unchecked Sendable {
         "how", "why", "who", "all", "one", "two", "out", "about", "there", "their", "then"
     ]
 
-    private static let candidateTermRegex = try? NSRegularExpression(pattern: #"[A-Za-z][A-Za-z0-9._+-]{2,24}"#)
+    private static let secretPrefixes = [
+        "sk-", "pk-", "rk-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_",
+        "aiza", "xoxb-", "xoxp-", "xoxa-", "akia", "asia", "eyj", "hf_", "gsk_", "pplx-"
+    ]
+
+    // I2-REL-P3-03: Compile-time constant literal regex fails fast instead of silent try?.
+    private static let candidateTermRegex: NSRegularExpression = {
+        do {
+            return try NSRegularExpression(pattern: #"[A-Za-z][A-Za-z0-9._+-]{2,24}"#)
+        } catch {
+            preconditionFailure("Invalid candidateTermRegex: \(error)")
+        }
+    }()
+
+    /// Rejects API keys, tokens, hex strings, and high-entropy secrets (SEC-P1-4).
+    public static func looksLikeSecretToken(_ word: String) -> Bool {
+        let lower = word.lowercased()
+        if secretPrefixes.contains(where: { lower.hasPrefix($0) }) {
+            return true
+        }
+        // Long mixed-alphanumeric or hex-like token (>=12 chars with >=4 digits)
+        let digitCount = word.unicodeScalars.filter { CharacterSet.decimalDigits.contains($0) }.count
+        if word.count >= 12 && digitCount >= 4 {
+            return true
+        }
+        // High Shannon entropy (>= 3.8 bits/char) on long tokens (>= 14 chars)
+        if word.count >= 14 {
+            var counts: [Character: Int] = [:]
+            for c in word { counts[c, default: 0] += 1 }
+            let total = Double(word.count)
+            var entropy = 0.0
+            for count in counts.values {
+                let p = Double(count) / total
+                entropy -= p * log2(p)
+            }
+            if entropy >= 3.8 && digitCount >= 2 {
+                return true
+            }
+        }
+        return false
+    }
 
     public static func extractCandidateTerms(from text: String) -> [String] {
-        guard let regex = candidateTermRegex else {
-            return []
-        }
         let ns = text as NSString
-        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+        let matches = candidateTermRegex.matches(in: text, range: NSRange(location: 0, length: ns.length))
         var result: [String] = []
         for match in matches {
             let word = ns.substring(with: match.range)
-            if !stopWords.contains(word.lowercased()) {
+            if !stopWords.contains(word.lowercased()) && !looksLikeSecretToken(word) {
                 result.append(word)
             }
         }

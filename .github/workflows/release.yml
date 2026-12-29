@@ -2,13 +2,8 @@ name: Release
 
 on:
   push:
-    branches:
-      - main
     tags:
       - "v*"
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
@@ -21,7 +16,7 @@ permissions:
 jobs:
   build:
     name: Test, Build & Package macOS (arm64)
-    runs-on: macos-latest
+    runs-on: macos-15
     permissions:
       contents: read
     outputs:
@@ -33,7 +28,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
@@ -41,7 +36,7 @@ jobs:
         run: swift --version
 
       - name: Run unit tests
-        run: swift test
+        run: swift test --parallel
 
       - name: Determine and validate release version
         id: version
@@ -52,6 +47,12 @@ jobs:
           set -euo pipefail
           SEMVER_REGEX='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
 
+          PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
+          if ! [[ "${PLIST_VERSION}" =~ ${SEMVER_REGEX} ]]; then
+            echo "::error::Invalid CFBundleShortVersionString '${PLIST_VERSION}' in Resources/Info.plist."
+            exit 1
+          fi
+
           if [[ "${FULL_REF}" == refs/tags/v* ]]; then
             TAG="${REF_NAME}"
             VERSION="${TAG#v}"
@@ -59,16 +60,16 @@ jobs:
               echo "::error::Invalid SemVer 2.0.0 release tag '${TAG}'."
               exit 1
             fi
-          else
-            VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
-            if ! [[ "${VERSION}" =~ ${SEMVER_REGEX} ]]; then
-              echo "::error::Invalid CFBundleShortVersionString '${VERSION}' in Resources/Info.plist."
+            # Fail if CHANGELOG.md is missing an entry for the tagged version (I2-REL-P2-05)
+            if ! grep -Eq "^## ${VERSION}(\s|$)" CHANGELOG.md; then
+              echo "::error::CHANGELOG.md is missing section '## ${VERSION}' for release tag ${TAG}."
               exit 1
             fi
+          else
+            VERSION="${PLIST_VERSION}"
             TAG="v${VERSION}"
           fi
 
-          # Numeric MAJOR.MINOR.PATCH for Apple CFBundleShortVersionString
           MARKETING_VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
           if [[ -n "${BASH_REMATCH[4]:-}" ]]; then
             IS_PRERELEASE="true"
@@ -76,7 +77,6 @@ jobs:
             IS_PRERELEASE="false"
           fi
 
-          # Sanitize '+' in build metadata for artifact filenames
           SAFE_VERSION="${VERSION//+/.}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
@@ -84,7 +84,7 @@ jobs:
           echo "is_prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
           echo "artifact_name=JadeBamboo-v${SAFE_VERSION}-macOS-arm64" >> "$GITHUB_OUTPUT"
 
-      - name: Build signed JadeBamboo.app
+      - name: Build signed JadeBamboo.app and verify bundle contract
         env:
           MARKETING_VERSION: ${{ steps.version.outputs.marketing_version }}
           BUILD_NUMBER: ${{ github.run_number }}
@@ -102,7 +102,16 @@ jobs:
             build/JadeBamboo.app
           codesign --verify --deep --strict --verbose=2 build/JadeBamboo.app
 
-      - name: Package ZIP and DMG
+          # Verify bundle contract (localized .lproj, icon, license, third-party notices, ATS)
+          test -f build/JadeBamboo.app/Contents/Resources/AppIcon.icns
+          test -f build/JadeBamboo.app/Contents/Resources/LICENSE
+          test -f build/JadeBamboo.app/Contents/Resources/THIRD_PARTY_NOTICES.md
+          for loc in en zh-Hans ja ko fr; do
+            test -f "build/JadeBamboo.app/Contents/Resources/${loc}.lproj/InfoPlist.strings"
+          done
+          test "$(/usr/libexec/PlistBuddy -c "Print :NSAppTransportSecurity:NSAllowsLocalNetworking" build/JadeBamboo.app/Contents/Info.plist)" = "true"
+
+      - name: Package & Verify ZIP and DMG
         env:
           VERSION: ${{ steps.version.outputs.version }}
           MARKETING_VERSION: ${{ steps.version.outputs.marketing_version }}
@@ -127,11 +136,21 @@ jobs:
             -ov -format UDZO \
             "dist/${DMG_NAME}"
 
-          (cd dist && shasum -a 256 "${ZIP_NAME}" "${DMG_NAME}" > SHA256SUMS.txt)
+          # Stable unversioned alias for website direct download links
+          cp "dist/${DMG_NAME}" "dist/JadeBamboo-macOS.dmg"
+
+          # Verify DMG integrity and ZIP extraction
+          hdiutil verify "dist/${DMG_NAME}"
+          mkdir -p /tmp/verify-zip
+          ditto -x -k "dist/${ZIP_NAME}" /tmp/verify-zip
+          codesign --verify --deep --strict /tmp/verify-zip/JadeBamboo.app
+          rm -rf /tmp/verify-zip
+
+          (cd dist && shasum -a 256 "${ZIP_NAME}" "${DMG_NAME}" "JadeBamboo-macOS.dmg" > SHA256SUMS-macos.txt)
           ls -lh dist/
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.version.outputs.artifact_name }}
           path: dist/*
@@ -146,7 +165,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
@@ -159,6 +178,8 @@ jobs:
         run: dotnet test windows/Tests/JadeBamboo.Windows.Tests.csproj -c Release --verbosity normal
 
       - name: Publish Single-File Windows EXE
+        env:
+          MARKETING_VERSION: ${{ needs.build.outputs.marketing_version }}
         run: |
           dotnet publish windows/VoiceInput.Windows.csproj `
             -c Release `
@@ -166,19 +187,35 @@ jobs:
             --self-contained true `
             -p:PublishSingleFile=true `
             -p:EnableCompressionInSingleFile=true `
+            -p:Version=$env:MARKETING_VERSION `
             -o build-win
 
-      - name: Package Windows ZIP
+      - name: Package & Verify Windows ZIP
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           mkdir dist-win
           $safeVersion = $env:VERSION -replace '\+', '.'
-          $zipPath = "dist-win/JadeBamboo-v$safeVersion-Windows-x64.zip"
-          Compress-Archive -Path build-win/JadeBamboo.exe -DestinationPath $zipPath -Force
+          $zipName = "JadeBamboo-v$safeVersion-Windows-x64.zip"
+          $zipPath = "dist-win/$zipName"
+          Copy-Item LICENSE build-win/LICENSE -Force
+          Copy-Item THIRD_PARTY_NOTICES.md build-win/THIRD_PARTY_NOTICES.md -Force
+          Compress-Archive -Path build-win/JadeBamboo.exe, build-win/LICENSE, build-win/THIRD_PARTY_NOTICES.md -DestinationPath $zipPath -Force
+          Copy-Item $zipPath "dist-win/JadeBamboo-Windows-x64.zip" -Force
+
+          # Verify archive extraction smoke test
+          Expand-Archive -Path $zipPath -DestinationPath verify-win -Force
+          if (-not (Test-Path "verify-win/JadeBamboo.exe")) { throw "Extracted JadeBamboo.exe missing!" }
+          Remove-Item -Recurse -Force verify-win
+
+          $hashes = @(
+            "$((Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant())  $zipName",
+            "$((Get-FileHash -Algorithm SHA256 'dist-win/JadeBamboo-Windows-x64.zip').Hash.ToLowerInvariant())  JadeBamboo-Windows-x64.zip"
+          )
+          $hashes | Set-Content -Path dist-win/SHA256SUMS-windows.txt -Encoding ascii
 
       - name: Upload Windows artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: JadeBamboo-Windows-x64
           path: dist-win/*
@@ -191,10 +228,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
     steps:
       - name: Checkout changelog
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
@@ -210,12 +249,25 @@ jobs:
           name: JadeBamboo-Windows-x64
           path: dist
 
-      - name: Update combined SHA256SUMS
+      - name: Verify build checksums & produce combined SHA256SUMS.txt
         run: |
-          (cd dist && rm -f SHA256SUMS.txt && sha256sum *.zip *.dmg > SHA256SUMS.txt)
-          cat dist/SHA256SUMS.txt
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS-macos.txt
+          sha256sum -c SHA256SUMS-windows.txt
+          cat SHA256SUMS-macos.txt SHA256SUMS-windows.txt | sort -k2 > SHA256SUMS.txt
+          rm -f SHA256SUMS-macos.txt SHA256SUMS-windows.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
-      - name: Create or publish GitHub Release
+      - name: Attest Build Provenance (SLSA)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.zip
+            dist/*.dmg
+
+      - name: Create or publish GitHub Release (draft-then-publish)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.build.outputs.tag }}
@@ -228,10 +280,11 @@ jobs:
           awk -v v="${VERSION}" '
             /^## / { if (found) exit; found = ($2 == v); next }
             found
-          ' CHANGELOG.md > "$NOTES" || true
+          ' CHANGELOG.md > "$NOTES"
 
           if [ ! -s "$NOTES" ]; then
-            echo "Release ${TAG}" > "$NOTES"
+            echo "::error::Empty release notes for ${VERSION} in CHANGELOG.md"
+            exit 1
           fi
 
           PRERELEASE_ARGS=()
@@ -248,10 +301,12 @@ jobs:
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --title "JadeBamboo ${TAG}" --notes-file "$NOTES" "${PRERELEASE_ARGS[@]}"
           else
-            gh release create "$TAG" dist/* \
+            # Atomic draft-then-publish so partial asset uploads are never publicly visible
+            gh release create "$TAG" --draft \
               --repo "$GITHUB_REPOSITORY" \
               --title "JadeBamboo ${TAG}" \
               --notes-file "$NOTES" \
-              --generate-notes \
               "${PRERELEASE_ARGS[@]}"
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
           fi

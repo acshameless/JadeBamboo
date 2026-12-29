@@ -1,12 +1,17 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 
 namespace VoiceInput.Services;
 
+public readonly record struct TextInjectionResult(bool Injected, bool ClipboardPreserved);
+
 /// <summary>
-/// Focus-bound clipboard + SendInput Ctrl+V injector with original clipboard restoration.
+/// Focus-bound, serialized clipboard + SendInput Ctrl+V injector with UIA password-box guard (I2-WIN-P1-04),
+/// fail-closed credential-manager protection (I2-WIN-P2-01), SemaphoreSlim mutual exclusion (WIN-P1-19),
+/// and multi-format clipboard snapshot/restoration (WIN-P1-20, I6-FILE-P2-02).
 /// </summary>
-public sealed class TextInjector
+public sealed class TextInjector : IDisposable
 {
     private const uint INPUT_KEYBOARD = 1;
     private const uint KEYEVENTF_KEYUP = 0x0002;
@@ -20,15 +25,17 @@ public sealed class TextInjector
     [DllImport("user32.dll")]
     private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+
+    private readonly SemaphoreSlim _injectGate = new(1, 1);
+
     public static bool IsOwnProcessWindow(IntPtr hWnd)
     {
         if (hWnd == IntPtr.Zero) return false;
         GetWindowThreadProcessId(hWnd, out uint pid);
         return pid == (uint)Environment.ProcessId;
     }
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct INPUT
@@ -79,96 +86,197 @@ public sealed class TextInjector
 
     private static readonly HashSet<string> BlockedCredentialProcesses = new(StringComparer.OrdinalIgnoreCase)
     {
-        "1password", "bitwarden", "keepassxc", "keepass", "lastpass", "dashlane", "enpass"
+        "1password", "bitwarden", "keepassxc", "keepass", "lastpass", "dashlane", "enpass",
+        "protonpass", "roboform", "nordpass", "credentialuibroker", "consent"
     };
 
+    public static bool IsBlockedCredentialProcessName(string? name) =>
+        !string.IsNullOrWhiteSpace(name) && BlockedCredentialProcesses.Contains(name.Trim());
+
+    /// Fail-closed credential-manager check (I2-WIN-P2-01): elevated/inaccessible processes are blocked conservatively.
     public static bool IsCredentialManagerWindow(IntPtr hWnd)
     {
         if (hWnd == IntPtr.Zero) return false;
+        if (!AppProfileGuard.TryResolveProcessName(hWnd, out var procName))
+        {
+            // Fail-closed: cannot inspect elevated window (e.g., UAC/CredentialUIBroker/elevated vault)
+            return true;
+        }
+        return IsBlockedCredentialProcessName(procName);
+    }
+
+    /// Checks Windows UI Automation FocusedElement.Current.IsPassword (I2-WIN-P1-04, I5-PROD-P1-01).
+    public static bool IsPasswordControlFocused()
+    {
         try
         {
-            GetWindowThreadProcessId(hWnd, out uint pid);
-            using var proc = System.Diagnostics.Process.GetProcessById((int)pid);
-            return BlockedCredentialProcesses.Contains(proc.ProcessName);
+            var focused = AutomationElement.FocusedElement;
+            if (focused != null && focused.Current.IsPassword)
+            {
+                return true;
+            }
         }
         catch
         {
-            return false;
+            // UIA may throw ElementNotAvailableException on transient windows; do not hard-block normal apps here
+        }
+        return false;
+    }
+
+    public static bool IsSecureOrBlockedContext(IntPtr hWnd) =>
+        IsCredentialManagerWindow(hWnd) || IsPasswordControlFocused();
+
+    public async Task<TextInjectionResult> InjectDetailedAsync(
+        string text,
+        IntPtr expectedTargetWindow,
+        bool pressEnterAfterPaste = false,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return new TextInjectionResult(false, true);
+        if (expectedTargetWindow == IntPtr.Zero || IsOwnProcessWindow(expectedTargetWindow) ||
+            IsSecureOrBlockedContext(expectedTargetWindow) || GetForegroundWindow() != expectedTargetWindow)
+        {
+            return new TextInjectionResult(false, true);
+        }
+
+        await _injectGate.WaitAsync(ct);
+        try
+        {
+            if (ct.IsCancellationRequested || GetForegroundWindow() != expectedTargetWindow ||
+                IsSecureOrBlockedContext(expectedTargetWindow))
+            {
+                return new TextInjectionResult(false, true);
+            }
+
+            Dictionary<string, object>? backup = null;
+            bool clipboardWriteOk = false;
+
+            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                backup = SnapshotClipboardSafe();
+                try
+                {
+                    // Tag clipboard data so Windows 10/11 Win+V Clipboard History ignores transient dictation pastes
+                    var dataObj = new System.Windows.DataObject();
+                    dataObj.SetData(System.Windows.DataFormats.UnicodeText, text);
+                    dataObj.SetData("ExcludeClipboardContentFromMonitorProcessing", 0);
+                    System.Windows.Clipboard.SetDataObject(dataObj, false);
+                    clipboardWriteOk = true;
+                }
+                catch
+                {
+                    clipboardWriteOk = false;
+                }
+            });
+
+            if (!clipboardWriteOk)
+            {
+                return new TextInjectionResult(false, true);
+            }
+
+            await Task.Delay(25, ct);
+            if (GetForegroundWindow() != expectedTargetWindow || IsSecureOrBlockedContext(expectedTargetWindow))
+            {
+                bool restored = await RestoreClipboardIfUnchangedAsync(text, backup);
+                return new TextInjectionResult(false, restored);
+            }
+
+            if (!SendCtrlV())
+            {
+                bool restored = await RestoreClipboardIfUnchangedAsync(text, backup);
+                return new TextInjectionResult(false, restored);
+            }
+
+            if (pressEnterAfterPaste)
+            {
+                await Task.Delay(95, ct);
+                if (GetForegroundWindow() == expectedTargetWindow)
+                {
+                    _ = SendEnter();
+                }
+                await Task.Delay(355, ct);
+            }
+            else
+            {
+                await Task.Delay(450, ct);
+            }
+
+            bool preserved = await RestoreClipboardIfUnchangedAsync(text, backup);
+            return new TextInjectionResult(true, preserved);
+        }
+        finally
+        {
+            _injectGate.Release();
         }
     }
 
     public async Task<bool> InjectAsync(string text, IntPtr expectedTargetWindow, bool pressEnterAfterPaste = false)
     {
-        if (string.IsNullOrWhiteSpace(text)) return false;
-        if (expectedTargetWindow == IntPtr.Zero || IsOwnProcessWindow(expectedTargetWindow) ||
-            IsCredentialManagerWindow(expectedTargetWindow) || GetForegroundWindow() != expectedTargetWindow)
-            return false;
-
-        string? previousClipboardText = null;
-        bool hadPreviousText = false;
-        await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-        {
-            try
-            {
-                if (System.Windows.Clipboard.ContainsText())
-                {
-                    previousClipboardText = System.Windows.Clipboard.GetText();
-                    hadPreviousText = true;
-                }
-            }
-            catch { }
-            // Tag clipboard data so Windows 10/11 Win+V Clipboard History ignores transient dictation pastes
-            var dataObj = new System.Windows.DataObject();
-            dataObj.SetData(System.Windows.DataFormats.UnicodeText, text);
-            dataObj.SetData("ExcludeClipboardContentFromMonitorProcessing", 0);
-            System.Windows.Clipboard.SetDataObject(dataObj, false);
-        });
-
-        await Task.Delay(25);
-        if (GetForegroundWindow() != expectedTargetWindow)
-        {
-            await RestoreClipboardIfUnchangedAsync(text, previousClipboardText, hadPreviousText);
-            return false;
-        }
-
-        if (!SendCtrlV())
-        {
-            await RestoreClipboardIfUnchangedAsync(text, previousClipboardText, hadPreviousText);
-            return false;
-        }
-
-        if (pressEnterAfterPaste)
-        {
-            await Task.Delay(95);
-            if (GetForegroundWindow() == expectedTargetWindow)
-            {
-                _ = SendEnter();
-            }
-            await Task.Delay(355);
-        }
-        else
-        {
-            await Task.Delay(450);
-        }
-
-        await RestoreClipboardIfUnchangedAsync(text, previousClipboardText, hadPreviousText);
-        return true;
+        var res = await InjectDetailedAsync(text, expectedTargetWindow, pressEnterAfterPaste);
+        return res.Injected;
     }
 
-    private static async Task RestoreClipboardIfUnchangedAsync(string injectedText, string? previousText, bool hadPreviousText)
+    private static readonly string[] PreservedClipboardFormats =
     {
-        if (!hadPreviousText || previousText == null) return;
+        System.Windows.DataFormats.UnicodeText,
+        System.Windows.DataFormats.Html,
+        System.Windows.DataFormats.Rtf,
+        System.Windows.DataFormats.FileDrop,
+        System.Windows.DataFormats.Bitmap
+    };
+
+    private static Dictionary<string, object>? SnapshotClipboardSafe()
+    {
+        try
+        {
+            var dataObj = System.Windows.Clipboard.GetDataObject();
+            if (dataObj == null) return null;
+            var snapshot = new Dictionary<string, object>();
+            foreach (var fmt in PreservedClipboardFormats)
+            {
+                try
+                {
+                    if (dataObj.GetDataPresent(fmt))
+                    {
+                        var val = dataObj.GetData(fmt);
+                        if (val != null) snapshot[fmt] = val;
+                    }
+                }
+                catch { }
+            }
+            return snapshot.Count > 0 ? snapshot : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static async Task<bool> RestoreClipboardIfUnchangedAsync(string injectedText, Dictionary<string, object>? backup)
+    {
+        if (backup == null || backup.Count == 0) return true;
+        bool restored = false;
         await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
         {
             try
             {
                 if (System.Windows.Clipboard.ContainsText() && System.Windows.Clipboard.GetText() == injectedText)
                 {
-                    System.Windows.Clipboard.SetText(previousText);
+                    var restoredObj = new System.Windows.DataObject();
+                    foreach (var kv in backup)
+                    {
+                        restoredObj.SetData(kv.Key, kv.Value);
+                    }
+                    System.Windows.Clipboard.SetDataObject(restoredObj, true);
+                    restored = true;
                 }
             }
-            catch { }
+            catch
+            {
+                restored = false;
+            }
         });
+        return restored;
     }
 
     private static bool SendEnter()
@@ -198,4 +306,6 @@ public sealed class TextInjector
         type = INPUT_KEYBOARD,
         U = new InputUnion { ki = new KEYBDINPUT { wVk = vk, dwFlags = flags } }
     };
+
+    public void Dispose() => _injectGate.Dispose();
 }

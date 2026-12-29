@@ -12,11 +12,21 @@ public struct LLMConfiguration: Equatable, Sendable {
     }
 }
 
+public enum SettingsChangeDomain: String, Sendable {
+    case engine
+    case llm
+    case hotkey
+    case ui
+    case preferences
+    case all
+}
+
 public extension Notification.Name {
     static let voiceInputSettingsDidChange = Notification.Name("VoiceInput.settingsDidChange")
 }
 
-public final class AppSettings {
+/// Thread-safe application settings store with in-memory Keychain read caching (I2-ARCH-P1-01, DATA-P1-29, I2-REL-P2-06).
+public final class AppSettings: @unchecked Sendable {
     public static let shared = AppSettings()
 
     public enum Keys {
@@ -33,10 +43,14 @@ public final class AppSettings {
         public static let autoPressEnter = "VoiceInput.autoPressEnter"
         public static let smartPunctuationEnabled = "VoiceInput.smartPunctuationEnabled"
         public static let captureSystemClipboardHistory = "VoiceInput.captureSystemClipboardHistory"
+        public static let saveDictationHistory = "VoiceInput.saveDictationHistory"
+        public static let showDraftPadOnSuccess = "VoiceInput.showDraftPadOnSuccess"
         public static let sendVoiceProfileToLLM = "VoiceInput.sendVoiceProfileToLLM"
         public static let didShowAutoEnterOnboarding = "VoiceInput.didShowAutoEnterOnboarding"
+        public static let didCompleteFirstDictation = "VoiceInput.didCompleteFirstDictation"
         public static let smartAppProfilesEnabled = "VoiceInput.smartAppProfilesEnabled"
         public static let voiceIsolationEnabled = "VoiceInput.voiceIsolationEnabledV2"
+        public static let legacyVoiceIsolationV1 = "VoiceInput.voiceIsolationEnabled"
         public static let provisionalPreviewEnabled = "VoiceInput.provisionalPreviewEnabled"
         public static let historyLimit = "VoiceInput.historyLimit"
         public static let asrBaseURL = "VoiceInput.asrBaseURL"
@@ -46,6 +60,8 @@ public final class AppSettings {
         public static let llmBaseURL = "VoiceInput.llmBaseURL"
         public static let llmAPIKey = "VoiceInput.llmAPIKey"
         public static let llmModel = "VoiceInput.llmModel"
+        public static let llmPromptTokensTotal = "VoiceInput.llmPromptTokensTotal"
+        public static let llmCompletionTokensTotal = "VoiceInput.llmCompletionTokensTotal"
     }
 
     public static let defaultBaseURL = "https://api.openai.com/v1"
@@ -54,10 +70,20 @@ public final class AppSettings {
     public static let defaultASRModel = "whisper-large-v3-turbo"
     public static let defaultLocalWhisperModelID = "large-v3-turbo-q5_0"
 
+    private let lock = NSLock()
     private let defaults: UserDefaults
     private let secretStore: SecretStoring
 
-    public private(set) var lastSecretError: KeychainError?
+    private var _lastSecretError: KeychainError?
+    private var _cachedASRAPIKey: String?
+    private var _cachedLLMAPIKey: String?
+    private var _didAttemptLegacyMigration = false
+
+    public var lastSecretError: KeychainError? {
+        lock.lock()
+        defer { lock.unlock() }
+        return _lastSecretError
+    }
 
     public init(
         defaults: UserDefaults = .standard,
@@ -65,6 +91,10 @@ public final class AppSettings {
     ) {
         self.defaults = defaults
         self.secretStore = secretStore
+        // DATA-P3-02: Purge orphaned V1 key.
+        if defaults.object(forKey: Keys.legacyVoiceIsolationV1) != nil {
+            defaults.removeObject(forKey: Keys.legacyVoiceIsolationV1)
+        }
         migrateLegacyAPIKeyIfNeeded()
     }
 
@@ -78,7 +108,7 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue.rawValue, forKey: Keys.uiLanguage)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .ui)
         }
     }
 
@@ -92,7 +122,7 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue.rawValue, forKey: Keys.language)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .engine)
         }
     }
 
@@ -106,7 +136,7 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue.rawValue, forKey: Keys.pushToTalkKey)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .hotkey)
         }
     }
 
@@ -124,7 +154,7 @@ public final class AppSettings {
             } else {
                 defaults.removeObject(forKey: Keys.customHotkey)
             }
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .hotkey)
         }
     }
 
@@ -138,7 +168,7 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue.rawValue, forKey: Keys.targetOutputLanguage)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .llm)
         }
     }
 
@@ -152,7 +182,7 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue.rawValue, forKey: Keys.asrEngine)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .engine)
         }
     }
 
@@ -165,7 +195,7 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue, forKey: Keys.localWhisperModelID)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .engine)
         }
     }
 
@@ -179,7 +209,7 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue.rawValue, forKey: Keys.modelDownloadSource)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
         }
     }
 
@@ -187,7 +217,7 @@ public final class AppSettings {
         get { defaults.string(forKey: Keys.customVocabulary) ?? "" }
         set {
             defaults.set(newValue, forKey: Keys.customVocabulary)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
         }
     }
 
@@ -205,18 +235,16 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue, forKey: Keys.soundFeedbackEnabled)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
         }
     }
 
     /// Default `false` (opt-in) so pasted text is never accidentally sent to the wrong chat/form.
     public var autoPressEnter: Bool {
-        get {
-            defaults.bool(forKey: Keys.autoPressEnter)
-        }
+        get { defaults.bool(forKey: Keys.autoPressEnter) }
         set {
             defaults.set(newValue, forKey: Keys.autoPressEnter)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
         }
     }
 
@@ -228,41 +256,60 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue, forKey: Keys.smartPunctuationEnabled)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
         }
     }
 
     /// Opt-in privacy toggle (default `false`): when enabled, snapshots non-concealed prior system
-    /// clipboard text into local Clipboard History before VoiceInput pastes.
+    /// clipboard text into local Clipboard History before JadeBamboo pastes.
     public var captureSystemClipboardHistory: Bool {
-        get {
-            defaults.bool(forKey: Keys.captureSystemClipboardHistory)
-        }
+        get { defaults.bool(forKey: Keys.captureSystemClipboardHistory) }
         set {
             defaults.set(newValue, forKey: Keys.captureSystemClipboardHistory)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
+        }
+    }
+
+    /// Privacy toggle (default `true`, SEC-P1-3): allows users to completely disable dictation history storage.
+    public var saveDictationHistory: Bool {
+        get {
+            if defaults.object(forKey: Keys.saveDictationHistory) == nil { return true }
+            return defaults.bool(forKey: Keys.saveDictationHistory)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.saveDictationHistory)
+            notifySettingsChanged(domain: .preferences)
+        }
+    }
+
+    /// Opt-in toggle (default `false`, I5-MOTION-P3-09): by default Floating Draft Pad appears ONLY on fallback
+    /// (focus switch, paste failure, or non-editable target) rather than duplicating the HUD success toast.
+    public var showDraftPadOnSuccess: Bool {
+        get { defaults.bool(forKey: Keys.showDraftPadOnSuccess) }
+        set {
+            defaults.set(newValue, forKey: Keys.showDraftPadOnSuccess)
+            notifySettingsChanged(domain: .preferences)
         }
     }
 
     /// Explicit opt-in privacy toggle (default `false`): only when enabled are local custom
     /// vocabulary, learned terms, and accent hints appended to cloud LLM system prompts.
     public var sendVoiceProfileToLLM: Bool {
-        get {
-            defaults.bool(forKey: Keys.sendVoiceProfileToLLM)
-        }
+        get { defaults.bool(forKey: Keys.sendVoiceProfileToLLM) }
         set {
             defaults.set(newValue, forKey: Keys.sendVoiceProfileToLLM)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .llm)
         }
     }
 
     public var didShowAutoEnterOnboarding: Bool {
-        get {
-            defaults.bool(forKey: Keys.didShowAutoEnterOnboarding)
-        }
-        set {
-            defaults.set(newValue, forKey: Keys.didShowAutoEnterOnboarding)
-        }
+        get { defaults.bool(forKey: Keys.didShowAutoEnterOnboarding) }
+        set { defaults.set(newValue, forKey: Keys.didShowAutoEnterOnboarding) }
+    }
+
+    public var didCompleteFirstDictation: Bool {
+        get { defaults.bool(forKey: Keys.didCompleteFirstDictation) }
+        set { defaults.set(newValue, forKey: Keys.didCompleteFirstDictation) }
     }
 
     /// Smart Per-App Profiles (default `true`): suppresses accidental Auto-Enter in Terminals/IDEs/Docs.
@@ -273,31 +320,27 @@ public final class AppSettings {
         }
         set {
             defaults.set(newValue, forKey: Keys.smartAppProfilesEnabled)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
         }
     }
 
-    /// macOS VoiceProcessingIO neural noise suppression (default `false` — opt-in experimental;
-    /// VoiceProcessingIO creates a 3ch aggregate device on some Mac setups that can duck audio or stall).
     public var voiceIsolationEnabled: Bool {
-        get {
-            defaults.bool(forKey: Keys.voiceIsolationEnabled)
-        }
+        get { defaults.bool(forKey: Keys.voiceIsolationEnabled) }
         set {
             defaults.set(newValue, forKey: Keys.voiceIsolationEnabled)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
         }
     }
 
-    /// Dual-stage Provisional -> Committed live preview while using batch engines (Local Whisper / Cloud / LAN).
+    /// Default `false` (I4-UX-P1-01 / I6-PERF-P2-01): calm 3-section capsule shows timer rather than live subtitles,
+    /// so background sliding-window provisional re-inference is off by default to eliminate wasted GPU/head-of-line lag.
     public var provisionalPreviewEnabled: Bool {
         get {
-            if defaults.object(forKey: Keys.provisionalPreviewEnabled) == nil { return true }
-            return defaults.bool(forKey: Keys.provisionalPreviewEnabled)
+            defaults.bool(forKey: Keys.provisionalPreviewEnabled)
         }
         set {
             defaults.set(newValue, forKey: Keys.provisionalPreviewEnabled)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .engine)
         }
     }
 
@@ -311,8 +354,27 @@ public final class AppSettings {
             let clamped = max(20, min(1000, newValue))
             defaults.set(clamped, forKey: Keys.historyLimit)
             DictationHistoryStore.shared.trimToLimit(clamped)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .preferences)
         }
+    }
+
+    /// Rolling cumulative LLM token usage counters (I3-LLM-P2-01).
+    public var llmPromptTokensTotal: Int {
+        defaults.integer(forKey: Keys.llmPromptTokensTotal)
+    }
+
+    public var llmCompletionTokensTotal: Int {
+        defaults.integer(forKey: Keys.llmCompletionTokensTotal)
+    }
+
+    public func recordLLMTokenUsage(promptTokens: Int, completionTokens: Int) {
+        guard promptTokens > 0 || completionTokens > 0 else { return }
+        lock.lock()
+        let p = defaults.integer(forKey: Keys.llmPromptTokensTotal) + max(0, promptTokens)
+        let c = defaults.integer(forKey: Keys.llmCompletionTokensTotal) + max(0, completionTokens)
+        defaults.set(p, forKey: Keys.llmPromptTokensTotal)
+        defaults.set(c, forKey: Keys.llmCompletionTokensTotal)
+        lock.unlock()
     }
 
     public var isLocalWhisperReady: Bool {
@@ -344,16 +406,36 @@ public final class AppSettings {
 
     public var asrAPIKey: String {
         get {
+            lock.lock()
+            if let cached = _cachedASRAPIKey {
+                lock.unlock()
+                return cached
+            }
+            lock.unlock()
+
             switch secretStore.readSecret(account: Keys.asrAPIKey) {
             case .success(let value):
-                return value ?? ""
+                let resolved = value ?? ""
+                lock.lock()
+                _cachedASRAPIKey = resolved
+                _lastSecretError = nil
+                lock.unlock()
+                return resolved
             case .failure(let error):
-                lastSecretError = error
-                return ""
+                lock.lock()
+                _lastSecretError = error
+                let fallback = _cachedASRAPIKey ?? ""
+                lock.unlock()
+                AppLogger.settings.error("Failed to read ASR API key from Keychain: \(error.localizedDescription, privacy: .public)")
+                return fallback
             }
         }
         set {
-            try? setASRAPIKey(newValue)
+            do {
+                try setASRAPIKey(newValue)
+            } catch {
+                AppLogger.settings.error("Failed to save ASR API key via setter: \(error.localizedDescription, privacy: .public)")
+            }
         }
     }
 
@@ -389,15 +471,24 @@ public final class AppSettings {
         }
         switch result {
         case .success:
-            lastSecretError = nil
+            lock.lock()
+            _cachedASRAPIKey = trimmed
+            _lastSecretError = nil
+            lock.unlock()
         case .failure(let error):
-            lastSecretError = error
+            lock.lock()
+            _lastSecretError = error
+            lock.unlock()
             throw error
         }
     }
 
+    /// Validates non-empty endpoint URL whenever `.whisperAPI` is being configured (I6-FILE-P3-01, I2-NET-P2-05).
     public func saveASRConfiguration(engine: ASREngine, baseURL: String, apiKey: String, model: String) throws {
         let trimmedURL = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if engine == .whisperAPI && trimmedURL.isEmpty {
+            throw WhisperASRError.invalidBaseURL
+        }
         if !trimmedURL.isEmpty {
             _ = try WhisperTranscriptionService.validatedTranscriptionURL(baseURL: trimmedURL)
         }
@@ -405,14 +496,14 @@ public final class AppSettings {
         self.asrBaseURL = trimmedURL
         self.asrModel = model
         self.asrEngine = engine
-        notifySettingsChanged()
+        notifySettingsChanged(domain: .engine)
     }
 
     public var llmEnabled: Bool {
         get { defaults.bool(forKey: Keys.llmEnabled) }
         set {
             defaults.set(newValue, forKey: Keys.llmEnabled)
-            notifySettingsChanged()
+            notifySettingsChanged(domain: .llm)
         }
     }
 
@@ -432,18 +523,36 @@ public final class AppSettings {
     public var llmAPIKey: String {
         get {
             migrateLegacyAPIKeyIfNeeded()
+            lock.lock()
+            if let cached = _cachedLLMAPIKey {
+                lock.unlock()
+                return cached
+            }
+            lock.unlock()
+
             switch secretStore.readSecret(account: Keys.llmAPIKey) {
             case .success(let value):
-                lastSecretError = nil
-                return value ?? ""
+                let resolved = value ?? ""
+                lock.lock()
+                _cachedLLMAPIKey = resolved
+                _lastSecretError = nil
+                lock.unlock()
+                return resolved
             case .failure(let error):
-                lastSecretError = error
-                NSLog("VoiceInput: Failed to read API key from Keychain: \(error.localizedDescription)")
-                return ""
+                lock.lock()
+                _lastSecretError = error
+                let fallback = _cachedLLMAPIKey ?? ""
+                lock.unlock()
+                AppLogger.settings.error("Failed to read LLM API key from Keychain: \(error.localizedDescription, privacy: .public)")
+                return fallback
             }
         }
         set {
-            try? setLLMAPIKey(newValue)
+            do {
+                try setLLMAPIKey(newValue)
+            } catch {
+                AppLogger.settings.error("Failed to save LLM API key via setter: \(error.localizedDescription, privacy: .public)")
+            }
         }
     }
 
@@ -487,10 +596,15 @@ public final class AppSettings {
 
         switch result {
         case .success:
-            lastSecretError = nil
+            lock.lock()
+            _cachedLLMAPIKey = trimmed
+            _lastSecretError = nil
+            lock.unlock()
             defaults.removeObject(forKey: Keys.llmAPIKey)
         case .failure(let error):
-            lastSecretError = error
+            lock.lock()
+            _lastSecretError = error
+            lock.unlock()
             throw error
         }
     }
@@ -499,35 +613,93 @@ public final class AppSettings {
     /// before Base URL and Model are updated in UserDefaults, preventing "new URL + old Key" mismatch.
     public func saveLLMConfiguration(baseURL: String, apiKey: String, model: String) throws {
         let trimmedURL = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedURL.isEmpty && !trimmedKey.isEmpty {
+            throw LLMRefinerError.invalidBaseURL
+        }
         if !trimmedURL.isEmpty {
             _ = try LLMRefiner.validatedEndpointURL(baseURL: trimmedURL)
         }
 
-        try setLLMAPIKey(apiKey)
+        try setLLMAPIKey(trimmedKey)
         self.llmBaseURL = trimmedURL
         self.llmModel = model
-        notifySettingsChanged()
+        notifySettingsChanged(domain: .llm)
     }
 
-    private func notifySettingsChanged() {
-        NotificationCenter.default.post(name: .voiceInputSettingsDidChange, object: self)
+    /// Erases all local API keys, preferences, history, clipboard history, and voice profile (I2-SEC-P1-05, I5-UX-P3-03).
+    public func eraseAllLocalData() {
+        _ = secretStore.deleteSecret(account: Keys.asrAPIKey)
+        _ = secretStore.deleteSecret(account: Keys.llmAPIKey)
+        lock.lock()
+        _cachedASRAPIKey = ""
+        _cachedLLMAPIKey = ""
+        _lastSecretError = nil
+        lock.unlock()
+        for key in [
+            Keys.language, Keys.targetOutputLanguage, Keys.pushToTalkKey, Keys.customHotkey,
+            Keys.asrEngine, Keys.localWhisperModelID, Keys.modelDownloadSource, Keys.customVocabulary,
+            Keys.soundFeedbackEnabled, Keys.autoPressEnter, Keys.smartPunctuationEnabled,
+            Keys.captureSystemClipboardHistory, Keys.saveDictationHistory, Keys.showDraftPadOnSuccess,
+            Keys.sendVoiceProfileToLLM, Keys.didShowAutoEnterOnboarding, Keys.didCompleteFirstDictation,
+            Keys.smartAppProfilesEnabled, Keys.voiceIsolationEnabled, Keys.provisionalPreviewEnabled,
+            Keys.historyLimit, Keys.asrBaseURL, Keys.asrModel, Keys.llmEnabled, Keys.llmBaseURL,
+            Keys.llmModel, Keys.llmPromptTokensTotal, Keys.llmCompletionTokensTotal
+        ] {
+            defaults.removeObject(forKey: key)
+        }
+        DictationHistoryStore.shared.clearAll()
+        ClipboardHistoryStore.shared.clearAll()
+        PersonalVoiceProfileStore.shared.reset()
+        notifySettingsChanged(domain: .all)
+    }
+
+    public static let domainUserInfoKey = "domain"
+
+    private func notifySettingsChanged(domain: SettingsChangeDomain = .all) {
+        NotificationCenter.default.post(
+            name: .voiceInputSettingsDidChange,
+            object: self,
+            userInfo: [Self.domainUserInfoKey: domain.rawValue]
+        )
     }
 
     private func migrateLegacyAPIKeyIfNeeded() {
-        guard let legacy = defaults.string(forKey: Keys.llmAPIKey) else { return }
+        lock.lock()
+        if _didAttemptLegacyMigration {
+            lock.unlock()
+            return
+        }
+        lock.unlock()
+
+        guard let legacy = defaults.string(forKey: Keys.llmAPIKey) else {
+            lock.lock()
+            _didAttemptLegacyMigration = true
+            lock.unlock()
+            return
+        }
         let trimmed = legacy.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
             defaults.removeObject(forKey: Keys.llmAPIKey)
+            lock.lock()
+            _didAttemptLegacyMigration = true
+            lock.unlock()
             return
         }
 
         switch secretStore.saveSecret(trimmed, account: Keys.llmAPIKey) {
         case .success:
-            lastSecretError = nil
+            lock.lock()
+            _cachedLLMAPIKey = trimmed
+            _lastSecretError = nil
+            _didAttemptLegacyMigration = true
+            lock.unlock()
             defaults.removeObject(forKey: Keys.llmAPIKey)
         case .failure(let error):
-            lastSecretError = error
-            NSLog("VoiceInput: Failed to migrate legacy API key to Keychain: \(error.localizedDescription)")
+            lock.lock()
+            _lastSecretError = error
+            lock.unlock()
+            AppLogger.settings.error("Failed to migrate legacy API key to Keychain: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

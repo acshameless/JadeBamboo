@@ -21,6 +21,16 @@ public struct CustomHotkeyConfig: Codable, Equatable, Sendable {
         CGEventFlags(rawValue: modifierFlagRaw)
     }
 
+    /// Keys that would break system typing or conflict with JadeBamboo's own Tab/Esc shortcuts (I3-KEY-P2-01).
+    public static func isDangerousCustomKey(_ keyCode: Int64) -> Bool {
+        let forbidden: Set<Int> = [
+            kVK_Escape, kVK_Space, kVK_Return, kVK_ANSI_KeypadEnter, kVK_Tab,
+            kVK_Delete, kVK_ForwardDelete,
+            kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow
+        ]
+        return forbidden.contains(Int(keyCode))
+    }
+
     /// Maps common macOS virtual key codes to concise human-readable keycap labels.
     public static func keyLabel(for keyCode: Int64, characters: String? = nil) -> String {
         switch Int(keyCode) {
@@ -86,6 +96,21 @@ public struct CustomHotkeyConfig: Codable, Equatable, Sendable {
         default: return nil
         }
     }
+
+    /// Device-dependent side-specific modifier mask to distinguish Left vs Right Option/Command/Control/Shift (I3-KEY-P3-01).
+    public static func deviceModifierMask(for keyCode: Int64) -> UInt64? {
+        switch Int(keyCode) {
+        case kVK_Control: return 0x0000_0001       // NX_DEVICELCTLKEYMASK
+        case kVK_Shift: return 0x0000_0002         // NX_DEVICELSHIFTKEYMASK
+        case kVK_RightShift: return 0x0000_0004    // NX_DEVICERSHIFTKEYMASK
+        case kVK_Command: return 0x0000_0008       // NX_DEVICELCMDKEYMASK
+        case kVK_RightCommand: return 0x0000_0010  // NX_DEVICERCMDKEYMASK
+        case kVK_Option: return 0x0000_0020        // NX_DEVICELALTKEYMASK
+        case kVK_RightOption: return 0x0000_0040   // NX_DEVICERALTKEYMASK
+        case kVK_RightControl: return 0x0000_2000  // NX_DEVICERCTLKEYMASK
+        default: return nil
+        }
+    }
 }
 
 public enum PushToTalkKey: String, CaseIterable, Codable, Sendable {
@@ -126,9 +151,9 @@ public enum PushToTalkKey: String, CaseIterable, Codable, Sendable {
         return all.subtracting(modifierFlag)
     }
 
-    /// Suppress Fn press/release to prevent macOS Emoji & Symbols picker.
+    /// Suppress Fn press/release (including custom-recorded Fn) to prevent macOS Emoji & Symbols picker (I3-KEY-P2-02).
     public var shouldSuppressFlagsChanged: Bool {
-        self == .fn
+        self == .fn || keyCode == Int64(kVK_Function)
     }
 
     public var displayName: String {

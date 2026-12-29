@@ -3,7 +3,7 @@ import Foundation
 /// Routes speech recognition dynamically to built-in Apple Speech (streaming),
 /// Local Offline Whisper (`whisper.cpp` Metal-accelerated), or Cloud Multilingual ASR
 /// based on `AppSettings.asrEngine`.
-public final class CompositeSpeechRecognizer: SpeechRecognizing {
+public final class CompositeSpeechRecognizer: SpeechRecognizing, @unchecked Sendable {
     public var onPartialResult: ((UInt64, String) -> Void)? {
         didSet { bindInnerCallbacks() }
     }
@@ -13,6 +13,8 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
     public var onError: ((UInt64, Error) -> Void)? {
         didSet { bindInnerCallbacks() }
     }
+    /// Invoked when the requested ASR engine is unavailable and falls back to another engine.
+    public var onEngineFallback: ((_ requested: ASREngine, _ actual: ASREngine) -> Void)?
 
     private let settings: AppSettings
     private let appleSpeech: SpeechRecognizerService
@@ -40,8 +42,12 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
         bindInnerCallbacks()
     }
 
+    public var resolvedActiveEngine: ASREngine {
+        resolvedEngine(notifyFallback: false)
+    }
+
     public func prewarm(language: RecognitionLanguage) {
-        switch resolvedEngine() {
+        switch resolvedEngine(notifyFallback: false) {
         case .appleSpeech:
             appleSpeech.prewarm(language: language)
             localWhisper.shutdownServer()
@@ -64,25 +70,39 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
         localQwen3.shutdownDaemon()
     }
 
-    private func resolvedEngine() -> ASREngine {
-        switch settings.asrEngine {
+    private func resolvedEngine(notifyFallback: Bool) -> ASREngine {
+        let requested = settings.asrEngine
+        let actual: ASREngine
+        switch requested {
         case .localWhisper:
-            return settings.isLocalWhisperReady ? .localWhisper : .appleSpeech
+            actual = settings.isLocalWhisperReady ? .localWhisper : .appleSpeech
         case .localQwen3:
             // Kick off background daemon warm-up if installed; seamlessly fall back to Local Whisper
             // or Apple Speech while the 400 MB Qwen3 weights finish downloading/loading so dictation NEVER fails!
             if LocalQwen3ASRService.isRuntimeInstalled {
                 if localQwen3.isDaemonReady {
-                    return .localQwen3
+                    actual = .localQwen3
+                } else {
+                    localQwen3.prewarm()
+                    actual = settings.isLocalWhisperReady ? .localWhisper : .appleSpeech
                 }
-                localQwen3.prewarm()
+            } else {
+                actual = settings.isLocalWhisperReady ? .localWhisper : .appleSpeech
             }
-            return settings.isLocalWhisperReady ? .localWhisper : .appleSpeech
         case .whisperAPI:
-            return settings.isWhisperASRConfigured ? .whisperAPI : .appleSpeech
+            actual = settings.isWhisperASRConfigured ? .whisperAPI : .appleSpeech
         case .appleSpeech:
-            return .appleSpeech
+            actual = .appleSpeech
         }
+
+        if notifyFallback && actual != requested {
+            AppLogger.asr.info("ASR engine fallback: requested=\(requested.rawValue, privacy: .public), actual=\(actual.rawValue, privacy: .public)")
+            let callback = onEngineFallback
+            DispatchQueue.main.async {
+                callback?(requested, actual)
+            }
+        }
+        return actual
     }
 
     private func globalSessionID(for engine: ASREngine, nativeID: UInt64) -> UInt64? {
@@ -114,7 +134,7 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
     }
 
     public func startRecording(language: RecognitionLanguage) throws -> UInt64 {
-        let engine = resolvedEngine()
+        let engine = resolvedEngine(notifyFallback: true)
         let nativeID: UInt64
         switch engine {
         case .appleSpeech:
@@ -137,13 +157,26 @@ public final class CompositeSpeechRecognizer: SpeechRecognizing {
     }
 
     public func stopRecording(sessionID: UInt64) async -> SpeechRecognitionOutcome {
+        // Keep activeSessions[sessionID] mapped for the entire duration of stopRecording so
+        // async error/partial callbacks emitted during transcription can still resolve globalSessionID!
         let entry: (engine: ASREngine, nativeID: UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
-            return activeSessions.removeValue(forKey: sessionID)
+            return activeSessions[sessionID]
         }()
         guard let entry = entry else {
             return SpeechRecognitionOutcome(text: "", isFinal: false, timedOut: false)
+        }
+
+        defer {
+            // Drain main queue before removing mapping so any main-dispatched onError emitted
+            // inside stopRecording runs before the session ID is retired.
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.lock.lock()
+                self.activeSessions.removeValue(forKey: sessionID)
+                self.lock.unlock()
+            }
         }
 
         switch entry.engine {

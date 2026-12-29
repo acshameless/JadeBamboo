@@ -3,40 +3,133 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using VoiceInput.Models;
 
 namespace VoiceInput.Services;
 
 /// <summary>
 /// Unified Windows ASR engine supporting Top 3 benchmark models:
-/// #1 Qwen3-ASR (Alibaba DashScope), #2 Local Whisper Large v3 Turbo (whisper-server.exe / whisper-cli.exe),
+/// #1 Qwen3-ASR (Alibaba DashScope), #2 Local Whisper Large v3 Turbo (whisper-server.exe / whisper-cli.exe
+/// with Win32 Job Object orphan protection, health-probe startup, and 45s timeout),
 /// and #3 Ultra-Fast Cloud (SiliconFlow SenseVoiceSmall / Groq / OpenAI / Custom).
 /// </summary>
 public sealed class ASRService : IDisposable
 {
     public const string LocalModelFilename = "ggml-large-v3-turbo-q5_0.bin";
     public const string ExpectedLocalModelSha256 = "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2";
-    private readonly HttpClient _http = new(new SocketsHttpHandler
+    private const long MinimumModelSizeBytes = 500_000_000L;
+    private const long RequiredFreeSpaceBytes = 1_100_000_000L; // ~1.1 GB safety margin for 547 MB model
+
+    // Separate HttpClients: cloud uses adaptive per-request CTS; local whisper-server allows up to 120s on CPU-only PCs (I4-WIN-P2-04).
+    private readonly HttpClient _cloudHttp = new(new SocketsHttpHandler
     {
         PooledConnectionLifetime = TimeSpan.FromMinutes(5),
         AutomaticDecompression = DecompressionMethods.All,
         AllowAutoRedirect = false
-    }) { Timeout = TimeSpan.FromSeconds(25) };
+    }) { Timeout = Timeout.InfiniteTimeSpan };
+
+    private readonly HttpClient _localHttp = new(new SocketsHttpHandler
+    {
+        PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+        AutomaticDecompression = DecompressionMethods.All,
+        AllowAutoRedirect = false
+    }) { Timeout = TimeSpan.FromSeconds(120) };
+
     private readonly object _serverLock = new();
     private Process? _serverProcess;
+    private IntPtr _serverJobHandle = IntPtr.Zero;
     private int _serverPort = 18181;
     private System.Threading.Timer? _idleSleepTimer;
     private long _timerGeneration;
+
+    // Win32 Job Object P/Invoke so whisper-server.exe is automatically killed if JadeBamboo crashes (WIN-P3-05)
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateJobObjectW(IntPtr lpJobAttributes, string? lpName);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetInformationJobObject(IntPtr hJob, int infoType, IntPtr lpJobObjectInfo, uint cbJobObjectInfoLength);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AssignProcessToJobObject(IntPtr hJob, IntPtr hProcess);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr hObject);
+
+    private const int JobObjectExtendedLimitInformation = 9;
+    private const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JOBOBJECT_BASIC_LIMIT_INFORMATION
+    {
+        public long PerProcessUserTimeLimit;
+        public long PerJobUserTimeLimit;
+        public uint LimitFlags;
+        public UIntPtr MinimumWorkingSetSize;
+        public UIntPtr MaximumWorkingSetSize;
+        public uint ActiveProcessLimit;
+        public UIntPtr Affinity;
+        public uint PriorityClass;
+        public uint SchedulingClass;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct IO_COUNTERS
+    {
+        public ulong ReadOperationCount;
+        public ulong WriteOperationCount;
+        public ulong OtherOperationCount;
+        public ulong ReadTransferCount;
+        public ulong WriteTransferCount;
+        public ulong OtherTransferCount;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+    {
+        public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation;
+        public IO_COUNTERS IoInfo;
+        public UIntPtr ProcessMemoryLimit;
+        public UIntPtr JobMemoryLimit;
+        public UIntPtr PeakProcessMemoryUsed;
+        public UIntPtr PeakJobMemoryUsed;
+    }
 
     public static string LocalModelPath => Path.Combine(AppSettings.ModelsDir, LocalModelFilename);
 
     public static string? FindWhisperServer()
     {
         var baseDir = AppContext.BaseDirectory;
-        foreach (var path in new[] { Path.Combine(baseDir, "whisper-server.exe"), Path.Combine(AppSettings.AppDataDir, "whisper-server.exe") })
+        foreach (var path in new[]
+        {
+            Path.Combine(baseDir, "whisper-server.exe"),
+            Path.Combine(AppSettings.AppDataDir, "whisper-server.exe"),
+            Path.Combine(AppSettings.LegacyAppDataDir, "whisper-server.exe")
+        })
+        {
+            if (File.Exists(path)) return path;
+        }
+        return null;
+    }
+
+    /// Searches ONLY trusted application directories — never relative CWD (I4-WIN-P3-01).
+    public static string? FindWhisperCli()
+    {
+        var baseDir = AppContext.BaseDirectory;
+        var candidates = new[]
+        {
+            Path.Combine(baseDir, "whisper-cli.exe"),
+            Path.Combine(AppSettings.AppDataDir, "whisper-cli.exe"),
+            Path.Combine(AppSettings.LegacyAppDataDir, "whisper-cli.exe")
+        };
+        foreach (var path in candidates)
         {
             if (File.Exists(path)) return path;
         }
@@ -47,6 +140,7 @@ public sealed class ASRService : IDisposable
     {
         System.Threading.Timer? oldTimer;
         Process? oldProc;
+        IntPtr oldJob;
         lock (_serverLock)
         {
             if (expectedGeneration.HasValue && expectedGeneration.Value != _timerGeneration)
@@ -56,6 +150,8 @@ public sealed class ASRService : IDisposable
             _idleSleepTimer = null;
             oldProc = _serverProcess;
             _serverProcess = null;
+            oldJob = _serverJobHandle;
+            _serverJobHandle = IntPtr.Zero;
         }
         try { oldTimer?.Dispose(); } catch { }
         if (oldProc != null)
@@ -63,34 +159,23 @@ public sealed class ASRService : IDisposable
             try { if (!oldProc.HasExited) oldProc.Kill(entireProcessTree: true); } catch { }
             try { oldProc.Dispose(); } catch { }
         }
+        if (oldJob != IntPtr.Zero)
+        {
+            try { CloseHandle(oldJob); } catch { }
+        }
     }
 
     public void Dispose()
     {
         ShutdownLocalServer();
-        _http.Dispose();
+        _cloudHttp.Dispose();
+        _localHttp.Dispose();
     }
 
     public static bool IsLocalModelInstalled()
     {
         if (!File.Exists(LocalModelPath)) return false;
-        return new FileInfo(LocalModelPath).Length >= 250_000_000;
-    }
-
-    public static string? FindWhisperCli()
-    {
-        var baseDir = AppContext.BaseDirectory;
-        var candidates = new[]
-        {
-            Path.Combine(baseDir, "whisper-cli.exe"),
-            Path.Combine(AppSettings.AppDataDir, "whisper-cli.exe"),
-            "whisper-cli.exe"
-        };
-        foreach (var path in candidates)
-        {
-            if (File.Exists(path)) return path;
-        }
-        return null;
+        return new FileInfo(LocalModelPath).Length >= MinimumModelSizeBytes;
     }
 
     public static string GetDownloadUrl(ModelDownloadSource source) => source switch
@@ -107,6 +192,24 @@ public sealed class ASRService : IDisposable
         CancellationToken ct)
     {
         Directory.CreateDirectory(AppSettings.ModelsDir);
+
+        // Pre-flight free disk space check (I3-RES-P1-01)
+        try
+        {
+            var root = Path.GetPathRoot(AppSettings.ModelsDir);
+            if (!string.IsNullOrEmpty(root))
+            {
+                var drive = new DriveInfo(root);
+                if (drive.IsReady && drive.AvailableFreeSpace < RequiredFreeSpaceBytes)
+                {
+                    double availMB = drive.AvailableFreeSpace / 1_048_576.0;
+                    throw new InvalidOperationException($"Insufficient disk space ({availMB:0} MB free; at least 1100 MB required).");
+                }
+            }
+        }
+        catch (InvalidOperationException) { throw; }
+        catch { /* non-fatal if DriveInfo unavailable on UNC/sandbox */ }
+
         var sources = source switch
         {
             ModelDownloadSource.ModelScope => new[] { ModelDownloadSource.ModelScope, ModelDownloadSource.HFMirror, ModelDownloadSource.HuggingFace },
@@ -139,7 +242,7 @@ public sealed class ASRService : IDisposable
                     }
                 }
 
-                // Verify SHA-256 integrity against official ggerganov/whisper.cpp hash before accepting
+                // Verify SHA-256 integrity against official ggerganov/whisper.cpp hash before accepting (WIN-P3-06 invariant)
                 await using (var verifyStream = File.OpenRead(tempPath))
                 {
                     var hashBytes = await SHA256.HashDataAsync(verifyStream, ct);
@@ -150,19 +253,18 @@ public sealed class ASRService : IDisposable
                     }
                 }
 
-                if (File.Exists(LocalModelPath)) File.Delete(LocalModelPath);
-                File.Move(tempPath, LocalModelPath);
+                File.Move(tempPath, LocalModelPath, overwrite: true);
                 progress.Report((1.0, total / 1_048_576.0, total / 1_048_576.0));
                 return;
             }
             catch (OperationCanceledException)
             {
-                if (File.Exists(tempPath)) File.Delete(tempPath);
+                try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
                 throw;
             }
             catch (Exception ex)
             {
-                if (File.Exists(tempPath)) File.Delete(tempPath);
+                try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
                 lastError = ex;
             }
         }
@@ -178,18 +280,67 @@ public sealed class ASRService : IDisposable
         return await TranscribeCloudAsync(wavData, settings.AsrBaseUrl, settings.GetAsrApiKey(), settings.AsrModel, settings.LanguageCode, ct);
     }
 
+    /// Uses a 1.0s soft 440Hz tone so providers that reject sub-second silence still authenticate cleanly (WIN-P3-08).
     public async Task<string> TestCloudConnectionAsync(string baseUrl, string apiKey, string model, CancellationToken ct = default)
     {
-        var silentWav = AudioCaptureService.EncodeWav(new short[4000]);
+        var tone = new short[AudioCaptureService.TargetSampleRate];
+        for (int i = 0; i < tone.Length; i++)
+        {
+            tone[i] = (short)(Math.Sin(2.0 * Math.PI * 440.0 * i / AudioCaptureService.TargetSampleRate) * 600.0);
+        }
+        var testWav = AudioCaptureService.EncodeWav(tone);
         try
         {
-            var text = await TranscribeCloudAsync(silentWav, baseUrl, apiKey, model, "auto", ct);
+            var text = await TranscribeCloudAsync(testWav, baseUrl, apiKey, model, "auto", ct);
             return string.IsNullOrWhiteSpace(text) ? "Endpoint reachable & authenticated" : text;
         }
-        catch (InvalidOperationException ex) when (ex.Message.Contains("empty transcript"))
+        catch (InvalidOperationException ex) when (ex.Message.Contains("empty transcript", StringComparison.OrdinalIgnoreCase))
         {
             return "Endpoint reachable & authenticated";
         }
+    }
+
+    private async Task<HttpResponseMessage> SendCloudWithRetryAsync(
+        Func<HttpRequestMessage> buildRequest,
+        int timeoutSeconds,
+        CancellationToken ct)
+    {
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            using var req = buildRequest();
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            linked.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+            HttpResponseMessage resp;
+            try
+            {
+                resp = await _cloudHttp.SendAsync(req, linked.Token);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested && attempt == 0)
+            {
+                await Task.Delay(500, ct);
+                continue;
+            }
+            catch (HttpRequestException) when (attempt == 0)
+            {
+                await Task.Delay(500, ct);
+                continue;
+            }
+
+            int code = (int)resp.StatusCode;
+            if (attempt == 0 && (code == 429 || (code >= 500 && code <= 504)))
+            {
+                TimeSpan delay = TimeSpan.FromMilliseconds(800);
+                if (resp.Headers.RetryAfter?.Delta is TimeSpan delta && delta > TimeSpan.Zero && delta <= TimeSpan.FromSeconds(5))
+                {
+                    delay = delta;
+                }
+                resp.Dispose();
+                await Task.Delay(delay, ct);
+                continue;
+            }
+            return resp;
+        }
+        throw new InvalidOperationException("ASR request failed after retry.");
     }
 
     private async Task<string> TranscribeCloudAsync(
@@ -203,16 +354,20 @@ public sealed class ASRService : IDisposable
         if (string.IsNullOrWhiteSpace(apiKey)) throw new InvalidOperationException("ASR API Key is empty.");
         if (string.IsNullOrWhiteSpace(model)) throw new InvalidOperationException("ASR Model is empty.");
 
-        // Alibaba DashScope Qwen3-ASR uses OpenAI-compatible /chat/completions with input_audio Base64
+        // Adaptive timeout scaled by audio duration (25s–120s, I4-WIN-P2-04)
+        double audioSeconds = Math.Max(0.0, (wavData.Length - 44.0) / (AudioCaptureService.TargetSampleRate * 2.0));
+        int timeoutSec = Math.Clamp((int)Math.Ceiling(25.0 + audioSeconds * 0.8), 25, 120);
+
+        // Alibaba DashScope Qwen3-ASR uses OpenAI-compatible /chat/completions with data:audio/wav;base64, URI + asr_options.language (I4-WIN-P2-02)
         if (baseUrl.Contains("dashscope.aliyuncs.com", StringComparison.OrdinalIgnoreCase) &&
             model.Trim().StartsWith("qwen", StringComparison.OrdinalIgnoreCase))
         {
             var chatEndpoint = ValidateEndpoint(baseUrl, "/chat/completions");
             var audioDataUri = "data:audio/wav;base64," + Convert.ToBase64String(wavData);
-            var payload = new
+            var payloadDict = new Dictionary<string, object>
             {
-                model = model.Trim(),
-                messages = new[]
+                ["model"] = model.Trim(),
+                ["messages"] = new[]
                 {
                     new
                     {
@@ -228,47 +383,75 @@ public sealed class ASRService : IDisposable
                     }
                 }
             };
-            using var chatReq = new HttpRequestMessage(HttpMethod.Post, chatEndpoint)
+            if (!string.IsNullOrWhiteSpace(languageCode) && !languageCode.Equals("auto", StringComparison.OrdinalIgnoreCase))
             {
-                Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
-            };
-            chatReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
-            using var chatResp = await _http.SendAsync(chatReq, ct);
+                payloadDict["extra_body"] = new { asr_options = new { language = languageCode } };
+            }
+            var jsonBody = JsonSerializer.Serialize(payloadDict);
+
+            using var chatResp = await SendCloudWithRetryAsync(() =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Post, chatEndpoint)
+                {
+                    Content = new StringContent(jsonBody, Encoding.UTF8, "application/json")
+                };
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
+                return r;
+            }, timeoutSec, ct);
+
             var chatBody = await chatResp.Content.ReadAsStringAsync(ct);
             if (!chatResp.IsSuccessStatusCode)
-                throw new InvalidOperationException($"ASR HTTP {(int)chatResp.StatusCode}: {chatBody[..Math.Min(chatBody.Length, 160)]}");
-            using var chatDoc = JsonDocument.Parse(chatBody);
-            var chatText = chatDoc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()?.Trim() ?? "";
-            if (string.IsNullOrEmpty(chatText)) throw new InvalidOperationException("ASR returned empty transcript.");
-            return chatText;
+                throw new InvalidOperationException($"ASR HTTP {(int)chatResp.StatusCode}: {SanitizeErrorBody(chatBody)}");
+
+            try
+            {
+                using var chatDoc = JsonDocument.Parse(chatBody);
+                var chatText = chatDoc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()?.Trim() ?? "";
+                if (string.IsNullOrEmpty(chatText)) throw new InvalidOperationException("ASR returned empty transcript.");
+                return chatText;
+            }
+            catch (InvalidOperationException) { throw; }
+            catch
+            {
+                throw new InvalidOperationException("ASR returned malformed JSON response.");
+            }
         }
 
         var endpoint = ValidateEndpoint(baseUrl, "/audio/transcriptions");
-
-        using var form = new MultipartFormDataContent();
-        form.Add(new StringContent(model.Trim()), "model");
-        form.Add(new StringContent("json"), "response_format");
-        if (!string.IsNullOrWhiteSpace(languageCode) && languageCode != "auto")
+        using var resp = await SendCloudWithRetryAsync(() =>
         {
-            form.Add(new StringContent(languageCode), "language");
-        }
+            var form = new MultipartFormDataContent();
+            form.Add(new StringContent(model.Trim()), "model");
+            form.Add(new StringContent("json"), "response_format");
+            if (!string.IsNullOrWhiteSpace(languageCode) && !languageCode.Equals("auto", StringComparison.OrdinalIgnoreCase))
+            {
+                form.Add(new StringContent(languageCode), "language");
+            }
+            var fileContent = new ByteArrayContent(wavData);
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
+            form.Add(fileContent, "file", "audio.wav");
 
-        var fileContent = new ByteArrayContent(wavData);
-        fileContent.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
-        form.Add(fileContent, "file", "audio.wav");
+            var req = new HttpRequestMessage(HttpMethod.Post, endpoint) { Content = form };
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
+            return req;
+        }, timeoutSec, ct);
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, endpoint) { Content = form };
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
-
-        using var resp = await _http.SendAsync(req, ct);
         var body = await resp.Content.ReadAsStringAsync(ct);
         if (!resp.IsSuccessStatusCode)
-            throw new InvalidOperationException($"ASR HTTP {(int)resp.StatusCode}: {body[..Math.Min(body.Length, 160)]}");
+            throw new InvalidOperationException($"ASR HTTP {(int)resp.StatusCode}: {SanitizeErrorBody(body)}");
 
-        using var doc = JsonDocument.Parse(body);
-        var text = doc.RootElement.TryGetProperty("text", out var t) ? t.GetString()?.Trim() ?? "" : "";
-        if (string.IsNullOrEmpty(text)) throw new InvalidOperationException("ASR returned empty transcript.");
-        return text;
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var text = doc.RootElement.TryGetProperty("text", out var t) ? t.GetString()?.Trim() ?? "" : "";
+            if (string.IsNullOrEmpty(text)) throw new InvalidOperationException("ASR returned empty transcript.");
+            return text;
+        }
+        catch (InvalidOperationException) { throw; }
+        catch
+        {
+            throw new InvalidOperationException("ASR returned malformed JSON response.");
+        }
     }
 
     private async Task<string> TranscribeLocalWhisperAsync(byte[] wavData, AppSettings settings, CancellationToken ct)
@@ -276,19 +459,32 @@ public sealed class ASRService : IDisposable
         if (!IsLocalModelInstalled()) throw new InvalidOperationException("Local Whisper model is not downloaded yet.");
         var lang = string.IsNullOrWhiteSpace(settings.LanguageCode) ? "auto" : settings.LanguageCode;
 
-        // Fast path: resident whisper-server.exe on 127.0.0.1 (avoids 547 MB cold reload per dictation, auto-sleeps after 5m idle)
-        if (EnsureWindowsServerRunning())
+        // Fast path: resident whisper-server.exe on 127.0.0.1 with /health check (I6-FILE-P2-03, I4-WIN-P2-04)
+        if (await EnsureWindowsServerReadyAsync(ct))
         {
             try
             {
                 return await TranscribeViaResidentServerAsync(wavData, lang, settings.CustomVocabularyTerms, ct);
             }
-            catch { /* Fall through to whisper-cli.exe if server is still warming */ }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (TaskCanceledException)
+            {
+                // Do not double-decode via cold whisper-cli.exe if server timed out (I4-WIN-P2-04)
+                throw new InvalidOperationException("Local Whisper server timed out on this audio clip.");
+            }
+            catch (HttpRequestException ex)
+            {
+                Trace.WriteLine($"JadeBamboo: whisper-server request failed ({ex.Message}); trying whisper-cli fallback.");
+            }
         }
 
-        var cli = FindWhisperCli() ?? throw new InvalidOperationException("whisper-cli.exe / whisper-server.exe not found next to VoiceInput.exe or in %AppData%\\VoiceInput.");
+        var cli = FindWhisperCli() ?? throw new InvalidOperationException(
+            "whisper-cli.exe / whisper-server.exe not found next to JadeBamboo.exe or in %LOCALAPPDATA%\\JadeBamboo.");
 
-        var tempWav = Path.Combine(Path.GetTempPath(), $"voiceinput-{Guid.NewGuid():N}.wav");
+        var tempWav = Path.Combine(Path.GetTempPath(), $"jadebamboo-{Guid.NewGuid():N}.wav");
         try
         {
             await File.WriteAllBytesAsync(tempWav, wavData, ct);
@@ -309,7 +505,7 @@ public sealed class ASRService : IDisposable
             psi.ArgumentList.Add("--flash-attn");
             psi.ArgumentList.Add("-bo"); psi.ArgumentList.Add("1");
             psi.ArgumentList.Add("-bs"); psi.ArgumentList.Add("1");
-            psi.ArgumentList.Add("-nf");
+            // Keep temperature fallback enabled (removed -nf, I6-LLM-P1-01) so noisy clips don't loop infinitely
             psi.ArgumentList.Add("-sns");
             psi.ArgumentList.Add("--no-timestamps");
             psi.ArgumentList.Add("-nt");
@@ -324,20 +520,40 @@ public sealed class ASRService : IDisposable
                 psi.ArgumentList.Add(prompt);
             }
 
-            using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed to start whisper-cli.exe.");
-            // Drain stdout and stderr concurrently BEFORE WaitForExitAsync to prevent OS pipe deadlock
-            var outTask = proc.StandardOutput.ReadToEndAsync(ct);
-            var errTask = proc.StandardError.ReadToEndAsync(ct);
-            await Task.WhenAll(outTask, errTask);
-            await proc.WaitForExitAsync(ct);
-
-            var cleaned = outTask.Result.Replace("[BLANK_AUDIO]", "").Replace("(blank audio)", "").Trim();
-            if (proc.ExitCode != 0)
+            Process proc;
+            try
             {
-                var err = errTask.Result;
-                throw new InvalidOperationException($"Local Whisper failed: {err[..Math.Min(err.Length, 160)]}");
+                proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed to start whisper-cli.exe.");
             }
-            return cleaned;
+            catch (Exception ex) when (ex is not InvalidOperationException)
+            {
+                throw new InvalidOperationException($"Failed to launch whisper-cli.exe: {ex.Message}");
+            }
+
+            using (proc)
+            using (var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct))
+            {
+                timeoutCts.CancelAfter(TimeSpan.FromSeconds(45)); // I2-WIN-P2-05 bounded CLI timeout
+                try
+                {
+                    var outTask = proc.StandardOutput.ReadToEndAsync(timeoutCts.Token);
+                    var errTask = proc.StandardError.ReadToEndAsync(timeoutCts.Token);
+                    await Task.WhenAll(outTask, errTask);
+                    await proc.WaitForExitAsync(timeoutCts.Token);
+
+                    if (proc.ExitCode != 0)
+                    {
+                        throw new InvalidOperationException($"Local Whisper failed: {SanitizeErrorBody(errTask.Result)}");
+                    }
+                    return CleanTranscript(outTask.Result);
+                }
+                catch (OperationCanceledException)
+                {
+                    try { if (!proc.HasExited) proc.Kill(entireProcessTree: true); } catch { }
+                    if (ct.IsCancellationRequested) throw;
+                    throw new InvalidOperationException("Local Whisper timed out after 45s.");
+                }
+            }
         }
         finally
         {
@@ -345,27 +561,38 @@ public sealed class ASRService : IDisposable
         }
     }
 
-    private bool EnsureWindowsServerRunning()
+    private async Task<bool> EnsureWindowsServerReadyAsync(CancellationToken ct)
     {
         var serverBin = FindWhisperServer();
         if (serverBin == null) return false;
+
         System.Threading.Timer? oldTimer;
         Process? exitedProc = null;
-        bool running;
+        int port;
+        bool justStarted = false;
+
         lock (_serverLock)
         {
             long gen = ++_timerGeneration;
             oldTimer = _idleSleepTimer;
             _idleSleepTimer = new System.Threading.Timer(_ => ShutdownLocalServer(gen), null, TimeSpan.FromMinutes(5), Timeout.InfiniteTimeSpan);
+
             if (_serverProcess != null && !_serverProcess.HasExited)
             {
-                running = true;
+                port = _serverPort;
             }
             else
             {
                 exitedProc = _serverProcess;
                 _serverProcess = null;
-                _serverPort = Random.Shared.Next(18100, 18900);
+                if (_serverJobHandle != IntPtr.Zero)
+                {
+                    try { CloseHandle(_serverJobHandle); } catch { }
+                    _serverJobHandle = IntPtr.Zero;
+                }
+                _serverPort = Random.Shared.Next(18100, 18199);
+                port = _serverPort;
+
                 var psi = new ProcessStartInfo
                 {
                     FileName = serverBin,
@@ -380,16 +607,85 @@ public sealed class ASRService : IDisposable
                 psi.ArgumentList.Add("--flash-attn");
                 psi.ArgumentList.Add("-bo"); psi.ArgumentList.Add("1");
                 psi.ArgumentList.Add("-bs"); psi.ArgumentList.Add("1");
-                psi.ArgumentList.Add("-nf");
+                // Temperature fallback enabled (removed -nf, I6-LLM-P1-01)
                 psi.ArgumentList.Add("-nt");
                 psi.ArgumentList.Add("-sns");
-                _serverProcess = Process.Start(psi);
-                running = _serverProcess != null;
+
+                try
+                {
+                    _serverProcess = Process.Start(psi);
+                    if (_serverProcess != null)
+                    {
+                        _serverJobHandle = AttachKillOnCloseJob(_serverProcess);
+                        justStarted = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Trace.WriteLine($"JadeBamboo: Failed to start whisper-server.exe: {ex.Message}");
+                    _serverProcess = null;
+                }
             }
         }
         try { oldTimer?.Dispose(); } catch { }
         try { exitedProc?.Dispose(); } catch { }
-        return running;
+
+        if (_serverProcess == null) return false;
+        if (!justStarted) return true;
+
+        // Wait up to 8s for /health or TCP readiness before sending audio (I6-FILE-P2-03)
+        var deadline = DateTime.UtcNow.AddSeconds(8);
+        while (DateTime.UtcNow < deadline && !ct.IsCancellationRequested)
+        {
+            if (_serverProcess == null || _serverProcess.HasExited) return false;
+            try
+            {
+                using var probeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                probeCts.CancelAfter(500);
+                using var resp = await _localHttp.GetAsync($"http://127.0.0.1:{port}/health", probeCts.Token);
+                if (resp.IsSuccessStatusCode || resp.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return true;
+                }
+            }
+            catch { }
+            await Task.Delay(200, ct);
+        }
+        return _serverProcess != null && !_serverProcess.HasExited;
+    }
+
+    private static IntPtr AttachKillOnCloseJob(Process proc)
+    {
+        try
+        {
+            IntPtr job = CreateJobObjectW(IntPtr.Zero, null);
+            if (job == IntPtr.Zero) return IntPtr.Zero;
+            var info = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+            {
+                BasicLimitInformation = new JOBOBJECT_BASIC_LIMIT_INFORMATION
+                {
+                    LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+                }
+            };
+            int length = Marshal.SizeOf<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>();
+            IntPtr ptr = Marshal.AllocHGlobal(length);
+            try
+            {
+                Marshal.StructureToPtr(info, ptr, false);
+                if (SetInformationJobObject(job, JobObjectExtendedLimitInformation, ptr, (uint)length) &&
+                    AssignProcessToJobObject(job, proc.Handle))
+                {
+                    return job;
+                }
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(ptr);
+            }
+            CloseHandle(job);
+        }
+        catch { }
+        return IntPtr.Zero;
     }
 
     private async Task<string> TranscribeViaResidentServerAsync(byte[] wavData, string lang, string[] customTerms, CancellationToken ct)
@@ -399,7 +695,7 @@ public sealed class ASRService : IDisposable
         using var form = new MultipartFormDataContent();
         form.Add(new StringContent("json"), "response_format");
         form.Add(new StringContent("0.0"), "temperature");
-        form.Add(new StringContent("0.0"), "temperature_inc");
+        form.Add(new StringContent("0.2"), "temperature_inc"); // I6-LLM-P1-01 restore temperature fallback
         form.Add(new StringContent("false"), "translate");
         form.Add(new StringContent(lang), "language");
         if (lang == "zh")
@@ -412,18 +708,71 @@ public sealed class ASRService : IDisposable
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
         form.Add(fileContent, "file", "audio.wav");
 
-        using var resp = await _http.PostAsync($"http://127.0.0.1:{port}/inference", form, ct);
+        using var resp = await _localHttp.PostAsync($"http://127.0.0.1:{port}/inference", form, ct);
         resp.EnsureSuccessStatusCode();
         var body = await resp.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(body);
         var text = doc.RootElement.TryGetProperty("text", out var t) ? t.GetString() ?? "" : "";
-        return text.Replace("[BLANK_AUDIO]", "").Replace("(blank audio)", "").Trim();
+        return CleanTranscript(text);
+    }
+
+    private static readonly Regex TagHallucinationRegex = new(@"\[(?:BLANK_AUDIO|MUSIC|APPLAUSE|LAUGHTER|SILENCE)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex RepetitionLoopRegex = new(@"(.{3,24}?)\1{3,}", RegexOptions.Compiled);
+
+    private static readonly HashSet<string> ExactPhantomHallucinations = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "thanks for watching!", "thanks for watching.", "thank you for watching!", "thank you for watching.",
+        "please subscribe.", "ご視聴ありがとうございました。", "시청해주셔서 감사합니다.", "谢谢观看", "感谢收看"
+    };
+
+    public static string CollapseRepetitionLoops(string text)
+    {
+        if (string.IsNullOrEmpty(text) || text.Length < 12) return text;
+        return RepetitionLoopRegex.Replace(text, "$1");
+    }
+
+    public static string CleanTranscript(string raw)
+    {
+        var cleaned = TagHallucinationRegex.Replace(raw ?? "", "")
+            .Replace("(blank audio)", "", StringComparison.OrdinalIgnoreCase)
+            .Trim();
+        if (string.IsNullOrEmpty(cleaned) || ExactPhantomHallucinations.Contains(cleaned)) return "";
+        return CollapseRepetitionLoops(cleaned).Trim();
+    }
+
+    private static string SanitizeErrorBody(string body)
+    {
+        var singleLine = (body ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim();
+        return singleLine.Length <= 160 ? singleLine : singleLine[..160] + "…";
+    }
+
+    public static bool IsBlockedLinkLocalOrMetadataHost(string host)
+    {
+        var h = (host ?? "").Trim().Trim('[', ']');
+        if (string.IsNullOrEmpty(h)) return false;
+        if (h.Equals("metadata.google.internal", StringComparison.OrdinalIgnoreCase)) return true;
+        if (IPAddress.TryParse(h, out var ip))
+        {
+            if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+            var bytes = ip.GetAddressBytes();
+            if (bytes.Length == 4)
+            {
+                return bytes[0] == 169 && bytes[1] == 254; // AWS/Azure/GCP IMDS & link-local
+            }
+            if (bytes.Length == 16)
+            {
+                return bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80; // fe80::/10
+            }
+        }
+        return false;
     }
 
     public static bool IsPrivateOrLoopbackHost(string host)
     {
-        var h = host.Trim().Trim('[', ']');
+        var h = (host ?? "").Trim().Trim('[', ']');
         if (h.Equals("localhost", StringComparison.OrdinalIgnoreCase)) return true;
+        // Reject leading-zero octal IPv4 forms like 0177.0.0.1
+        if (h.Split('.').Any(seg => seg.Length > 1 && seg[0] == '0' && seg.All(char.IsDigit))) return false;
         if (IPAddress.TryParse(h, out var ip))
         {
             if (IPAddress.IsLoopback(ip)) return true;
@@ -442,10 +791,14 @@ public sealed class ASRService : IDisposable
 
     public static Uri ValidateEndpoint(string baseUrl, string suffix)
     {
-        var trimmed = baseUrl.Trim().TrimEnd('/');
+        var trimmed = (baseUrl ?? "").Trim().TrimEnd('/');
+        if (string.IsNullOrEmpty(trimmed))
+            throw new InvalidOperationException("API Base URL is empty.");
         var full = trimmed.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) ? trimmed : trimmed + suffix;
         if (!Uri.TryCreate(full, UriKind.Absolute, out var uri))
             throw new InvalidOperationException("Invalid API Base URL.");
+        if (IsBlockedLinkLocalOrMetadataHost(uri.Host))
+            throw new InvalidOperationException("Link-local and cloud metadata addresses are blocked.");
         bool isLocalOrLan = IsPrivateOrLoopbackHost(uri.Host);
         if (uri.Scheme != Uri.UriSchemeHttps && !(uri.Scheme == Uri.UriSchemeHttp && isLocalOrLan))
             throw new InvalidOperationException("Remote API URL must use HTTPS (HTTP is only allowed for localhost or private RFC1918 IP endpoints).");

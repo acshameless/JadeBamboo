@@ -16,26 +16,58 @@ public enum SpeakerVoiceprintFilter {
         800, 1030, 1330, 1720, 2220, 2870, 3400, 4000
     ]
 
-    /// Extracts an L2-normalized 18-D voiceprint vector from 16kHz mono Int16 PCM samples.
+    /// Reusable read-only FFT setup and Hann window cached once for process lifetime (`vDSP_fft_zrip` is thread-safe).
+    private final class CachedDSP: @unchecked Sendable {
+        let fftSetup: FFTSetup?
+        let hannWindow: [Float]
+
+        init() {
+            self.fftSetup = vDSP_create_fftsetup(SpeakerVoiceprintFilter.log2N, FFTRadix(kFFTRadix2))
+            var w = [Float](repeating: 0, count: SpeakerVoiceprintFilter.fftSize)
+            vDSP_hann_window(&w, vDSP_Length(SpeakerVoiceprintFilter.fftSize), Int32(vDSP_HANN_NORM))
+            self.hannWindow = w
+        }
+
+        deinit {
+            if let fftSetup {
+                vDSP_destroy_fftsetup(fftSetup)
+            }
+        }
+    }
+
+    private static let dsp = CachedDSP()
+
+    /// Extracts an L2-normalized, cepstral-mean-centered 18-D voiceprint vector from 16kHz mono Int16 PCM samples.
     /// Returns `nil` if the clip is too short or silent.
     public static func extractVector(from samples: [Int16], sampleRate: Int = 16_000) -> [Float]? {
         guard samples.count >= fftSize else { return nil }
+        guard let fftSetup = dsp.fftSetup else { return nil }
 
-        // Convert to Float [-1, 1]
-        var floatSamples = [Float](repeating: 0, count: samples.count)
+        // Convert to Float [-1, 1]; zero-pad trailing partial frame if >= half an FFT window remains.
+        let remainder = samples.count % fftSize
+        let paddedCount = (remainder >= fftSize / 2) ? (samples.count + (fftSize - remainder)) : samples.count
+        var floatSamples = [Float](repeating: 0, count: paddedCount)
         vDSP_vflt16(samples, 1, &floatSamples, 1, vDSP_Length(samples.count))
         var scale: Float = 1.0 / 32768.0
         vDSP_vsmul(floatSamples, 1, &scale, &floatSamples, 1, vDSP_Length(samples.count))
 
-        guard let fftSetup = vDSP_create_fftsetup(log2N, FFTRadix(kFFTRadix2)) else { return nil }
-        defer { vDSP_destroy_fftsetup(fftSetup) }
-
-        var window = [Float](repeating: 0, count: fftSize)
-        vDSP_hann_window(&window, vDSP_Length(fftSize), Int32(vDSP_HANN_NORM))
-
+        let window = dsp.hannWindow
         let halfN = fftSize / 2
         let hop = fftSize // non-overlapping 32ms frames for ultra-fast CPU (< 1ms)
-        let numFrames = max(1, (samples.count - fftSize) / hop + 1)
+        let numFrames = paddedCount / hop
+
+        // Precompute non-overlapping clamped [lowBin, highBin] per band for this sampleRate
+        let binHz = Double(sampleRate) / Double(fftSize)
+        var bandBins: [(low: Int, high: Int)] = []
+        bandBins.reserveCapacity(16)
+        for band in 0..<16 {
+            let lowHz = band == 0 ? 80.0 : bandEdgesHz[band - 1]
+            let highHz = bandEdgesHz[band]
+            let lowBin = min(halfN - 1, max(1, Int(round(lowHz / binHz))))
+            let rawHigh = band == 15 ? Int(round(highHz / binHz)) : (Int(round(highHz / binHz)) - 1)
+            let highBin = min(halfN - 1, max(lowBin, rawHigh))
+            bandBins.append((lowBin, highBin))
+        }
 
         var bandAccum = [Float](repeating: 0, count: 16)
         var centroidAccum: Float = 0
@@ -46,8 +78,6 @@ public enum SpeakerVoiceprintFilter {
         var imagBuf = [Float](repeating: 0, count: halfN)
         var windowed = [Float](repeating: 0, count: fftSize)
         var magnitudes = [Float](repeating: 0, count: halfN)
-
-        let binHz = Double(sampleRate) / Double(fftSize)
 
         for frameIdx in 0..<numFrames {
             let offset = frameIdx * hop
@@ -99,10 +129,7 @@ public enum SpeakerVoiceprintFilter {
             centroidAccum += (weightedBin / totalMag) / Float(halfN)
 
             for band in 0..<16 {
-                let lowHz = band == 0 ? 80.0 : bandEdgesHz[band - 1]
-                let highHz = bandEdgesHz[band]
-                let lowBin = max(1, Int(floor(lowHz / binHz)))
-                let highBin = min(halfN - 1, max(lowBin, Int(ceil(highHz / binHz))))
+                let (lowBin, highBin) = bandBins[band]
                 var bandEnergy: Float = 0
                 for b in lowBin...highBin {
                     bandEnergy += magnitudes[b]
@@ -114,12 +141,23 @@ public enum SpeakerVoiceprintFilter {
         guard voicedFrames >= 2 else { return nil }
 
         let invFrames = 1.0 / Float(voicedFrames)
+        var bands = [Float](repeating: 0, count: 16)
+        var meanBand: Float = 0
+        for i in 0..<16 {
+            let val = bandAccum[i] * invFrames
+            bands[i] = val
+            meanBand += val
+        }
+        meanBand /= 16.0
+
+        // Mean-center log formant bands (cepstral mean subtraction) so spectral shape spans
+        // positive & negative axes, yielding strong angular separation across distinct speakers.
         var vector = [Float](repeating: 0, count: vectorDimension)
         for i in 0..<16 {
-            vector[i] = bandAccum[i] * invFrames
+            vector[i] = bands[i] - meanBand
         }
-        vector[16] = (centroidAccum * invFrames) * 4.0
-        vector[17] = (zcrAccum * invFrames) * 4.0
+        vector[16] = ((centroidAccum * invFrames) - 0.18) * 4.0
+        vector[17] = ((zcrAccum * invFrames) - 0.12) * 4.0
 
         return l2Normalize(vector)
     }
@@ -147,43 +185,49 @@ public enum SpeakerVoiceprintFilter {
 
     /// Filters multi-clause speech segments against the enrolled primary speaker's voiceprint.
     /// Drops segments that belong to an interrupting background speaker (low cosine similarity
-    /// or much weaker off-axis energy), while failing open to keep the best segment if the user's
-    /// own voice temporarily shifts (e.g. cold or new microphone).
+    /// or much weaker off-axis energy), while failing open to keep the best voiced segment if
+    /// the user's own voice temporarily shifts (e.g. cold or new microphone).
     public static func filterClauses(
         _ clauses: [[Int16]],
         referenceVoiceprint: [Float],
-        similarityThreshold: Float = 0.80
+        similarityThreshold: Float = 0.65
     ) -> [[Int16]] {
         guard clauses.count > 1, referenceVoiceprint.count == vectorDimension else {
             return clauses
         }
 
-        var scored: [(clause: [Int16], sim: Float, rms: Double)] = []
+        var scored: [(clause: [Int16], sim: Float?, rms: Double)] = []
         var maxRMS: Double = 1.0
 
         for clause in clauses {
             let rms = clauseRMS(clause)
             maxRMS = max(maxRMS, rms)
-            let sim: Float
-            if let vec = extractVector(from: clause) {
-                sim = cosineSimilarity(vec, referenceVoiceprint)
-            } else {
-                sim = 1.0
-            }
+            let sim: Float? = extractVector(from: clause).map { cosineSimilarity($0, referenceVoiceprint) }
             scored.append((clause, sim, rms))
         }
 
         let kept = scored.filter { item in
             let isStrongEnough = item.rms >= (maxRMS * 0.30)
-            return item.sim >= similarityThreshold && isStrongEnough
+            guard isStrongEnough else { return false }
+            if let sim = item.sim {
+                return sim >= similarityThreshold
+            }
+            // Short/unvoiced clause without extractable vector: keep only when loud & close to peak
+            return item.rms >= (maxRMS * 0.50)
         }.map(\.clause)
 
         if !kept.isEmpty {
             return kept
         }
-        // Fail-open: never return empty when user spoke; keep the single highest-matching clause
-        if let best = scored.max(by: { $0.sim < $1.sim }) {
-            return [best.clause]
+        // Fail-open: prefer the highest-scoring clause with an extracted voiceprint so noise cannot win.
+        if let bestVoiced = scored.compactMap({ item -> (clause: [Int16], sim: Float)? in
+            guard let sim = item.sim else { return nil }
+            return (item.clause, sim)
+        }).max(by: { $0.sim < $1.sim }) {
+            return [bestVoiced.clause]
+        }
+        if let loudest = scored.max(by: { $0.rms < $1.rms }) {
+            return [loudest.clause]
         }
         return clauses
     }

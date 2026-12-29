@@ -26,11 +26,11 @@ public extension Notification.Name {
 
 /// Persisted local Clipboard History (last 40 text items) integrated with 青竹传音笺 (Transcript Inbox).
 /// Automatically ignores concealed/transient password-manager pasteboard items and stores history in
-/// Application Support with owner-only (0600) permissions rather than plaintext UserDefaults prefs.
+/// Application Support with owner-only (0600) permissions and Time Machine exclusion.
 public final class ClipboardHistoryStore: @unchecked Sendable {
     public static let shared = ClipboardHistoryStore()
     public static let maxRecords = 40
-    private static let maxStoredLength = 20_000
+    public static let maxStoredLength = 20_000
 
     /// Standard nspasteboard.org / password-manager markers that must NEVER be recorded.
     public static let sensitivePasteboardTypes: Set<NSPasteboard.PasteboardType> = [
@@ -46,42 +46,57 @@ public final class ClipboardHistoryStore: @unchecked Sendable {
     }
 
     private let lock = NSLock()
+    private let ioQueue = DispatchQueue(label: "com.voiceinput.clipboard.io", qos: .utility)
     private let defaults: UserDefaults?
     private let storageFileURL: URL?
     private let storageKey = "VoiceInput.clipboardHistory"
+    private let corruptBackupKey = "VoiceInput.clipboardHistory.corruptBackup"
     private var cache: [ClipboardRecord]
 
     public init(defaults: UserDefaults? = nil, storageFileURL: URL? = nil) {
         if let customDefaults = defaults {
-            // Explicit UserDefaults injection (e.g., unit tests)
             self.defaults = customDefaults
             self.storageFileURL = nil
-            if let data = customDefaults.data(forKey: storageKey),
-               let decoded = try? JSONDecoder().decode([ClipboardRecord].self, from: data) {
-                self.cache = decoded
+            if let data = customDefaults.data(forKey: storageKey) {
+                if let decoded = try? JSONDecoder().decode([ClipboardRecord].self, from: data) {
+                    self.cache = decoded
+                } else {
+                    customDefaults.set(data, forKey: corruptBackupKey)
+                    AppLogger.storage.error("ClipboardHistoryStore: corrupt UserDefaults JSON quarantined.")
+                    self.cache = []
+                }
             } else {
                 self.cache = []
             }
         } else {
             self.defaults = nil
-            let fileURL: URL
-            if let customURL = storageFileURL {
-                fileURL = customURL
-            } else {
-                let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-                fileURL = appSupport.appendingPathComponent("VoiceInput/clipboard-history.json", isDirectory: false)
-            }
+            let fileURL = storageFileURL
+                ?? AppLogger.appSupportDirectory().appendingPathComponent("clipboard-history.json", isDirectory: false)
             self.storageFileURL = fileURL
-            // Purge any legacy plaintext UserDefaults copy
-            if UserDefaults.standard.object(forKey: storageKey) != nil {
+
+            var loaded: [ClipboardRecord] = []
+            let fm = FileManager.default
+            if fm.fileExists(atPath: fileURL.path) {
+                if let data = try? Data(contentsOf: fileURL) {
+                    if let decoded = try? JSONDecoder().decode([ClipboardRecord].self, from: data) {
+                        loaded = decoded
+                    } else {
+                        Self.quarantineCorruptFile(fileURL, rawData: data)
+                    }
+                }
+            } else if storageFileURL == nil, let legacyData = UserDefaults.standard.data(forKey: storageKey) {
+                // DATA-P2-02: Migrate legacy UserDefaults clipboard records into 0600 file BEFORE purging!
+                if let decoded = try? JSONDecoder().decode([ClipboardRecord].self, from: legacyData) {
+                    loaded = decoded
+                    Self.writeAtomicSecure(data: legacyData, to: fileURL)
+                } else {
+                    Self.quarantineCorruptFile(fileURL, rawData: legacyData)
+                }
+            }
+            if storageFileURL == nil && UserDefaults.standard.object(forKey: storageKey) != nil {
                 UserDefaults.standard.removeObject(forKey: storageKey)
             }
-            if let data = try? Data(contentsOf: fileURL),
-               let decoded = try? JSONDecoder().decode([ClipboardRecord].self, from: data) {
-                self.cache = decoded
-            } else {
-                self.cache = []
-            }
+            self.cache = loaded
         }
     }
 
@@ -91,23 +106,36 @@ public final class ClipboardHistoryStore: @unchecked Sendable {
         return cache
     }
 
+    public func recentRecords(limit: Int) -> [ClipboardRecord] {
+        lock.lock()
+        defer { lock.unlock() }
+        return Array(cache.prefix(max(0, limit)))
+    }
+
     public func append(text: String, sourceLabel: String = "System") {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, trimmed.count <= Self.maxStoredLength else { return }
+        let rawTrimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !rawTrimmed.isEmpty else { return }
+        // DATA-P3-04: Truncate oversized clipboard text cleanly instead of silently discarding.
+        let trimmed: String
+        if rawTrimmed.count > Self.maxStoredLength {
+            trimmed = String(rawTrimmed.prefix(Self.maxStoredLength)) + "…"
+        } else {
+            trimmed = rawTrimmed
+        }
 
         lock.lock()
-        // Deduplicate: if identical text already exists, bubble it to the top with fresh timestamp
         cache.removeAll(where: { $0.text == trimmed })
         cache.insert(ClipboardRecord(text: trimmed, sourceLabel: sourceLabel), at: 0)
         if cache.count > Self.maxRecords {
             cache = Array(cache.prefix(Self.maxRecords))
         }
-        persistLocked()
+        let snapshot = cache
         lock.unlock()
+        schedulePersist(snapshot)
         NotificationCenter.default.post(name: .voiceInputClipboardHistoryDidChange, object: self)
     }
 
-    /// Captures the current macOS pasteboard text (if any) before VoiceInput writes to it.
+    /// Captures the current macOS pasteboard text (if any) before JadeBamboo writes to it.
     /// Skips concealed/transient/auto-generated items (e.g. 1Password, Bitwarden, Keychain).
     @MainActor
     public func captureCurrentSystemClipboard(sourceLabel: String = "Previous Clipboard") {
@@ -133,28 +161,65 @@ public final class ClipboardHistoryStore: @unchecked Sendable {
     public func delete(id: UUID) {
         lock.lock()
         cache.removeAll(where: { $0.id == id })
-        persistLocked()
+        let snapshot = cache
         lock.unlock()
+        schedulePersist(snapshot)
         NotificationCenter.default.post(name: .voiceInputClipboardHistoryDidChange, object: self)
     }
 
     public func clearAll() {
         lock.lock()
         cache.removeAll()
-        persistLocked()
+        let snapshot = cache
         lock.unlock()
+        schedulePersist(snapshot)
         NotificationCenter.default.post(name: .voiceInputClipboardHistoryDidChange, object: self)
     }
 
-    private func persistLocked() {
-        guard let data = try? JSONEncoder().encode(cache) else { return }
+    public func flush() {
+        ioQueue.sync {}
+    }
+
+    private func schedulePersist(_ snapshot: [ClipboardRecord]) {
         if let defaults = defaults {
-            defaults.set(data, forKey: storageKey)
-        } else if let fileURL = storageFileURL {
-            let dir = fileURL.deletingLastPathComponent()
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            try? data.write(to: fileURL, options: .atomic)
-            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+            do {
+                let data = try JSONEncoder().encode(snapshot)
+                defaults.set(data, forKey: storageKey)
+            } catch {
+                AppLogger.storage.error("ClipboardHistoryStore encode failed: \(error.localizedDescription, privacy: .public)")
+            }
+            return
+        }
+        guard let fileURL = storageFileURL else { return }
+        ioQueue.async {
+            do {
+                let data = try JSONEncoder().encode(snapshot)
+                Self.writeAtomicSecure(data: data, to: fileURL)
+            } catch {
+                AppLogger.storage.error("ClipboardHistoryStore persist failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    private static func quarantineCorruptFile(_ fileURL: URL, rawData: Data) {
+        let backupURL = fileURL.appendingPathExtension("corrupt.bak")
+        writeAtomicSecure(data: rawData, to: backupURL)
+        AppLogger.storage.error("ClipboardHistoryStore: corrupt JSON backed up to \(backupURL.lastPathComponent, privacy: .public)")
+    }
+
+    private static func writeAtomicSecure(data: Data, to fileURL: URL) {
+        let fm = FileManager.default
+        let dir = fileURL.deletingLastPathComponent()
+        do {
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+            try data.write(to: fileURL, options: .atomic)
+            try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+            var mutableURL = fileURL
+            var rv = URLResourceValues()
+            rv.isExcludedFromBackup = true
+            try? mutableURL.setResourceValues(rv)
+        } catch {
+            AppLogger.storage.error("ClipboardHistoryStore write error: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

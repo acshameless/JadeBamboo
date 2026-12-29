@@ -1,0 +1,20 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.swift text eol=lf
+*.cs text eol=lf
+*.xaml text eol=lf
+*.csproj text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.icns binary
+*.ico binary
+*.dmg binary
+*.zip binary

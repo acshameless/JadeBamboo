@@ -6,13 +6,15 @@ import Speech
 public enum PCMAudioRecorderError: LocalizedError {
     case invalidInputFormat
     case converterUnavailable
+    case audioDeviceChanged
     case engineStartFailed(String)
 
     public var errorDescription: String? {
         switch self {
-        case .invalidInputFormat: return "Audio input device format is invalid."
-        case .converterUnavailable: return "Unable to initialize 16kHz PCM audio converter."
-        case .engineStartFailed(let message): return "Audio capture failed: \(message)"
+        case .invalidInputFormat: return L10n.t("err_audio_invalid_format")
+        case .converterUnavailable: return L10n.t("err_audio_converter")
+        case .audioDeviceChanged: return L10n.t("err_audio_device_changed")
+        case .engineStartFailed(let message): return String(format: L10n.t("err_audio_start_fmt"), message)
         }
     }
 }
@@ -53,20 +55,46 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
     public static let targetSampleRate: Double = 16_000
     /// Hard cap (120s @ 16kHz = ~3.8 MB) so RAM never grows unbounded even on a stuck key.
     public static let maxBufferedSamples: Int = 16_000 * 120
+    /// Warning threshold (110s @ 16kHz) so the user gets a 10-second heads-up before cap.
+    public static let warningBufferedSamples: Int = 16_000 * 110
+    private static let maxStoppedBuffers = 4
+
+    /// Invoked on main queue when a long recording hits the 110s warning threshold (passing remaining seconds).
+    public var onDurationWarning: ((Int) -> Void)?
+    /// Invoked on main queue when a recording hits the 120s hard cap.
+    public var onBufferCapReached: (() -> Void)?
+    /// Invoked on main queue when audio clipping state changes (`peak >= 0.99`).
+    public var onClippingDetected: ((Bool) -> Void)?
 
     private let audioQueue = DispatchQueue(label: "com.voiceinput.pcm.audio", qos: .userInteractive)
     private let stateQueue = DispatchQueue(label: "com.voiceinput.pcm.state")
 
     private var reusableEngine: AVAudioEngine?
+    private var configObserver: NSObjectProtocol?
     private var pcmSamples: [Int16] = []
     private var stoppedBuffers: [UInt64: [Int16]] = [:]
-    private var activeSessionID: UInt64 = 0
+    private var stoppedBufferOrder: [UInt64] = []
+    private var activeSessionID: UInt64?
     private var isRecording = false
     private var lastLevelDispatchTime: CFAbsoluteTime = 0
     private var provisionalRequest: SFSpeechAudioBufferRecognitionRequest?
     private var provisionalTask: SFSpeechRecognitionTask?
 
     public init() {}
+
+    deinit {
+        if let obs = configObserver {
+            NotificationCenter.default.removeObserver(obs)
+            configObserver = nil
+        }
+    }
+
+    private func removeConfigObserverLocked() {
+        if let obs = configObserver {
+            NotificationCenter.default.removeObserver(obs)
+            configObserver = nil
+        }
+    }
 
     /// Pre-allocates and prepares the audio graph without lighting up the macOS microphone indicator.
     public func prewarm() {
@@ -87,20 +115,30 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
         onError: @escaping @Sendable (Error) -> Void
     ) {
         stateQueue.sync {
-            // If a previous session was still in its 85ms stop tail when a new concurrent recording
-            // begins, snapshot its PCM buffer so the earlier session finishes without audio loss.
-            if isRecording, activeSessionID != 0, !pcmSamples.isEmpty {
-                stoppedBuffers[activeSessionID] = pcmSamples
+            // If a previous session was still in its stop tail when a new concurrent recording
+            // begins, snapshot its PCM buffer (bounded to maxStoppedBuffers) without audio loss.
+            if isRecording, let prevID = activeSessionID, !pcmSamples.isEmpty {
+                stoppedBuffers[prevID] = pcmSamples
+                stoppedBufferOrder.removeAll { $0 == prevID }
+                stoppedBufferOrder.append(prevID)
+                while stoppedBufferOrder.count > Self.maxStoppedBuffers {
+                    let evicted = stoppedBufferOrder.removeFirst()
+                    stoppedBuffers.removeValue(forKey: evicted)
+                }
             }
             activeSessionID = sessionID
             isRecording = true
             pcmSamples.removeAll(keepingCapacity: true)
+            if pcmSamples.capacity < 16_000 * 10 {
+                pcmSamples.reserveCapacity(16_000 * 10)
+            }
         }
 
         audioQueue.async { [weak self] in
             guard let self = self else { return }
             guard self.isSessionActive(sessionID) else { return }
 
+            self.removeConfigObserverLocked()
             let engine = self.reusableEngine ?? AVAudioEngine()
             self.reusableEngine = engine
             engine.inputNode.removeTap(onBus: 0)
@@ -154,6 +192,7 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                 channels: 1,
                 interleaved: true
             ), let converter = AVAudioConverter(from: inputFormat, to: targetFormat) else {
+                self.stopProvisionalLocked()
                 self.failSession(sessionID, error: PCMAudioRecorderError.converterUnavailable, onError: onError)
                 return
             }
@@ -162,11 +201,15 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
             let ratio = Self.targetSampleRate / inputFormat.sampleRate
             let initialOutCapacity = AVAudioFrameCount(ceil(4800.0 * ratio)) + 128
             guard var reusableConverted = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: initialOutCapacity) else {
+                self.stopProvisionalLocked()
                 self.failSession(sessionID, error: PCMAudioRecorderError.converterUnavailable, onError: onError)
                 return
             }
 
+            var didWarnBufferCap = false
             var didLogBufferCap = false
+            var didLogConverterError = false
+            var lastClippingState = false
 
             inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
                 guard let self = self else { return }
@@ -177,9 +220,19 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                 if now - self.lastLevelDispatchTime >= 0.033 {
                     self.lastLevelDispatchTime = now
                     let level = SpeechRecognizerService.normalizedRMSLevel(from: buffer)
+                    var peak: Float = 0
+                    if let ch = buffer.floatChannelData?[0], buffer.frameLength > 0 {
+                        vDSP_maxmgv(ch, 1, &peak, vDSP_Length(buffer.frameLength))
+                    }
+                    let isClipping = peak >= 0.99
+                    let notifyClip = (isClipping != lastClippingState)
+                    lastClippingState = isClipping
                     DispatchQueue.main.async {
                         guard self.isSessionActive(sessionID) else { return }
                         onAudioLevel(level)
+                        if notifyClip {
+                            self.onClippingDetected?(isClipping)
+                        }
                     }
                 }
 
@@ -192,6 +245,7 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
 
                 var consumed = false
                 var ownedChunk: [Int16] = []
+                ownedChunk.reserveCapacity(Int(neededCapacity))
                 while true {
                     reusableConverted.frameLength = 0
                     var convError: NSError?
@@ -205,7 +259,13 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                         return buffer
                     }
 
-                    guard status != .error, convError == nil else { break }
+                    if status == .error || convError != nil {
+                        if !didLogConverterError {
+                            didLogConverterError = true
+                            AppLogger.audio.error("AVAudioConverter error in session \(sessionID): \(convError?.localizedDescription ?? "status=\(status.rawValue)", privacy: .public)")
+                        }
+                        break
+                    }
                     let count = Int(reusableConverted.frameLength)
                     if count > 0, let int16Data = reusableConverted.int16ChannelData?[0] {
                         ownedChunk.append(contentsOf: UnsafeBufferPointer(start: int16Data, count: count))
@@ -217,33 +277,45 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
 
                 if !ownedChunk.isEmpty {
                     let count = ownedChunk.count
-                    self.stateQueue.async {
-                        guard self.activeSessionID == sessionID, self.isRecording else { return }
+                    self.stateQueue.async { [weak self] in
+                        guard let self = self, self.activeSessionID == sessionID, self.isRecording else { return }
                         if self.pcmSamples.count + count <= Self.maxBufferedSamples {
                             self.pcmSamples.append(contentsOf: ownedChunk)
+                            if !didWarnBufferCap && self.pcmSamples.count >= Self.warningBufferedSamples {
+                                didWarnBufferCap = true
+                                DispatchQueue.main.async { [weak self] in
+                                    self?.onDurationWarning?(10)
+                                }
+                            }
                         } else if !didLogBufferCap {
                             didLogBufferCap = true
-                            NSLog("VoiceInput: Reached 120s PCM buffer limit for session \(sessionID); capping further audio.")
+                            AppLogger.audio.warning("Reached 120s PCM buffer limit for session \(sessionID); capping further audio.")
+                            DispatchQueue.main.async { [weak self] in
+                                self?.onBufferCapReached?()
+                            }
                         }
                     }
                 }
             }
 
-            var configObserver: NSObjectProtocol?
-            configObserver = NotificationCenter.default.addObserver(
+            // Route device-change teardown onto audioQueue to avoid racing reusableEngine across queues.
+            self.configObserver = NotificationCenter.default.addObserver(
                 forName: .AVAudioEngineConfigurationChange,
                 object: engine,
                 queue: nil
             ) { [weak self] _ in
                 guard let self = self else { return }
-                if let obs = configObserver {
-                    NotificationCenter.default.removeObserver(obs)
-                    configObserver = nil
-                }
-                self.stateQueue.async {
-                    guard self.activeSessionID == sessionID, self.isRecording else { return }
-                    self.reusableEngine = nil
-                    NSLog("JadeBamboo: Audio device configuration changed during recording session \(sessionID); invalidating engine.")
+                self.audioQueue.async {
+                    guard self.isSessionActive(sessionID) else { return }
+                    self.removeConfigObserverLocked()
+                    self.stopProvisionalLocked()
+                    engine.inputNode.removeTap(onBus: 0)
+                    if engine.isRunning { engine.stop() }
+                    if self.reusableEngine === engine {
+                        self.reusableEngine = nil
+                    }
+                    AppLogger.audio.warning("Audio device configuration changed during session \(sessionID); failing session cleanly.")
+                    self.failSession(sessionID, error: PCMAudioRecorderError.audioDeviceChanged, onError: onError)
                 }
             }
 
@@ -251,9 +323,8 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
             do {
                 try engine.start()
             } catch {
-                if let obs = configObserver {
-                    NotificationCenter.default.removeObserver(obs)
-                }
+                self.removeConfigObserverLocked()
+                self.stopProvisionalLocked()
                 inputNode.removeTap(onBus: 0)
                 engine.stop()
                 self.reusableEngine = nil
@@ -279,6 +350,7 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                 }
 
                 if isStillActive, let engine = self.reusableEngine {
+                    self.removeConfigObserverLocked()
                     self.stopProvisionalLocked()
                     engine.inputNode.removeTap(onBus: 0)
                     if engine.isRunning { engine.stop() }
@@ -292,6 +364,7 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                         self.pcmSamples.removeAll(keepingCapacity: false)
                         return copy
                     }
+                    self.stoppedBufferOrder.removeAll { $0 == sessionID }
                     return self.stoppedBuffers.removeValue(forKey: sessionID) ?? []
                 }
 
@@ -317,12 +390,13 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
         let shouldStop: Bool = stateQueue.sync {
             if let expected = sessionID {
                 stoppedBuffers.removeValue(forKey: expected)
+                stoppedBufferOrder.removeAll { $0 == expected }
                 if activeSessionID != expected { return false }
             } else {
                 stoppedBuffers.removeAll()
+                stoppedBufferOrder.removeAll()
             }
-            activeSessionID &+= 1
-            if activeSessionID == 0 { activeSessionID = 1 }
+            activeSessionID = nil
             isRecording = false
             pcmSamples.removeAll(keepingCapacity: true)
             return true
@@ -331,6 +405,10 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
         if shouldStop {
             audioQueue.async { [weak self] in
                 guard let self = self else { return }
+                // Guard against a brand-new start() that began between cancel()'s stateQueue and this block
+                let currentlyRecording = self.stateQueue.sync { self.isRecording }
+                guard !currentlyRecording else { return }
+                self.removeConfigObserverLocked()
                 self.stopProvisionalLocked()
                 guard let engine = self.reusableEngine else { return }
                 engine.inputNode.removeTap(onBus: 0)
@@ -454,8 +532,24 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
             }
         }
 
-        guard ranges.count > 1, ranges.count <= maxClauses else {
+        guard ranges.count > 1 else {
             return [samples]
+        }
+
+        // If the speaker paused more than maxClauses times, iteratively merge the pair of adjacent
+        // clauses separated by the shortest pause instead of discarding pause segmentation completely.
+        while ranges.count > maxClauses {
+            var bestMergeIdx = 0
+            var shortestGap = Int.max
+            for i in 0..<(ranges.count - 1) {
+                let gap = ranges[i + 1].start - ranges[i].end
+                if gap < shortestGap {
+                    shortestGap = gap
+                    bestMergeIdx = i
+                }
+            }
+            let merged = (start: ranges[bestMergeIdx].start, end: ranges[bestMergeIdx + 1].end)
+            ranges.replaceSubrange(bestMergeIdx...(bestMergeIdx + 1), with: [merged])
         }
 
         let padSamples = (sampleRate * 160) / 1000

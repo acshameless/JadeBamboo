@@ -30,9 +30,14 @@
     <true/>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
     <key>NSMicrophoneUsageDescription</key>
     <string>JadeBamboo requires microphone access to capture your speech for voice dictation.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>JadeBamboo uses Apple Speech Recognition to transcribe your speech in real time.</string>
+    <string>JadeBamboo uses Apple Speech Recognition (on-device when available, or via Apple servers when required) when the Apple Speech engine is selected.</string>
 </dict>
 </plist>

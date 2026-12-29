@@ -4,9 +4,9 @@ using System.Text.RegularExpressions;
 namespace VoiceInput.Services;
 
 /// <summary>
-/// Deterministic, zero-latency technical unit normalizer and literal span protector (parity with macOS).
-/// Converts spoken Chinese/mixed engineering quantities ("一百兆赫兹" -> "100 MHz", "两个G内存" -> "2 GB 内存",
-/// "十到二十毫秒" -> "10–20 ms", "百分之五" -> "5%") while strictly preserving 5G/5G-A, URLs, paths, and CLI commands.
+/// Deterministic, zero-latency technical unit normalizer and literal span protector (full parity with macOS).
+/// Converts spoken Chinese/mixed engineering quantities ("一百零五兆赫兹" -> "105 MHz", "百分之百" -> "100%",
+/// "两个G内存" -> "2 GB内存", "十到二十毫秒" -> "10–20 ms") while protecting 5G/5G-A, URLs, paths, and CLI commands.
 /// </summary>
 public static class UnitNormalizer
 {
@@ -24,8 +24,11 @@ public static class UnitNormalizer
         ("毫伏", "mV"), ("微伏", "μV"), ("毫安", "mA"), ("微安", "μA")
     ];
 
-    private static readonly string[] StorageKeywords = ["内存", "显存", "硬盘", "存储", "空间", "容量", "流量", "文件", "磁盘", "RAM", "VRAM", "SSD"];
-    private static readonly string[] RadioKeywords = ["频", "通信", "网络", "基站", "制式", "信号", "技术", "载波", "波段", "天线", "标准", "时代", "手机", "带宽", "宽带", "速率", "网速", "赫兹", "-A", "A"];
+    private static readonly Dictionary<string, string> UnitLookup = UnitMap.ToDictionary(u => u.Spoken, u => u.Symbol);
+
+    private static readonly string[] StorageKeywords = ["内存", "显存", "硬盘", "存储", "空间", "容量", "流量", "文件", "磁盘", "RAM", "VRAM", "SSD", "GB"];
+    // Removed bare "A" so "A方案配8G内存" is not misclassified as 5G-A radio!
+    private static readonly string[] RadioKeywords = ["频", "通信", "网络", "基站", "制式", "信号", "技术", "载波", "波段", "天线", "标准", "时代", "手机", "带宽", "宽带", "速率", "网速", "赫兹", "-A", "5G-A"];
 
     private static readonly Regex[] LiteralRegexes =
     [
@@ -36,7 +39,7 @@ public static class UnitNormalizer
         new Regex(@"https?://[^\s，。！？；、]+", RegexOptions.Compiled),
         new Regex(@"[A-Za-z]:\\[^\s，。！？；、]+", RegexOptions.Compiled),
         new Regex(@"(?<![A-Za-z0-9_])(?:/[A-Za-z0-9._~-]+){2,}", RegexOptions.Compiled),
-        new Regex(@"(?<![A-Za-z0-9_])(?:git|curl|docker|kubectl|npm|npx|pnpm|yarn|cargo|dotnet|swift|brew|python3?|pip3?|pytest|ssh|scp|sudo|chmod|rm|ls|cd)\s+[^，。！？；、\n]+", RegexOptions.Compiled),
+        new Regex(@"(?<![A-Za-z0-9_])(?:git|gh|curl|docker|kubectl|npm|npx|pnpm|yarn|node|cargo|dotnet|swift|swiftc|brew|python3?|pip3?|uv|pytest|go|make|ssh|scp|sudo|chmod|cp|mv|rm|ls|cd)\s+[^，。！？；、\n]+", RegexOptions.Compiled),
         new Regex(@"(?<!\S)--?[A-Za-z][A-Za-z0-9_-]*", RegexOptions.Compiled)
     ];
 
@@ -59,9 +62,9 @@ public static class UnitNormalizer
 
     private static string NormalizeVersions(string text)
     {
-        var spans = LiteralSpans(text);
         var matches = VersionRegex.Matches(text);
         if (matches.Count == 0) return text;
+        var spans = LiteralSpans(text);
         var sb = new StringBuilder(text);
         for (int i = matches.Count - 1; i >= 0; i--)
         {
@@ -103,9 +106,9 @@ public static class UnitNormalizer
 
     private static string NormalizePercentages(string text)
     {
-        var spans = LiteralSpans(text);
         var matches = PercentRegex.Matches(text);
         if (matches.Count == 0) return text;
+        var spans = LiteralSpans(text);
 
         var sb = new StringBuilder(text);
         for (int i = matches.Count - 1; i >= 0; i--)
@@ -122,9 +125,9 @@ public static class UnitNormalizer
 
     private static string NormalizeMeasurements(string text)
     {
-        var spans = LiteralSpans(text);
         var matches = MeasureRegex.Matches(text);
         if (matches.Count == 0) return text;
+        var spans = LiteralSpans(text);
 
         var sb = new StringBuilder(text);
         for (int i = matches.Count - 1; i >= 0; i--)
@@ -150,16 +153,18 @@ public static class UnitNormalizer
                 int aEnd = Math.Min(text.Length, m.Index + m.Length + 12);
                 string after = text[(m.Index + m.Length)..aEnd];
 
-                bool looksRadio = RadioKeywords.Any(k => after.StartsWith(k) || after.Contains(k) || before.Contains(k));
-                bool looksStorage = m.Value.Contains('个') || StorageKeywords.Any(k => before.Contains(k) || after.Contains(k));
+                bool looksRadio = RadioKeywords.Any(k => after.StartsWith(k, StringComparison.OrdinalIgnoreCase) ||
+                                                         after.Contains(k, StringComparison.OrdinalIgnoreCase) ||
+                                                         before.Contains(k, StringComparison.OrdinalIgnoreCase));
+                bool looksStorage = m.Value.Contains('个') || StorageKeywords.Any(k =>
+                    before.Contains(k, StringComparison.OrdinalIgnoreCase) ||
+                    after.Contains(k, StringComparison.OrdinalIgnoreCase));
                 if (looksRadio || !looksStorage) continue;
                 symbol = "GB";
             }
-            else
+            else if (!UnitLookup.TryGetValue(unitRaw, out symbol!))
             {
-                var found = UnitMap.FirstOrDefault(u => u.Spoken == unitRaw);
-                if (string.IsNullOrEmpty(found.Symbol)) continue;
-                symbol = found.Symbol;
+                continue;
             }
 
             string replacement = secondVal != null ? $"{firstVal}–{secondVal} {symbol}" : $"{firstVal} {symbol}";
@@ -216,7 +221,15 @@ public static class UnitNormalizer
             var d = Digit(ch);
             if (d != null)
             {
-                if (hasCur && d != 0) return null;
+                // Chinese '零'/'〇' acts as a placeholder separator (e.g., 一百零五 -> 105, 一千零二十四 -> 1024)
+                if (d.Value == 0)
+                {
+                    if (hasCur && cur != 0) return null;
+                    cur = 0;
+                    hasCur = false;
+                    continue;
+                }
+                if (hasCur && cur != 0) return null;
                 cur = d.Value;
                 hasCur = true;
             }
@@ -225,7 +238,8 @@ public static class UnitNormalizer
                 switch (ch)
                 {
                     case '十': section += (hasCur ? cur : 1) * 10; cur = 0; hasCur = false; break;
-                    case '百': if (!hasCur || cur == 0) return null; section += cur * 100; cur = 0; hasCur = false; break;
+                    // Support bare "百" as in "百分之百" -> 100%
+                    case '百': section += (hasCur ? cur : 1) * 100; cur = 0; hasCur = false; break;
                     case '千': if (!hasCur || cur == 0) return null; section += cur * 1000; cur = 0; hasCur = false; break;
                     case '万': section += hasCur ? cur : 0; if (section == 0) return null; total += section * 10_000; section = 0; cur = 0; hasCur = false; break;
                     case '亿': section += hasCur ? cur : 0; if (section == 0) return null; total += section * 100_000_000; section = 0; cur = 0; hasCur = false; break;

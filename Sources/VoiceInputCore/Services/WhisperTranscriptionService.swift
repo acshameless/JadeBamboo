@@ -9,26 +9,43 @@ public enum WhisperASRError: LocalizedError, Equatable {
     case missingModel
     case audioEngineFailed(String)
     case httpError(statusCode: Int, message: String)
+    case malformedResponse
     case emptyResponse
+
+    public var errorCode: String {
+        switch self {
+        case .microphoneNotAuthorized: return "ASR_MIC_DENIED"
+        case .invalidBaseURL: return "ASR_URL_INVALID"
+        case .insecureBaseURL: return "ASR_URL_INSECURE"
+        case .missingAPIKey: return "ASR_KEY_MISSING"
+        case .missingModel: return "ASR_MODEL_MISSING"
+        case .audioEngineFailed: return "ASR_AUDIO_FAIL"
+        case .httpError(let code, _): return "ASR_HTTP_\(code)"
+        case .malformedResponse: return "ASR_MALFORMED"
+        case .emptyResponse: return "ASR_EMPTY"
+        }
+    }
 
     public var errorDescription: String? {
         switch self {
         case .microphoneNotAuthorized:
-            return "Microphone permission is not granted."
+            return L10n.t("err_mic_not_auth")
         case .invalidBaseURL:
-            return "Invalid ASR API Base URL."
+            return L10n.t("err_asr_invalid_url")
         case .insecureBaseURL:
-            return "Insecure HTTP URL is only allowed for localhost/loopback endpoints."
+            return L10n.t("err_asr_insecure_url")
         case .missingAPIKey:
-            return "ASR API Key is empty."
+            return L10n.t("err_asr_missing_key")
         case .missingModel:
-            return "ASR Model name is empty."
+            return L10n.t("err_asr_missing_model")
         case .audioEngineFailed(let msg):
-            return "Audio capture failed: \(msg)"
+            return String(format: L10n.t("err_audio_start_fmt"), msg)
         case .httpError(let code, let msg):
-            return "ASR HTTP \(code): \(msg)"
+            return String(format: L10n.t("err_asr_http_fmt"), code, msg)
+        case .malformedResponse:
+            return L10n.t("err_malformed_response")
         case .emptyResponse:
-            return "ASR returned an empty transcript."
+            return L10n.t("err_asr_empty")
         }
     }
 }
@@ -100,13 +117,6 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
         guard !trimmed.isEmpty else { throw WhisperASRError.invalidBaseURL }
 
         let stripped = trimmed.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        let endpointString: String
-        if stripped.hasSuffix("/audio/transcriptions") {
-            endpointString = stripped
-        } else {
-            endpointString = stripped + "/audio/transcriptions"
-        }
-
         do {
             _ = try LLMRefiner.validatedEndpointURL(baseURL: stripped)
         } catch LLMRefinerError.insecureBaseURL {
@@ -115,7 +125,18 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
             throw WhisperASRError.invalidBaseURL
         }
 
-        guard let url = URL(string: endpointString) else {
+        guard var components = URLComponents(string: stripped),
+              let host = components.host, !host.isEmpty else {
+            throw WhisperASRError.invalidBaseURL
+        }
+        if LANASRDiscoveryService.isBlockedLinkLocalOrMetadataHost(host) {
+            throw WhisperASRError.insecureBaseURL
+        }
+        if !components.path.hasSuffix("/audio/transcriptions") {
+            let cleanPath = components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path
+            components.path = cleanPath + "/audio/transcriptions"
+        }
+        guard let url = components.url else {
             throw WhisperASRError.invalidBaseURL
         }
         return url
@@ -195,7 +216,8 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
             }
             return SpeechRecognitionOutcome(text: text, isFinal: true, timedOut: false)
         } catch {
-            NSLog("VoiceInput Multilingual ASR failed: \(error.localizedDescription)")
+            let code = (error as? WhisperASRError)?.errorCode ?? "ASR_UNKNOWN"
+            AppLogger.recordError(code: code, summary: error.localizedDescription)
             DispatchQueue.main.async { [weak self] in
                 self?.onError?(sessionID, error)
             }
@@ -218,13 +240,43 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
     }
 
     public func testConnection(configuration: ASRConfiguration) async throws -> String {
-        // Send a tiny 0.25s silent WAV to verify endpoint, auth, and model name
-        let silentWAV = Self.encodeWAV(samples: Array(repeating: 0, count: 4000), sampleRate: 16_000)
+        // Send a 1.0s low-amplitude tone WAV so strict cloud ASR providers don't reject tiny silent clips
+        let toneSamples: [Int16] = (0..<16_000).map { i in
+            Int16(sin(2.0 * Double.pi * 440.0 * Double(i) / 16_000.0) * 320.0)
+        }
+        let testWAV = Self.encodeWAV(samples: toneSamples, sampleRate: 16_000)
         do {
-            let text = try await transcribeWAV(wavData: silentWAV, configuration: configuration, languageCode: nil)
-            return text.isEmpty ? "Endpoint reachable" : text
+            let text = try await transcribeWAV(wavData: testWAV, configuration: configuration, languageCode: nil)
+            return text.isEmpty ? L10n.t("status_endpoint_ok") : text
         } catch WhisperASRError.emptyResponse {
-            return "Endpoint reachable & authenticated"
+            return L10n.t("status_endpoint_auth_ok")
+        }
+    }
+
+    private func sendWithRetry(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        var attempt = 0
+        while true {
+            let (data, response) = try await session.data(for: request, delegate: redirectDelegate)
+            guard let http = response as? HTTPURLResponse else {
+                throw WhisperASRError.emptyResponse
+            }
+            if (200...299).contains(http.statusCode) {
+                return (data, http)
+            }
+            let isRetryable = http.statusCode == 429 || http.statusCode == 502 || http.statusCode == 503 || http.statusCode == 504
+            if isRetryable && attempt < 1 {
+                attempt += 1
+                let retryAfterHeader = http.value(forHTTPHeaderField: "Retry-After")
+                let parsedDelay = retryAfterHeader.flatMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+                let delaySeconds = min(5.0, max(0.5, parsedDelay ?? 1.2))
+                try await Task.sleep(nanoseconds: UInt64(delaySeconds * 1_000_000_000))
+                continue
+            }
+            let rawMsg = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw WhisperASRError.httpError(
+                statusCode: http.statusCode,
+                message: AppLogger.sanitizeForLog(rawMsg, maxLength: 160)
+            )
         }
     }
 
@@ -239,6 +291,9 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
         guard !apiKey.isEmpty else { throw WhisperASRError.missingAPIKey }
         guard !model.isEmpty else { throw WhisperASRError.missingModel }
 
+        let audioSeconds = Double(max(0, wavData.count - 44)) / 32_000.0
+        let requestTimeout = max(25.0, min(120.0, 20.0 + audioSeconds * 1.5))
+
         // Alibaba DashScope Qwen3-ASR uses OpenAI-compatible `/chat/completions` with `input_audio`
         if ASRProviderPreset.detect(from: configuration.baseURL) == .dashScope &&
             model.lowercased().hasPrefix("qwen") {
@@ -246,7 +301,9 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
                 wavData: wavData,
                 baseURL: configuration.baseURL,
                 apiKey: apiKey,
-                model: model
+                model: model,
+                languageCode: languageCode,
+                timeoutInterval: requestTimeout
             )
         }
 
@@ -261,20 +318,19 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.timeoutInterval = requestTimeout
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.httpBody = body
 
-        let (data, response) = try await session.data(for: request, delegate: redirectDelegate)
-        guard let http = response as? HTTPURLResponse else {
-            throw WhisperASRError.emptyResponse
-        }
-        guard (200...299).contains(http.statusCode) else {
-            let msg = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw WhisperASRError.httpError(statusCode: http.statusCode, message: msg)
-        }
+        let (data, _) = try await sendWithRetry(request)
 
-        let decoded = try JSONDecoder().decode(TranscriptionResponse.self, from: data)
+        let decoded: TranscriptionResponse
+        do {
+            decoded = try JSONDecoder().decode(TranscriptionResponse.self, from: data)
+        } catch {
+            throw WhisperASRError.malformedResponse
+        }
         let text = decoded.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
             throw WhisperASRError.emptyResponse
@@ -286,7 +342,9 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
         wavData: Data,
         baseURL: String,
         apiKey: String,
-        model: String
+        model: String,
+        languageCode: String? = nil,
+        timeoutInterval: TimeInterval = 30.0
     ) async throws -> String {
         let url: URL
         do {
@@ -297,8 +355,9 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
             throw WhisperASRError.invalidBaseURL
         }
 
+        // DashScope Qwen3-ASR on `/compatible-mode/v1/chat/completions` requires full data URI prefix
         let audioDataURI = "data:audio/wav;base64," + wavData.base64EncodedString()
-        let payload: [String: Any] = [
+        var payload: [String: Any] = [
             "model": model,
             "messages": [
                 [
@@ -315,23 +374,25 @@ public final class WhisperTranscriptionService: SpeechRecognizing, @unchecked Se
                 ]
             ]
         ]
+        if let lang = languageCode, !lang.isEmpty {
+            payload["extra_body"] = ["asr_options": ["language": lang]]
+        }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.timeoutInterval = timeoutInterval
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload, options: [.withoutEscapingSlashes])
 
-        let (data, response) = try await session.data(for: request, delegate: redirectDelegate)
-        guard let http = response as? HTTPURLResponse else {
-            throw WhisperASRError.emptyResponse
-        }
-        guard (200...299).contains(http.statusCode) else {
-            let msg = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw WhisperASRError.httpError(statusCode: http.statusCode, message: msg)
-        }
+        let (data, _) = try await sendWithRetry(request)
 
-        let decoded = try JSONDecoder().decode(DashScopeChatAudioResponse.self, from: data)
+        let decoded: DashScopeChatAudioResponse
+        do {
+            decoded = try JSONDecoder().decode(DashScopeChatAudioResponse.self, from: data)
+        } catch {
+            throw WhisperASRError.malformedResponse
+        }
         let text = decoded.choices.first?.message.content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !text.isEmpty else {
             throw WhisperASRError.emptyResponse

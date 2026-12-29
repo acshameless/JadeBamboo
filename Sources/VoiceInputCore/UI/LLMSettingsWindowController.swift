@@ -34,23 +34,26 @@ public enum LLMProviderPreset: Int, CaseIterable {
         switch self {
         case .gemini: return ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"]
         case .openAI: return ["gpt-4o-mini", "gpt-4.1-nano", "gpt-4.1-mini"]
-        case .deepSeek: return ["deepseek-flash", "deepseek-v4-flash", "deepseek-v4-pro"]
+        case .deepSeek: return ["deepseek-flash", "deepseek-v4-pro", "deepseek-chat", "deepseek-reasoner"]
         case .ollama: return ["qwen2.5:3b", "qwen2.5:7b", "llama3.2:3b"]
         case .custom: return ["gpt-4o-mini"]
         }
     }
 
     public static func detect(from baseURL: String) -> LLMProviderPreset {
-        let normalized = baseURL.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if normalized.contains("generativelanguage.googleapis.com") { return .gemini }
-        if normalized.contains("api.openai.com") { return .openAI }
-        if normalized.contains("api.deepseek.com") { return .deepSeek }
-        if normalized.contains("localhost:11434") || normalized.contains("127.0.0.1:11434") { return .ollama }
+        let trimmed = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed), let host = url.host?.lowercased() else {
+            return .custom
+        }
+        if host == "generativelanguage.googleapis.com" { return .gemini }
+        if host == "api.openai.com" { return .openAI }
+        if host == "api.deepseek.com" { return .deepSeek }
+        if (host == "localhost" || host == "127.0.0.1") && url.port == 11434 { return .ollama }
         return .custom
     }
 }
 
-/// Custom NSWindow subclass that ensures reliable Cmd+A/C/V/X/Z/W & Escape handling in LSUIElement apps.
+/// Custom NSWindow subclass that ensures reliable Cmd+A/C/V/X/Z/W handling in LSUIElement apps.
 private final class EditableSettingsWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
@@ -71,7 +74,7 @@ private final class EditableSettingsWindow: NSWindow {
             case "z":
                 if NSApp.sendAction(Selector(("undo:")), to: nil, from: self) { return true }
             case "w":
-                close()
+                performClose(nil)
                 return true
             default:
                 break
@@ -83,7 +86,7 @@ private final class EditableSettingsWindow: NSWindow {
 
 /// Native SwiftUI-backed Atelier Settings window hosted in an `NSHostingController`.
 @MainActor
-public final class LLMSettingsWindowController: NSWindowController {
+public final class LLMSettingsWindowController: NSWindowController, NSWindowDelegate {
     public enum Pane: Int {
         case speech = 0
         case llm = 1
@@ -100,6 +103,7 @@ public final class LLMSettingsWindowController: NSWindowController {
     public var onOpenPrivacy: ((String, Bool) -> Void)? {
         didSet { viewModel.onOpenPrivacy = onOpenPrivacy }
     }
+    public var onWindowClosed: (() -> Void)?
 
     private let viewModel: SettingsViewModel
 
@@ -114,21 +118,25 @@ public final class LLMSettingsWindowController: NSWindowController {
         let hostingController = NSHostingController(rootView: AtelierSettingsRootView(vm: vm))
 
         let window = EditableSettingsWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 820, height: 616),
-            styleMask: [.titled, .closable, .fullSizeContentView],
+            contentRect: NSRect(x: 0, y: 0, width: 840, height: 640),
+            styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
-        window.title = "VoiceInput Settings"
+        window.title = L10n.t("settings_window_title")
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
-        window.level = .floating
+        window.level = .normal
+        window.minSize = NSSize(width: 760, height: 560)
         window.contentViewController = hostingController
-        window.center()
+        if !window.setFrameAutosaveName("JadeBambooSettingsWindow") {
+            window.center()
+        }
 
         super.init(window: window)
+        window.delegate = self
     }
 
     required init?(coder: NSCoder) {
@@ -138,13 +146,13 @@ public final class LLMSettingsWindowController: NSWindowController {
     public func showWindowAndFocus(pane: Pane = .speech) {
         viewModel.reloadFromSettings()
         viewModel.refreshPermissions()
+        window?.title = L10n.t("settings_window_title")
         switch pane {
         case .speech: viewModel.selectedTab = .speech
         case .llm: viewModel.selectedTab = .llm
         case .history: viewModel.selectedTab = .history
         case .general: viewModel.selectedTab = .general
         }
-        window?.center()
 
         NSRunningApplication.current.activate(options: [.activateAllWindows])
         NSApp.activate()
@@ -154,5 +162,29 @@ public final class LLMSettingsWindowController: NSWindowController {
 
     public func syncEnabledState() {
         viewModel.syncExternalChanges()
+    }
+
+    // MARK: - NSWindowDelegate
+
+    public func windowShouldClose(_ sender: NSWindow) -> Bool {
+        viewModel.stopRecordingCustomKey()
+        guard viewModel.hasUnsavedEndpointEdits else { return true }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.t("confirm_discard_unsaved_t")
+        alert.informativeText = L10n.t("confirm_discard_unsaved_m")
+        alert.addButton(withTitle: L10n.t("btn_keep_editing"))
+        alert.addButton(withTitle: L10n.t("btn_discard_close"))
+        return alert.runModal() == .alertSecondButtonReturn
+    }
+
+    public func windowDidResignKey(_ notification: Notification) {
+        viewModel.stopRecordingCustomKey()
+    }
+
+    public func windowWillClose(_ notification: Notification) {
+        viewModel.stopRecordingCustomKey()
+        LANASRDiscoveryService.shared.stopScanning()
+        onWindowClosed?()
     }
 }

@@ -16,9 +16,19 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private var sessionController: DictationSessionController!
     private var settingsWindowController: LLMSettingsWindowController?
     private var accessibilityPollTimer: Timer?
+    private var accessibilityPollInterval: TimeInterval = 2.0
     private var settingsObserver: NSObjectProtocol?
+    private var sleepObserver: NSObjectProtocol?
+    private var sessionResignObserver: NSObjectProtocol?
+    private var screenLockObserver: NSObjectProtocol?
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
+        AppLogger.markLaunchAndCheckPreviousCrash()
+        LocalCrashDiagnosticsSubscriber.shared.start()
+        AppLogger.sweepOrphanedTempFiles()
+        LocalWhisperService.reapOrphanedServer()
+        LocalQwen3ASRService.reapOrphanedDaemon()
+
         setupHiddenEditMenu()
 
         hudPanel = FloatingHUDPanel()
@@ -34,18 +44,21 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         bindCallbacks()
+        registerLifecycleObservers()
         fnMonitor.setHotkey(settings.pushToTalkKey)
         startPermissionsAndMonitor()
         speechService.prewarm(language: settings.language)
 
-        // One-time onboarding reminder so new installs know Auto-Enter is enabled by default
-        if !settings.didShowAutoEnterOnboarding && settings.autoPressEnter {
+        if AppLogger.previousSessionCrashed {
+            menuBar.setNotice(L10n.t("status_crash_recovered"))
+        } else if !settings.didShowAutoEnterOnboarding {
             settings.didShowAutoEnterOnboarding = true
-            menuBar.setNotice("已默认开启「松手自动回车」，可在设置 → General 关闭")
+            let welcome = L10n.t("onboard_first_launch")
+            menuBar.setNotice(welcome)
             Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 1_200_000_000)
                 guard let self = self, case .idle = self.sessionController.state else { return }
-                self.hudPanel.showTemporaryNotice("提示：已开启「松手自动回车」，可在设置 → General 关闭")
+                self.hudPanel.showTemporaryNotice(welcome, style: .info)
             }
         }
 
@@ -53,11 +66,15 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             forName: .voiceInputSettingsDidChange,
             object: settings,
             queue: .main
-        ) { [weak self] _ in
+        ) { [weak self] note in
+            let rawDomain = note.userInfo?[AppSettings.domainUserInfoKey] as? String
+            let domain = rawDomain.flatMap(SettingsChangeDomain.init(rawValue:)) ?? .all
             Task { @MainActor [weak self] in
                 guard let self = self else { return }
                 self.refreshPermissionWarnings()
-                self.speechService.prewarm(language: self.settings.language)
+                if domain == .engine || domain == .all {
+                    self.speechService.prewarm(language: self.settings.language)
+                }
             }
         }
     }
@@ -67,10 +84,56 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             NotificationCenter.default.removeObserver(observer)
             settingsObserver = nil
         }
+        if let observer = sleepObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+            sleepObserver = nil
+        }
+        if let observer = sessionResignObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+            sessionResignObserver = nil
+        }
+        if let observer = screenLockObserver {
+            DistributedNotificationCenter.default().removeObserver(observer)
+            screenLockObserver = nil
+        }
         accessibilityPollTimer?.invalidate()
+        accessibilityPollTimer = nil
         fnMonitor.stop()
-        sessionController?.handleFnCancel()
+        sessionController?.cancelAllSessions(preservePartialToHistory: true)
+        DictationHistoryStore.shared.flush()
+        ClipboardHistoryStore.shared.flush()
+        PersonalVoiceProfileStore.shared.flush()
         speechService.shutdown()
+        menuBar?.dismantle()
+        AppLogger.markCleanShutdown()
+    }
+
+    private func registerLifecycleObservers() {
+        let onSleepOrLock: @Sendable () -> Void = { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self = self else { return }
+                self.sessionController.cancelAllSessions(preservePartialToHistory: true)
+                self.fnMonitor.resetState()
+                self.llmRefiner.clearCache()
+            }
+        }
+        sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willSleepNotification,
+            object: nil,
+            queue: .main
+        ) { _ in onSleepOrLock() }
+
+        sessionResignObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.sessionDidResignActiveNotification,
+            object: nil,
+            queue: .main
+        ) { _ in onSleepOrLock() }
+
+        screenLockObserver = DistributedNotificationCenter.default().addObserver(
+            forName: NSNotification.Name("com.apple.screenIsLocked"),
+            object: nil,
+            queue: .main
+        ) { _ in onSleepOrLock() }
     }
 
     /// Provides standard Edit shortcuts (Cmd+A/C/V/X/Z) in LSUIElement windows such as Settings.
@@ -123,6 +186,12 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             self.refreshPermissionWarnings()
         }
 
+        speechService.onEngineFallback = { [weak self] requested, actual in
+            guard let self = self else { return }
+            let msg = String(format: L10n.t("status_fallback_fmt"), requested.shortLabel, actual.shortLabel)
+            self.menuBar.setNotice(msg, autoClearAfter: 12.0)
+        }
+
         sessionController.onStatusMessage = { [weak self] message in
             self?.menuBar.setNotice(message)
         }
@@ -131,8 +200,25 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.syncMenuBarStatus(for: state)
         }
 
-        sessionController.onDraftFallback = { [weak self] text, notice in
-            self?.draftPanel.show(text: text, notice: notice)
+        sessionController.onDraftFallbackWithScreen = { [weak self] text, notice, screenFrame in
+            self?.draftPanel.show(text: text, notice: notice, targetScreenFrame: screenFrame)
+        }
+
+        menuBar.onStartDictation = { [weak self] in
+            self?.handleFnDownWithPermissionCheck(handsFreeLocked: true)
+        }
+
+        menuBar.onStopDictation = { [weak self] in
+            _ = self?.sessionController.handleFnUp()
+        }
+
+        menuBar.onCancelDictation = { [weak self] in
+            self?.sessionController.cancelAllSessions(preservePartialToHistory: false)
+            self?.fnMonitor.resetState()
+        }
+
+        menuBar.onNoticeClicked = { [weak self] in
+            self?.openSettings(pane: .history)
         }
 
         menuBar.onOpenLLMSettings = { [weak self] in
@@ -155,8 +241,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.runUpdateCheck()
         }
 
-        // Engine, language, and LLM toggles broadcast `.voiceInputSettingsDidChange`,
-        // so MenuBar, Settings, permissions, and prewarm all stay synchronized via one observer.
         menuBar.onSelectHotkey = { [weak self] key in
             self?.fnMonitor.setHotkey(key)
         }
@@ -191,7 +275,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func startPermissionsAndMonitor() {
-        // Start global hotkey event tap immediately; never block it behind async Mic/Speech dialogs.
         tryStartFnMonitor(promptIfNeeded: true)
         refreshPermissionWarnings()
 
@@ -238,6 +321,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         if trusted && fnMonitor.start() {
             accessibilityPollTimer?.invalidate()
             accessibilityPollTimer = nil
+            accessibilityPollInterval = 2.0
             refreshPermissionWarnings()
         } else {
             refreshPermissionWarnings()
@@ -245,15 +329,25 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Exponential backoff (2s → 4s → 8s → 15s cap) avoids endless 2s polling when user declines Accessibility.
     private func startAccessibilityPolling() {
         guard accessibilityPollTimer == nil else { return }
-        accessibilityPollTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+        scheduleNextAccessibilityPoll()
+    }
+
+    private func scheduleNextAccessibilityPoll() {
+        accessibilityPollTimer?.invalidate()
+        let delay = accessibilityPollInterval
+        accessibilityPollTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self = self else { return }
+                self.accessibilityPollTimer = nil
                 if FnKeyMonitor.isAccessibilityGranted(prompt: false), self.fnMonitor.start() {
-                    self.accessibilityPollTimer?.invalidate()
-                    self.accessibilityPollTimer = nil
+                    self.accessibilityPollInterval = 2.0
                     self.refreshPermissionWarnings()
+                } else {
+                    self.accessibilityPollInterval = min(15.0, self.accessibilityPollInterval * 2.0)
+                    self.scheduleNextAccessibilityPoll()
                 }
             }
         }
@@ -262,6 +356,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private func openPrivacySettings(anchor: String, promptAccessibility: Bool) {
         if promptAccessibility {
             _ = FnKeyMonitor.isAccessibilityGranted(prompt: true)
+            accessibilityPollInterval = 2.0
             startAccessibilityPolling()
         }
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") {
@@ -278,13 +373,16 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             controller.onOpenPrivacy = { [weak self] anchor, promptAX in
                 self?.openPrivacySettings(anchor: anchor, promptAccessibility: promptAX)
             }
+            controller.onWindowClosed = { [weak self] in
+                self?.settingsWindowController = nil
+            }
             settingsWindowController = controller
         }
         settingsWindowController?.showWindowAndFocus(pane: pane)
     }
 
     private func runUpdateCheck() {
-        hudPanel.showTemporaryNotice(L10n.t("checking_updates"))
+        hudPanel.showTemporaryNotice(L10n.t("checking_updates"), style: .info)
         Task { @MainActor [weak self] in
             guard let self = self else { return }
             let status = await UpdateChecker.shared.checkForUpdates()
@@ -296,14 +394,20 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                 let alert = NSAlert()
                 let remoteSuffix = remoteCommit.map { " (\($0))" } ?? ""
                 alert.messageText = "\(L10n.t("brand_name")) v\(latest)\(remoteSuffix) · \(L10n.t("update_avail_title"))"
-                alert.informativeText = "\(UpdateChecker.versionWithCommit) → v\(latest)\(remoteSuffix)"
+                alert.informativeText = "\(UpdateChecker.versionWithCommit) → v\(latest)\(remoteSuffix)\n\n\(L10n.t("update_ax_hint"))"
                 alert.addButton(withTitle: L10n.t("open_release"))
+                alert.addButton(withTitle: L10n.t("btn_copy_cli_update"))
                 alert.addButton(withTitle: L10n.t("btn_later"))
-                if alert.runModal() == .alertFirstButtonReturn {
+                let response = alert.runModal()
+                if response == .alertFirstButtonReturn {
                     NSWorkspace.shared.open(url)
+                } else if response == .alertSecondButtonReturn {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString("curl -fsSL https://jadebamboo.shameless.top/install.sh | bash", forType: .string)
+                    self.hudPanel.showTemporarySuccess(L10n.t("menu_copied_recent"))
                 }
             case .failed(let msg):
-                self.hudPanel.showTemporaryNotice(msg)
+                self.hudPanel.showTemporaryNotice(msg, style: .error)
             default:
                 break
             }
@@ -341,15 +445,17 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if states.microphone == .denied {
             refreshPermissionWarnings()
-            menuBar.setNotice("Microphone permission denied")
-            hudPanel.showTemporaryNotice("Microphone permission denied")
+            let msg = L10n.t("perm_mic_denied")
+            menuBar.setNotice(msg)
+            hudPanel.showTemporaryNotice(msg, style: .error)
             return
         }
 
         if !usingNonApple && states.speech == .denied {
             refreshPermissionWarnings()
-            menuBar.setNotice("Speech Recognition permission denied")
-            hudPanel.showTemporaryNotice("Speech permission denied")
+            let msg = L10n.t("perm_sr_denied")
+            menuBar.setNotice(msg)
+            hudPanel.showTemporaryNotice(msg, style: .error)
             return
         }
 

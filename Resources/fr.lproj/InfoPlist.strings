@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "JadeBamboo nécessite l'accès au microphone pour capturer votre voix lors de la dictée.";
+"NSSpeechRecognitionUsageDescription" = "Lorsque le moteur Apple Speech est sélectionné, JadeBamboo traite l'audio sur l'appareil lorsque disponible ou via les serveurs d'Apple si nécessaire.";

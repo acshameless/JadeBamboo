@@ -11,53 +11,98 @@ public enum AppProfileCategory: String, Equatable, Sendable {
 }
 
 public enum AppProfileRuleEngine {
-    private static let terminalAndIDEBundlePrefixes: [String] = [
-        "com.apple.Terminal",
+    private static let terminalAndIDEExactIDs: Set<String> = [
+        "com.apple.terminal",
         "com.googlecode.iterm2",
-        "dev.warp.Warp-Stable",
+        "dev.warp.warp-stable",
+        "dev.warp.warp-preview",
         "com.mitchellh.ghostty",
         "io.alacritty",
         "net.kovidgoyal.kitty",
-        "com.microsoft.VSCode",
+        "com.github.wez.wezterm",
+        "co.zeit.hyper",
+        "com.microsoft.vscode",
+        "com.microsoft.vscodeinsiders",
+        "com.vscodium",
         "com.todesktop.230313mzl4w4u92", // Cursor
-        "com.apple.dt.Xcode",
+        "com.exafunction.windsurf",
+        "dev.zed.zed",
+        "com.sublimetext.4",
+        "com.panic.nova",
+        "com.apple.dt.xcode"
+    ]
+
+    private static let terminalAndIDEDotPrefixes: [String] = [
         "com.jetbrains."
     ]
 
-    private static let chatAndIMBundlePrefixes: [String] = [
-        "com.tencent.xinWeChat",
+    private static let chatAndIMExactIDs: Set<String> = [
+        "com.tencent.xinwechat",
         "com.tinyspeck.slackmacgap",
         "com.electron.lark",
         "com.bytedance.feishu",
-        "ru.keepcoder.Telegram",
-        "com.hnc.Discord",
-        "com.apple.MobileSMS",
-        "com.alibaba.DingTalkMac",
-        "com.tencent.qq"
+        "ru.keepcoder.telegram",
+        "com.hnc.discord",
+        "com.apple.mobilesms",
+        "com.alibaba.dingtalkmac",
+        "com.tencent.qq",
+        "org.whispersystems.signal-desktop",
+        "net.whatsapp.whatsapp"
     ]
 
-    private static let docAndMailBundlePrefixes: [String] = [
+    private static let docAndMailExactIDs: Set<String> = [
         "notion.id",
         "md.obsidian",
         "com.apple.mail",
-        "com.apple.Notes",
-        "com.apple.iWork.Pages",
-        "com.microsoft.Word",
-        "com.readdle.smartemail-Mac"
+        "com.apple.notes",
+        "com.apple.iwork.pages",
+        "com.microsoft.word",
+        "com.microsoft.outlook",
+        "com.readdle.smartemail-mac",
+        "com.linear"
+    ]
+
+    /// Password managers & credential vaults where dictation & auto-copy must be strictly blocked.
+    private static let credentialExactIDs: Set<String> = [
+        "com.1password.1password",
+        "com.agilebits.onepassword7",
+        "com.agilebits.onepassword4",
+        "com.bitwarden.desktop",
+        "org.keepassxc.keepassxc",
+        "com.apple.keychainaccess",
+        "com.apple.passwords",
+        "com.dashlane.dashlanephonefinal",
+        "com.lastpass.lastpassmacdesktop",
+        "com.enpass.enpass-desktop",
+        "com.protonpass.mac"
+    ]
+
+    private static let credentialDotPrefixes: [String] = [
+        "com.1password.",
+        "com.agilebits.onepassword",
+        "com.bitwarden.",
+        "org.keepassxc."
     ]
 
     public static func classify(bundleID: String?) -> AppProfileCategory {
-        guard let id = bundleID, !id.isEmpty else { return .general }
-        if terminalAndIDEBundlePrefixes.contains(where: { id.hasPrefix($0) }) {
+        guard let raw = bundleID, !raw.isEmpty else { return .general }
+        let id = raw.lowercased()
+        if terminalAndIDEExactIDs.contains(id) || terminalAndIDEDotPrefixes.contains(where: { id.hasPrefix($0) }) {
             return .terminalOrIDE
         }
-        if chatAndIMBundlePrefixes.contains(where: { id.hasPrefix($0) }) {
+        if chatAndIMExactIDs.contains(id) {
             return .chatOrIM
         }
-        if docAndMailBundlePrefixes.contains(where: { id.hasPrefix($0) }) {
+        if docAndMailExactIDs.contains(id) {
             return .documentOrMail
         }
         return .general
+    }
+
+    public static func isCredentialManager(bundleID: String?) -> Bool {
+        guard let raw = bundleID, !raw.isEmpty else { return false }
+        let id = raw.lowercased()
+        return credentialExactIDs.contains(id) || credentialDotPrefixes.contains(where: { id.hasPrefix($0) })
     }
 
     @MainActor

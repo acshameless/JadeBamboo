@@ -1,21 +1,28 @@
-# VoiceInput Atelier for Windows 10 / 11
+# JadeBamboo for Windows 10 / 11
 
-Native **.NET 8 WPF** edition of VoiceInput with the same **Vienna Secession Emerald & Gold** aesthetic and full feature parity:
+Native **.NET 8 WPF** edition of **JadeBamboo (传音符箓)** with the Emerald & Gold design language and local-first architecture:
 
-- **Global Push-to-Talk Hotkey** (`WH_KEYBOARD_LL` — `Right Alt`, `Right Ctrl`, `Left Ctrl`, `F13`) with combo-key cancellation.
-- **Frameless Floating Capsule HUD** (`WS_EX_NOACTIVATE` — never steals focus) with 5 real-time golden RMS waveform bars.
-- **VAD Silence Trimming** + 16kHz PCM capture via `NAudio`.
-- **Top 3 Benchmark Multilingual ASR**:
-  1. **Qwen3-ASR** (`qwen3-asr-flash`, Alibaba DashScope)
-  2. **Whisper Large v3 Turbo Q5** (Local offline via `whisper-cli.exe`, built-in downloader with **ModelScope / HF-Mirror / Hugging Face** mirrors)
-  3. **SenseVoice Small / Groq Turbo / OpenAI / Custom**
-- **Conservative LLM Refinement** (API keys encrypted with Windows DPAPI `ProtectedData`).
-- **Dictation History**, **Custom Vocabulary**, and **Focus-Bound `Ctrl+V` Injection** with clipboard restoration.
+- **Global Push-to-Talk Hotkey (`WH_KEYBOARD_LL`)**: Defaults to **`Right Ctrl`** (international AltGr-safe), plus `Right Alt` and `F13`, delivered via a FIFO `Channel` consumer with power-resume/session-unlock re-hooking and `Esc`/chord cancellation.
+- **Frameless Floating Capsule HUD (`WS_EX_NOACTIVATE`)**: Multi-monitor aware (tracks target foreground window), elapsed timer, GPU `ScaleTransform` 5-bar waveform honoring Windows `ClientAreaAnimation`, and UIA live-region announcements.
+- **16 kHz Audio DSP + VAD**: `NAudio` PCM capture with microphone selector, 110s/120s cap alerts, VAD silence trimming, and DC + 80 Hz HPF + AGC speech enhancement matching macOS.
+- **Offline & Cloud Multilingual ASR**:
+  - **Local Offline Whisper (`ggml-large-v3-turbo-q5_0.bin`)**: Built-in SHA-256 verified downloader (ModelScope / HF-Mirror / Hugging Face) with disk-space pre-check, resident `whisper-server.exe` bound to a Win32 Job Object (`KILL_ON_JOB_CLOSE`), and 45s-bounded `whisper-cli.exe` fallback.
+  - **Cloud / LAN ASR**: Alibaba DashScope (`qwen3-asr-flash`), SiliconFlow (`SenseVoiceSmall`), Groq, OpenAI, or RFC1918 LAN endpoints (HTTPS required for remote; cloud metadata `169.254.0.0/16` blocked).
+- **Conservative AI Refinement & Local Text Processing**: XML `<transcript>` delimiters, 3 conservation invariants, 0ms LRU cache, instant phonetic term fixer, 5-language `SmartPunctuator`, and `UnitNormalizer`.
+- **Privacy & Security**: UIA `IsPassword` and fail-closed credential-manager blocking, smart per-app Auto-Enter suppression (including UWP `ApplicationFrameHost`), multi-format clipboard preservation, DPAPI-encrypted secrets & transcript history under non-roaming `%LOCALAPPDATA%\JadeBamboo`, Launch at Login, and SemVer 2.0.0 Update Checker.
 
-## Build Locally on Windows
+## Build & Test Locally on Windows
+
+Requires `.NET 8.0 SDK` (pinned in root `global.json`):
 
 ```powershell
-dotnet publish windows/VoiceInput.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist-win
+pwsh -File windows/build.ps1
 ```
 
-Output: `dist-win\VoiceInput.exe` (zero runtime dependencies, double-click to run in System Tray).
+Or run unit/chaos tests directly:
+
+```powershell
+dotnet test windows/Tests/JadeBamboo.Windows.Tests.csproj -c Release
+```
+
+Output: `dist-win\JadeBamboo.exe` (single-file self-contained executable with embedded `JadeBamboo.ico`).

@@ -1,0 +1,12 @@
+# Default owner for all paths
+* @acshameless
+
+# Security-sensitive paths
+/.github/workflows/ @acshameless
+/install.sh @acshameless
+/uninstall.sh @acshameless
+/Sources/VoiceInputCore/Models/KeychainStore.swift @acshameless
+/Sources/VoiceInputCore/Services/DictationSessionController.swift @acshameless
+/Sources/VoiceInputCore/Services/LocalQwen3ASRService.swift @acshameless
+/windows/Models/AppSettings.cs @acshameless
+/windows/Services/TextInjector.cs @acshameless
