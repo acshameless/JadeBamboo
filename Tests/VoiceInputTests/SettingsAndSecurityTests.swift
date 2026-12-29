@@ -175,8 +175,8 @@ final class SettingsAndSecurityTests: XCTestCase {
         // 3. PersonalVoiceProfileStore file-backed + removable learned term
         let profileFile = tempDir.appendingPathComponent("profile.json")
         let profile = PersonalVoiceProfileStore(defaults: nil, storageFileURL: profileFile)
-        profile.learn(from: "Cloudflare Workers JadeBamboo")
-        profile.learn(from: "Cloudflare Pages JadeBamboo")
+        profile.learn(from: "Cloudflare Workers Voice")
+        profile.learn(from: "Cloudflare Pages Voice")
         XCTAssertTrue(profile.topLearnedTerms().contains("Cloudflare"))
         profile.removeLearnedTerm("Cloudflare")
         XCTAssertFalse(profile.topLearnedTerms().contains("Cloudflare"))

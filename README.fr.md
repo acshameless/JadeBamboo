@@ -41,7 +41,7 @@ Maintenez **`Fn`** sur macOS ou **`Ctrl droit`** sur Windows (raccourci personna
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-Ou téléchargez `JadeBamboo-macOS.dmg` / `JadeBamboo-Windows-x64.zip` depuis [GitHub Releases](https://github.com/acshameless/voice/releases/latest) et vérifiez `SHA256SUMS.txt`.
+Ou téléchargez `Voice-macOS.dmg` / `Voice-Windows-x64.zip` depuis [GitHub Releases](https://github.com/acshameless/voice/releases/latest) et vérifiez `SHA256SUMS.txt`.
 
 > **Note sur la signature** : les versions communautaires sont actuellement signées ad-hoc sur macOS (non notariées) et non signées sur Windows. Vérifiez toujours `SHA256SUMS.txt`, puis faites clic droit → **Ouvrir** sur macOS (ou **Informations complémentaires → Exécuter quand même** sur Windows). Après une mise à jour macOS, si le raccourci ne répond plus, exécutez `tccutil reset Accessibility com.voiceinput.app` puis réactivez l’accès dans **Accessibilité**.
 

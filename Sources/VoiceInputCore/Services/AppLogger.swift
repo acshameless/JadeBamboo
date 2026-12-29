@@ -3,7 +3,7 @@ import MetricKit
 import OSLog
 
 /// Centralized structured logging, safe App Support storage, crash diagnostics,
-/// disk-space pre-checks, and startup temp-file hygiene for JadeBamboo.
+/// disk-space pre-checks, and startup temp-file hygiene for Voice.
 public enum AppLogger {
     public static let subsystem = "com.voiceinput.app"
 
@@ -72,7 +72,7 @@ public enum AppLogger {
         _previousSessionCrashed = crashed
         diagLock.unlock()
         if crashed {
-            lifecycle.warning("Previous JadeBamboo session did not shut down cleanly.")
+            lifecycle.warning("Previous Voice session did not shut down cleanly.")
         }
         let pidString = "\(ProcessInfo.processInfo.processIdentifier)\n"
         try? pidString.write(to: marker, atomically: true, encoding: .utf8)
@@ -99,7 +99,7 @@ public enum AppLogger {
         return nil
     }
 
-    /// Sweeps crash-orphaned `voiceinput-*.wav` / `jadebamboo-*.wav` temp files (>24h old)
+    /// Sweeps crash-orphaned `voiceinput-*.wav` / `voice-*.wav` temp files (>24h old)
     /// and stale `*.download` files in Models directory.
     public static func sweepOrphanedTempFiles() {
         DispatchQueue.global(qos: .utility).async {
@@ -109,7 +109,7 @@ public enum AppLogger {
             if let items = try? fm.contentsOfDirectory(at: tmpDir, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]) {
                 for url in items {
                     let name = url.lastPathComponent
-                    guard (name.hasPrefix("voiceinput-") || name.hasPrefix("jadebamboo-")) && name.hasSuffix(".wav") else { continue }
+                    guard (name.hasPrefix("voiceinput-") || name.hasPrefix("voice-")) && name.hasSuffix(".wav") else { continue }
                     let modDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
                     if modDate < cutoff {
                         try? fm.removeItem(at: url)
@@ -143,7 +143,7 @@ public enum AppLogger {
         let ver = UpdateChecker.currentVersion
         let commit = UpdateChecker.currentCommit
         return """
-        JadeBamboo Diagnostics
+        Voice Diagnostics
         - App Version: v\(ver) (\(commit))
         - macOS: \(os)
         - Active Engine: \(activeEngine)

@@ -1,4 +1,4 @@
-# JadeBamboo (VoiceInput) V2.0 精简行动路线图（V2_ACTION_ROADMAP.md）
+# Voice (VoiceInput) V2.0 精简行动路线图（V2_ACTION_ROADMAP.md）
 
 > **更新说明（2026-12）**：第 1、2、6 项及 Windows 端 UIA 密码框保护、多格式剪贴板恢复、音频 DSP 增强、xUnit 测试套件与 SemVer 更新检查已在 `v0.9.x` 落地；当前墨玉烫金胶囊按用户设计决策采用「法诀名 + 五柱青竹声波 + 纯净计时」三段式展示（不展示易跳动的实时字幕条）。详见 [README.md](README.md)。
 

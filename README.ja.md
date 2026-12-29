@@ -41,7 +41,7 @@ macOS では **`Fn`**、Windows では **`Right Ctrl`**（任意キーに変更�
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-または [GitHub Releases](https://github.com/acshameless/voice/releases/latest) から `JadeBamboo-macOS.dmg` / `JadeBamboo-Windows-x64.zip` をダウンロードし、`SHA256SUMS.txt` で整合性を検証してください。
+または [GitHub Releases](https://github.com/acshameless/voice/releases/latest) から `Voice-macOS.dmg` / `Voice-Windows-x64.zip` をダウンロードし、`SHA256SUMS.txt` で整合性を検証してください。
 
 > **署名について**：コミュニティビルドは macOS ではアドホック署名（未公証）、Windows では未署名です。SHA-256 を検証のうえ初回は右クリック →「開く」（Windows は「詳細情報 → 実行」）から起動してください。macOS 更新後にキーが反応しない場合は `tccutil reset Accessibility com.voiceinput.app` を実行してアクセシビリティ権限を再許可してください。
 

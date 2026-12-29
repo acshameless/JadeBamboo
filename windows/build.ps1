@@ -12,14 +12,14 @@ Push-Location $RepoRoot
 
 try {
     if (-not $SkipTests) {
-        Write-Host "==> Running JadeBamboo Windows unit & chaos tests..." -ForegroundColor Cyan
-        dotnet test windows/Tests/JadeBamboo.Windows.Tests.csproj -c $Configuration --nologo
+        Write-Host "==> Running Voice Windows unit & chaos tests..." -ForegroundColor Cyan
+        dotnet test windows/Tests/Voice.Windows.Tests.csproj -c $Configuration --nologo
         if ($LASTEXITCODE -ne 0) {
             throw "Windows unit tests failed with exit code $LASTEXITCODE"
         }
     }
 
-    Write-Host "==> Publishing JadeBamboo v$Version ($Runtime) -> $OutputDir..." -ForegroundColor Cyan
+    Write-Host "==> Publishing Voice v$Version ($Runtime) -> $OutputDir..." -ForegroundColor Cyan
     if (Test-Path $OutputDir) {
         Remove-Item -Recurse -Force $OutputDir
     }
@@ -35,7 +35,7 @@ try {
         throw "dotnet publish failed with exit code $LASTEXITCODE"
     }
 
-    $exePath = Join-Path $OutputDir "JadeBamboo.exe"
+    $exePath = Join-Path $OutputDir "Voice.exe"
     if (-not (Test-Path $exePath)) {
         throw "Expected executable not found at $exePath"
     }

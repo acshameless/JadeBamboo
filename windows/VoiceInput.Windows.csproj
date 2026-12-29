@@ -6,13 +6,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>JadeBamboo</AssemblyName>
+    <AssemblyName>Voice</AssemblyName>
     <RootNamespace>VoiceInput</RootNamespace>
     <Version>0.9.2</Version>
-    <Product>JadeBamboo</Product>
-    <Company>JadeBamboo Contributors</Company>
-    <Description>JadeBamboo — Local-first multilingual voice dictation for Windows</Description>
-    <ApplicationIcon>Resources\JadeBamboo.ico</ApplicationIcon>
+    <Product>Voice</Product>
+    <Company>Voice Contributors</Company>
+    <Description>Voice — Local-first multilingual voice dictation for Windows</Description>
+    <ApplicationIcon>Resources\Voice.ico</ApplicationIcon>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
@@ -24,6 +24,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Resources\JadeBamboo.ico" />
+    <Resource Include="Resources\Voice.ico" />
   </ItemGroup>
 </Project>

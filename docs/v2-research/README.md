@@ -1,4 +1,4 @@
-# JadeBamboo V2.0 Architecture Research Archive
+# Voice V2.0 Architecture Research Archive
 
 > **Archival Notice (Updated December 2026)**: The research documents in this directory were written as a **point-in-time design baseline** prior to the `v0.9.1+` security, stability, and cross-platform overhaul. Several items originally flagged as missing in `CURRENT_RISKS.md` and `CURRENT_CODE_AUDIT.md` have **already been implemented** in `v0.9.x` (see the status ledger below).
 

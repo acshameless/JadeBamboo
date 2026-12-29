@@ -20,7 +20,7 @@ Voice (**传音符箓**) is built as a **local-first, zero-telemetry** desktop v
 - **API Keys**: Stored strictly in **macOS Keychain** (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`, service `com.voiceinput.app`) or **Windows DPAPI** (`DataProtectionScope.CurrentUser`). Never written to plaintext JSON or logs.
 - **Transcript History, Clipboard History & Personal Voice Profile**:
   - **macOS**: Stored under `~/Library/Application Support/VoiceInput/` with owner-only `0600` file permissions (`0700` directory) and `isExcludedFromBackup = true` (excluded from Time Machine / iCloud Drive).
-  - **Windows**: Stored under `%LOCALAPPDATA%\JadeBamboo\settings.json` (non-roaming) with dictation history encrypted at rest via Windows DPAPI.
+  - **Windows**: Stored under `%LOCALAPPDATA%\Voice\settings.json` (non-roaming) with dictation history encrypted at rest via Windows DPAPI.
 - **Incognito & Erasure**: You can disable local history saving at any time (**Save Dictation History** toggle) or permanently erase all keys, preferences, history, and voiceprints via **Erase All Local Data** (or `bash uninstall.sh --purge` on macOS).
 
 ## 3. Password & Sensitive Input Protection

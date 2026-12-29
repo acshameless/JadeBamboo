@@ -47,7 +47,7 @@ public sealed class ASRService : IDisposable
     private System.Threading.Timer? _idleSleepTimer;
     private long _timerGeneration;
 
-    // Win32 Job Object P/Invoke so whisper-server.exe is automatically killed if JadeBamboo crashes (WIN-P3-05)
+    // Win32 Job Object P/Invoke so whisper-server.exe is automatically killed if Voice crashes (WIN-P3-05)
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr CreateJobObjectW(IntPtr lpJobAttributes, string? lpName);
 
@@ -477,14 +477,14 @@ public sealed class ASRService : IDisposable
             }
             catch (HttpRequestException ex)
             {
-                Trace.WriteLine($"JadeBamboo: whisper-server request failed ({ex.Message}); trying whisper-cli fallback.");
+                Trace.WriteLine($"Voice: whisper-server request failed ({ex.Message}); trying whisper-cli fallback.");
             }
         }
 
         var cli = FindWhisperCli() ?? throw new InvalidOperationException(
-            "whisper-cli.exe / whisper-server.exe not found next to JadeBamboo.exe or in %LOCALAPPDATA%\\JadeBamboo.");
+            "whisper-cli.exe / whisper-server.exe not found next to Voice.exe or in %LOCALAPPDATA%\\Voice.");
 
-        var tempWav = Path.Combine(Path.GetTempPath(), $"jadebamboo-{Guid.NewGuid():N}.wav");
+        var tempWav = Path.Combine(Path.GetTempPath(), $"voice-{Guid.NewGuid():N}.wav");
         try
         {
             await File.WriteAllBytesAsync(tempWav, wavData, ct);
@@ -622,7 +622,7 @@ public sealed class ASRService : IDisposable
                 }
                 catch (Exception ex)
                 {
-                    Trace.WriteLine($"JadeBamboo: Failed to start whisper-server.exe: {ex.Message}");
+                    Trace.WriteLine($"Voice: Failed to start whisper-server.exe: {ex.Message}");
                     _serverProcess = null;
                 }
             }

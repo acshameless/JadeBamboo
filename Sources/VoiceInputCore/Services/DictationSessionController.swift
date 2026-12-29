@@ -841,7 +841,7 @@ public final class DictationSessionController {
                 if self.settings.captureSystemClipboardHistory {
                     ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: L10n.t("clip_source_prev"))
                 }
-                ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "JadeBamboo")
+                ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "Voice")
                 if writeClipboard && !self.isInjecting {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(finalText, forType: .string)
@@ -880,7 +880,7 @@ public final class DictationSessionController {
                 if self.settings.captureSystemClipboardHistory {
                     ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: L10n.t("clip_source_prev"))
                 }
-                ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "JadeBamboo")
+                ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "Voice")
                 if !self.isInjecting {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(finalText, forType: .string)
@@ -909,7 +909,7 @@ public final class DictationSessionController {
             if self.settings.captureSystemClipboardHistory {
                 ClipboardHistoryStore.shared.captureCurrentSystemClipboard(sourceLabel: L10n.t("clip_source_prev"))
             }
-            ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "JadeBamboo")
+            ClipboardHistoryStore.shared.append(text: finalText, sourceLabel: targetAppInfo.name ?? "Voice")
 
             // Keep HUD visible through paste (non-activating panel never steals focus, avoiding hide->show flash)
             let shouldAutoEnter = !isCommandMode && AppProfileRuleEngine.shouldAutoPressEnter(

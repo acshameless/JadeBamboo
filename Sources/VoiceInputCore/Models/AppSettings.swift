@@ -261,7 +261,7 @@ public final class AppSettings: @unchecked Sendable {
     }
 
     /// Opt-in privacy toggle (default `false`): when enabled, snapshots non-concealed prior system
-    /// clipboard text into local Clipboard History before JadeBamboo pastes.
+    /// clipboard text into local Clipboard History before Voice pastes.
     public var captureSystemClipboardHistory: Bool {
         get { defaults.bool(forKey: Keys.captureSystemClipboardHistory) }
         set {

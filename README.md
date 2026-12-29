@@ -70,18 +70,18 @@ Hold **`Fn`** on macOS or **`Right Ctrl`** on Windows (or any custom key) to spe
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-Or download directly from [GitHub Releases](https://github.com/acshameless/voice/releases/latest) (`JadeBamboo-macOS.dmg` or `JadeBamboo-Windows-x64.zip`) and verify against `SHA256SUMS.txt`:
+Or download directly from [GitHub Releases](https://github.com/acshameless/voice/releases/latest) (`Voice-macOS.dmg` or `Voice-Windows-x64.zip`) and verify against `SHA256SUMS.txt`:
 
 ```bash
 # macOS
 shasum -a 256 -c SHA256SUMS.txt
 
 # Windows (PowerShell)
-Get-FileHash -Algorithm SHA256 JadeBamboo-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 Voice-Windows-x64.zip
 ```
 
 > **Code signing transparency**: Community builds are currently **ad-hoc signed** on macOS (not Apple-notarized) and **unsigned** on Windows (Windows Defender SmartScreen may warn on first run). Always verify `SHA256SUMS.txt` before opening:
-> - **macOS**: Right-click `/Applications/JadeBamboo.app` → **Open**, or allow under **System Settings → Privacy & Security**.
+> - **macOS**: Right-click `/Applications/Voice.app` → **Open**, or allow under **System Settings → Privacy & Security**.
 > - **Windows**: Click **More info → Run anyway** after verifying the SHA-256 checksum.
 
 > **Cost note (BYOK)**: Voice itself is 100% free and open source (MIT). On-device Whisper, Qwen3-ASR MLX, and Apple Speech cost **\$0**. Optional Cloud ASR or AI Refinement APIs use your own API key and are billed directly by your chosen provider.
@@ -90,7 +90,7 @@ Get-FileHash -Algorithm SHA256 JadeBamboo-Windows-x64.zip
 
 ## Troubleshooting & Uninstall
 
-- **macOS hotkey stopped working after upgrading**: Because community builds are ad-hoc signed, macOS TCC ties Accessibility approval to the previous binary signature. Open **System Settings → Privacy & Security → Accessibility**, remove (`-`) and re-add `JadeBamboo`, or run:
+- **macOS hotkey stopped working after upgrading**: Because community builds are ad-hoc signed, macOS TCC ties Accessibility approval to the previous binary signature. Open **System Settings → Privacy & Security → Accessibility**, remove (`-`) and re-add `Voice`, or run:
   ```bash
   tccutil reset Accessibility com.voiceinput.app
   ```
@@ -98,7 +98,7 @@ Get-FileHash -Algorithm SHA256 JadeBamboo-Windows-x64.zip
 - **Windows international keyboard (AltGr)**: Voice defaults to **`Right Ctrl`** so European AltGr characters (`@`, `€`, `\`) are never intercepted.
 - **Uninstall**:
   - **macOS**: `bash uninstall.sh` (keeps local models/settings) or `bash uninstall.sh --purge` (erases app, preferences, history, models, Keychain keys, and resets Accessibility TCC).
-  - **Windows**: Quit from the system tray, delete `JadeBamboo.exe`, and optionally remove `%LOCALAPPDATA%\JadeBamboo` (or click **Erase All Local Data** in Preferences).
+  - **Windows**: Quit from the system tray, delete `Voice.exe`, and optionally remove `%LOCALAPPDATA%\Voice` (or click **Erase All Local Data** in Preferences).
 
 ---
 
@@ -107,9 +107,9 @@ Get-FileHash -Algorithm SHA256 JadeBamboo-Windows-x64.zip
 ### macOS 14+ (Swift 5.9+)
 
 ```bash
-make build      # Compile & ad-hoc sign build/JadeBamboo.app
+make build      # Compile & ad-hoc sign build/Voice.app
 make run        # Build and launch
-make install    # Atomically install to /Applications/JadeBamboo.app
+make install    # Atomically install to /Applications/Voice.app
 make test       # Run XCTest suite (swift test)
 make uninstall  # Run uninstall.sh
 make clean      # Remove build artifacts
@@ -127,7 +127,7 @@ pwsh -File windows/build.ps1
 
 See [PRIVACY.md](PRIVACY.md) for the complete data-flow boundary matrix and [.github/SECURITY.md](.github/SECURITY.md) for vulnerability reporting.
 
-- **Zero Telemetry**: No analytics, no crash uploads, no accounts. Local files on macOS use `0600` permissions excluded from Time Machine; Windows history and keys use Windows DPAPI under non-roaming `%LOCALAPPDATA%\JadeBamboo`.
+- **Zero Telemetry**: No analytics, no crash uploads, no accounts. Local files on macOS use `0600` permissions excluded from Time Machine; Windows history and keys use Windows DPAPI under non-roaming `%LOCALAPPDATA%\Voice`.
 - **Featherweight Footprint**: Idles at **~35 MB RAM / 0% CPU**. Local Whisper / Qwen3 daemons automatically sleep after 5 minutes idle.
 - **Minimum Requirements**:
   - Cloud / Apple Speech: macOS 14+ or Windows 10/11, 2-core CPU, 50 MB disk.

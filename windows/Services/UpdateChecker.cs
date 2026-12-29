@@ -75,7 +75,7 @@ public sealed class UpdateChecker : IDisposable
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, ReleasesApiUrl);
             req.Headers.TryAddWithoutValidation("Accept", "application/vnd.github+json");
-            req.Headers.TryAddWithoutValidation("User-Agent", "JadeBamboo");
+            req.Headers.TryAddWithoutValidation("User-Agent", "Voice");
             using var resp = await _http.SendAsync(req, ct);
             if (resp.IsSuccessStatusCode)
             {
@@ -100,7 +100,7 @@ public sealed class UpdateChecker : IDisposable
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Head, ReleasesPageUrl);
-            req.Headers.TryAddWithoutValidation("User-Agent", "JadeBamboo");
+            req.Headers.TryAddWithoutValidation("User-Agent", "Voice");
             using var resp = await _http.SendAsync(req, ct);
             var finalUri = resp.RequestMessage?.RequestUri;
             if (finalUri != null && IsAllowedReleaseUrl(finalUri.AbsoluteUri))

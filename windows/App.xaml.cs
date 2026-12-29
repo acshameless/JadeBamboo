@@ -14,8 +14,8 @@ namespace VoiceInput;
 
 public partial class App : System.Windows.Application
 {
-    private const string SingleInstanceMutexName = @"Local\JadeBambooSingleInstance";
-    private const string ActivateEventName = @"Local\JadeBambooActivateSettings";
+    private const string SingleInstanceMutexName = @"Local\VoiceSingleInstance";
+    private const string ActivateEventName = @"Local\VoiceActivateSettings";
 
     private readonly AppSettings _settings = AppSettings.Shared;
     private readonly GlobalHotkeyHook _hotkeyHook = new();
@@ -155,19 +155,19 @@ public partial class App : System.Windows.Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        Trace.WriteLine($"JadeBamboo UI exception: {e.Exception}");
+        Trace.WriteLine($"Voice UI exception: {e.Exception}");
         e.Handled = true;
         try { _hud?.ShowTemporaryStatus($"Unexpected UI error: {e.Exception.Message}", false); } catch { }
     }
 
     private static void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
-        Trace.WriteLine($"JadeBamboo fatal domain exception: {e.ExceptionObject}");
+        Trace.WriteLine($"Voice fatal domain exception: {e.ExceptionObject}");
     }
 
     private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
-        Trace.WriteLine($"JadeBamboo unobserved task exception: {e.Exception}");
+        Trace.WriteLine($"Voice unobserved task exception: {e.Exception}");
         e.SetObserved();
     }
 
@@ -233,7 +233,7 @@ public partial class App : System.Windows.Application
         {
             var tempDir = Path.GetTempPath();
             var cutoff = DateTime.UtcNow.AddMinutes(-10);
-            foreach (var pattern in new[] { "voiceinput-*.wav", "jadebamboo-*.wav" })
+            foreach (var pattern in new[] { "voiceinput-*.wav", "voice-*.wav" })
             {
                 foreach (var file in Directory.EnumerateFiles(tempDir, pattern))
                 {
@@ -262,7 +262,7 @@ public partial class App : System.Windows.Application
         Icon trayIcon = SystemIcons.Information;
         try
         {
-            var uri = new Uri("pack://application:,,,/Resources/JadeBamboo.ico", UriKind.Absolute);
+            var uri = new Uri("pack://application:,,,/Resources/Voice.ico", UriKind.Absolute);
             var streamInfo = GetResourceStream(uri);
             if (streamInfo != null)
             {
@@ -481,7 +481,7 @@ public partial class App : System.Windows.Application
                     }
                     catch (Exception ex)
                     {
-                        Trace.WriteLine($"JadeBamboo LLM refinement fallback: {ex.Message}");
+                        Trace.WriteLine($"Voice LLM refinement fallback: {ex.Message}");
                         llmFallbackReason = ex is LlmRefinerException lre ? lre.ErrorCode : "LLM_ERR";
                     }
                 }
@@ -555,7 +555,7 @@ public partial class App : System.Windows.Application
             }
             catch (Exception ex)
             {
-                Trace.WriteLine($"JadeBamboo pipeline error: {ex}");
+                Trace.WriteLine($"Voice pipeline error: {ex}");
                 _hud.ShowTemporaryStatus($"Error: {ex.Message}", false, targetHwnd);
             }
         });

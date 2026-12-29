@@ -128,12 +128,12 @@ jobs:
         run: |
           swift test --parallel
           make build
-          codesign --verify --deep --strict build/JadeBamboo.app
-          test -f build/JadeBamboo.app/Contents/Resources/AppIcon.icns
-          test -f build/JadeBamboo.app/Contents/Resources/LICENSE
-          test -f build/JadeBamboo.app/Contents/Resources/THIRD_PARTY_NOTICES.md
+          codesign --verify --deep --strict build/Voice.app
+          test -f build/Voice.app/Contents/Resources/AppIcon.icns
+          test -f build/Voice.app/Contents/Resources/LICENSE
+          test -f build/Voice.app/Contents/Resources/THIRD_PARTY_NOTICES.md
           for loc in en zh-Hans ja ko fr; do
-            test -f "build/JadeBamboo.app/Contents/Resources/${loc}.lproj/InfoPlist.strings"
+            test -f "build/Voice.app/Contents/Resources/${loc}.lproj/InfoPlist.strings"
           done
 
   test-windows:
@@ -151,4 +151,4 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Run Windows xUnit suite
-        run: dotnet test windows/Tests/JadeBamboo.Windows.Tests.csproj -c Release --verbosity normal
+        run: dotnet test windows/Tests/Voice.Windows.Tests.csproj -c Release --verbosity normal

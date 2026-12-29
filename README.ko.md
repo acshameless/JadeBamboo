@@ -41,7 +41,7 @@ macOS에서는 **`Fn`**, Windows에서는 **`Right Ctrl`**(사용자 지정 가�
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-또는 [GitHub Releases](https://github.com/acshameless/voice/releases/latest)에서 `JadeBamboo-macOS.dmg` 또는 `JadeBamboo-Windows-x64.zip`을 내려받아 `SHA256SUMS.txt`로 검증 후 실행하세요.
+또는 [GitHub Releases](https://github.com/acshameless/voice/releases/latest)에서 `Voice-macOS.dmg` 또는 `Voice-Windows-x64.zip`을 내려받아 `SHA256SUMS.txt`로 검증 후 실행하세요.
 
 > **서명 안내**: 커뮤니티 빌드는 macOS 애드혹 서명(미공증), Windows 미서명 상태입니다. `SHA256SUMS.txt` 검증 후 첫 실행 시 macOS는 우클릭 → 열기, Windows는 추가 정보 → 실행을 선택하세요. macOS 업데이트 후 단축키가 동작하지 않으면 `tccutil reset Accessibility com.voiceinput.app` 실행 후 손쉬운 사용 권한을 다시 허용하세요.
 

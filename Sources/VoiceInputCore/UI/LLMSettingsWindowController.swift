@@ -131,7 +131,7 @@ public final class LLMSettingsWindowController: NSWindowController, NSWindowDele
         window.level = .normal
         window.minSize = NSSize(width: 760, height: 560)
         window.contentViewController = hostingController
-        if !window.setFrameAutosaveName("JadeBambooSettingsWindow") {
+        if !window.setFrameAutosaveName("VoiceSettingsWindow") {
             window.center()
         }
 

@@ -13,7 +13,7 @@ Thank you for your interest in contributing to **Voice (传音符箓)**!
 
 ### Windows (Windows 10/11, .NET 8 SDK)
 - Requires `.NET 8.0 SDK` (pinned in `global.json`).
-- Run xUnit test suite: `dotnet test windows/Tests/JadeBamboo.Windows.Tests.csproj -c Release`
+- Run xUnit test suite: `dotnet test windows/Tests/Voice.Windows.Tests.csproj -c Release`
 - Build & publish single-file EXE: `pwsh -File windows/build.ps1`
 
 ### Website (`site/`)

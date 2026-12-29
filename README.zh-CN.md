@@ -70,18 +70,18 @@ macOS 按住 **`Fn`**、Windows 按住 **`Right Ctrl`**（或任意自定义热�
 curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-也可前往 [GitHub Releases](https://github.com/acshameless/voice/releases/latest) 直接下载 `JadeBamboo-macOS.dmg` 或 `JadeBamboo-Windows-x64.zip`，并核对 `SHA256SUMS.txt`：
+也可前往 [GitHub Releases](https://github.com/acshameless/voice/releases/latest) 直接下载 `Voice-macOS.dmg` 或 `Voice-Windows-x64.zip`，并核对 `SHA256SUMS.txt`：
 
 ```bash
 # macOS
 shasum -a 256 -c SHA256SUMS.txt
 
 # Windows (PowerShell)
-Get-FileHash -Algorithm SHA256 JadeBamboo-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 Voice-Windows-x64.zip
 ```
 
 > **签名透明说明**：社区发布版目前在 macOS 为本地自签名（未经 Apple 公证），在 Windows 为未签名包（首次运行可能触发 SmartScreen 提示）。请先核对 `SHA256SUMS.txt` 再打开：
-> - **macOS**：右键点击 `/Applications/JadeBamboo.app` → **打开**，或在「系统设置 → 隐私与安全性」中允许。
+> - **macOS**：右键点击 `/Applications/Voice.app` → **打开**，或在「系统设置 → 隐私与安全性」中允许。
 > - **Windows**：核验 SHA-256 后点击「更多信息 → 仍要运行」。
 
 > **费用说明（BYOK）**：软件本身完全免费开源（MIT）。本机离线 Whisper、千问 Qwen3 MLX 与 Apple Speech **零费用**；仅在您主动配置云端 ASR 或大模型润色 API Key 时由对应服务商计费。
@@ -90,14 +90,14 @@ Get-FileHash -Algorithm SHA256 JadeBamboo-Windows-x64.zip
 
 ## 常见排查与卸载
 
-- **macOS 升级后热键无响应**：因社区版为自签名，覆盖安装后 macOS 辅助功能权限仍绑定旧签名。请在「系统设置 → 隐私与安全性 → 辅助功能」中移除（`-`）再重新添加 `JadeBamboo`，或执行：
+- **macOS 升级后热键无响应**：因社区版为自签名，覆盖安装后 macOS 辅助功能权限仍绑定旧签名。请在「系统设置 → 隐私与安全性 → 辅助功能」中移除（`-`）再重新添加 `Voice`，或执行：
   ```bash
   tccutil reset Accessibility com.voiceinput.app
   ```
 - **外接键盘没有 `Fn` 键**：在「洞府御制 → 通用与热键」中切换为 **`Right ⌥`** 或录制任意自定义按键（如 `F5` / `Right ⌃`）。
 - **彻底卸载**：
   - **macOS**：运行 `bash uninstall.sh`（仅移除应用，保留模型与配置），或 `bash uninstall.sh --purge`（一并清空本地配置、历史、模型、钥匙串密钥并重置辅助功能权限）。
-  - **Windows**：从托盘退出后删除 `JadeBamboo.exe` 与 `%LOCALAPPDATA%\JadeBamboo`（或在偏好设置中点击 **Erase All Local Data**）。
+  - **Windows**：从托盘退出后删除 `Voice.exe` 与 `%LOCALAPPDATA%\Voice`（或在偏好设置中点击 **Erase All Local Data**）。
 
 ---
 
@@ -116,7 +116,7 @@ pwsh -File windows/build.ps1
 
 完整数据流说明请参阅 [PRIVACY.md](PRIVACY.md)，安全漏洞披露请参阅 [.github/SECURITY.md](.github/SECURITY.md)。
 
-- **零遥测**：无统计上报、无账号系统。macOS 本地历史与画像文件权限为 `0600` 并排除 Time Machine 备份；Windows 历史与密钥经 DPAPI 加密存放于非漫游 `%LOCALAPPDATA%\JadeBamboo`。
+- **零遥测**：无统计上报、无账号系统。macOS 本地历史与画像文件权限为 `0600` 并排除 Time Machine 备份；Windows 历史与密钥经 DPAPI 加密存放于非漫游 `%LOCALAPPDATA%\Voice`。
 - **轻量运行**：待机仅占 **~35 MB 内存 / 0% CPU**；本地模型闲置 5 分钟自动休眠释放显存/内存。
 - **基础硬件要求**：云端 / Apple Speech 仅需双核 CPU + 50 MB 磁盘；离线 Whisper 需 8 GB 内存 + 1.1 GB 可用磁盘；离线千问 Qwen3 MLX 需 Apple Silicon (M1+) + 8 GB 统一内存 + 1.5 GB 可用磁盘。
 

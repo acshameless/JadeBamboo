@@ -500,7 +500,7 @@ public enum L10n {
         "update_failed": [.en: "Unable to reach GitHub right now", .zhHans: "暂无法连接 GitHub，请稍后再试", .ja: "GitHub に接続できません", .ko: "GitHub에 연결할 수 없습니다", .fr: "Impossible de joindre GitHub"],
         "update_avail_title": [.en: "New Version Available", .zhHans: "发现新版本", .ja: "新しいバージョンがあります", .ko: "새 버전이 있습니다", .fr: "Nouvelle version disponible"],
         "update_sub": [.en: "Check GitHub Releases for new versions.", .zhHans: "从 GitHub Releases 检查最新安装包。", .ja: "GitHub Releases から最新版を確認。", .ko: "GitHub Releases에서 최신 버전을 확인합니다.", .fr: "Vérifier les nouvelles versions sur GitHub."],
-        "update_ax_hint": [.en: "Tip: After replacing the app on macOS, if hotkeys pause, toggle Voice (JadeBamboo) off/on once in Accessibility.", .zhHans: "提示：若更新替换应用后热键暂未响应，请在「辅助功能」中重新勾选一次即可。", .ja: "ヒント：更新後にキーが反応しない場合は、アクセシビリティを再許可してください。", .ko: "팁: 업데이트 후 단축키가 멈추면 손쉬운 사용 권한을 껐다 켜주세요.", .fr: "Astuce : après mise à jour, réactivez Voice (JadeBamboo) dans Accessibilité si besoin."],
+        "update_ax_hint": [.en: "Tip: After replacing the app on macOS, if hotkeys pause, toggle Voice off/on once in Accessibility.", .zhHans: "提示：若更新替换应用后热键暂未响应，请在「辅助功能」中重新勾选一次即可。", .ja: "ヒント：更新後にキーが反応しない場合は、アクセシビリティを再許可してください。", .ko: "팁: 업데이트 후 단축키가 멈추면 손쉬운 사용 권한을 껐다 켜주세요.", .fr: "Astuce : après mise à jour, réactivez Voice dans Accessibilité si besoin."],
         "diag_eyebrow": [.en: "PRIVACY & DIAGNOSTICS", .zhHans: "数据主权与诊断", .ja: "プライバシーと診断", .ko: "개인정보 및 진단", .fr: "CONFIDENTIALITÉ & DIAGNOSTIC"]
     ]
 }

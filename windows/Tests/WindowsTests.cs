@@ -3,7 +3,7 @@ using VoiceInput.Models;
 using VoiceInput.Services;
 using Xunit;
 
-namespace JadeBamboo.Windows.Tests;
+namespace Voice.Windows.Tests;
 
 public class WindowsRegressionAndChaosTests
 {

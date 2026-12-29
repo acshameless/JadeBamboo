@@ -135,7 +135,7 @@ public final class ClipboardHistoryStore: @unchecked Sendable {
         NotificationCenter.default.post(name: .voiceInputClipboardHistoryDidChange, object: self)
     }
 
-    /// Captures the current macOS pasteboard text (if any) before JadeBamboo writes to it.
+    /// Captures the current macOS pasteboard text (if any) before Voice writes to it.
     /// Skips concealed/transient/auto-generated items (e.g. 1Password, Bitwarden, Keychain).
     @MainActor
     public func captureCurrentSystemClipboard(sourceLabel: String = "Previous Clipboard") {

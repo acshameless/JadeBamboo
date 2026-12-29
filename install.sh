@@ -3,13 +3,13 @@ set -eu
 (set -o pipefail) 2>/dev/null && set -o pipefail
 
 REPO="acshameless/voice"
-APP_NAME="JadeBamboo.app"
+APP_NAME="Voice.app"
 INSTALL_DIR="/Applications"
 MIN_FREE_KB=102400 # 100 MB safety margin
 
 if [ "$(uname -s)" != "Darwin" ]; then
-  echo "Error: JadeBamboo's macOS installer only supports macOS 14.0+." >&2
-  echo "For Windows 10/11, download JadeBamboo-Windows-x64.zip from https://github.com/${REPO}/releases/latest" >&2
+  echo "Error: Voice's macOS installer only supports macOS 14.0+." >&2
+  echo "For Windows 10/11, download Voice-Windows-x64.zip from https://github.com/${REPO}/releases/latest" >&2
   exit 1
 fi
 
@@ -27,11 +27,11 @@ if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt "$MIN_FREE_KB" ]; then
 fi
 
 # Resolve target tag via zero-API-quota /releases/latest redirect (or explicit version arg / env)
-REQUESTED_TAG="${1:-${JADEBAMBOO_VERSION:-}}"
+REQUESTED_TAG="${1:-${VOICE_VERSION:-}}"
 if [ -n "$REQUESTED_TAG" ]; then
   TAG="$REQUESTED_TAG"
 else
-  echo "Resolving latest JadeBamboo release from github.com/${REPO}..."
+  echo "Resolving latest Voice release from github.com/${REPO}..."
   EFFECTIVE_URL="$(curl -fsSLI --connect-timeout 15 --max-time 30 -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest" || true)"
   TAG="$(printf '%s' "$EFFECTIVE_URL" | sed -n 's#^https://github\.com/'"${REPO}"'/releases/tag/\([^/?#]*\).*$#\1#p')"
   if [ -z "$TAG" ]; then
@@ -47,7 +47,7 @@ if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([-.+][0-9A-Za-z.-]+
 fi
 
 SAFE_VER="$(printf '%s' "${TAG#v}" | tr '+' '.')"
-ZIP_NAME="JadeBamboo-v${SAFE_VER}-macOS-arm64.zip"
+ZIP_NAME="Voice-v${SAFE_VER}-macOS-arm64.zip"
 BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
 ZIP_URL="${BASE_URL}/${ZIP_NAME}"
 SUMS_URL="${BASE_URL}/SHA256SUMS.txt"
@@ -94,7 +94,7 @@ rm -rf "$STAGED_APP" "$BACKUP_APP"
 
 cp -R "$APP_SRC" "$STAGED_APP"
 
-pkill -x JadeBamboo 2>/dev/null || true
+pkill -x Voice 2>/dev/null || true
 pkill -x VoiceInput 2>/dev/null || true
 sleep 0.4
 
@@ -113,8 +113,8 @@ else
   exit 1
 fi
 
-echo "Installed JadeBamboo ${TAG} to ${INSTALL_DIR}/${APP_NAME}."
+echo "Installed Voice ${TAG} to ${INSTALL_DIR}/${APP_NAME}."
 echo "Note: Community builds are ad-hoc signed (not Apple-notarized). On first launch, right-click ${INSTALL_DIR}/${APP_NAME} -> Open, or allow it in System Settings -> Privacy & Security."
-echo "After upgrading an ad-hoc build, if the hotkey does not respond, toggle JadeBamboo off/on in System Settings -> Privacy & Security -> Accessibility."
+echo "After upgrading an ad-hoc build, if the hotkey does not respond, toggle Voice off/on in System Settings -> Privacy & Security -> Accessibility."
 open "${INSTALL_DIR}/${APP_NAME}" || true
-echo "Done! Check the JadeBamboo icon in your menu bar."
+echo "Done! Check the Voice icon in your menu bar."

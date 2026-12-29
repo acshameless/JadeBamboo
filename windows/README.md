@@ -9,7 +9,7 @@ Native **.NET 8 WPF** edition of **Voice (传音符箓)** with the Emerald & Gol
   - **Local Offline Whisper (`ggml-large-v3-turbo-q5_0.bin`)**: Built-in SHA-256 verified downloader (ModelScope / HF-Mirror / Hugging Face) with disk-space pre-check, resident `whisper-server.exe` bound to a Win32 Job Object (`KILL_ON_JOB_CLOSE`), and 45s-bounded `whisper-cli.exe` fallback.
   - **Cloud / LAN ASR**: Alibaba DashScope (`qwen3-asr-flash`), SiliconFlow (`SenseVoiceSmall`), Groq, OpenAI, or RFC1918 LAN endpoints (HTTPS required for remote; cloud metadata `169.254.0.0/16` blocked).
 - **Conservative AI Refinement & Local Text Processing**: XML `<transcript>` delimiters, 3 conservation invariants, 0ms LRU cache, instant phonetic term fixer, 5-language `SmartPunctuator`, and `UnitNormalizer`.
-- **Privacy & Security**: UIA `IsPassword` and fail-closed credential-manager blocking, smart per-app Auto-Enter suppression (including UWP `ApplicationFrameHost`), multi-format clipboard preservation, DPAPI-encrypted secrets & transcript history under non-roaming `%LOCALAPPDATA%\JadeBamboo`, Launch at Login, and SemVer 2.0.0 Update Checker.
+- **Privacy & Security**: UIA `IsPassword` and fail-closed credential-manager blocking, smart per-app Auto-Enter suppression (including UWP `ApplicationFrameHost`), multi-format clipboard preservation, DPAPI-encrypted secrets & transcript history under non-roaming `%LOCALAPPDATA%\Voice`, Launch at Login, and SemVer 2.0.0 Update Checker.
 
 ## Build & Test Locally on Windows
 
@@ -22,7 +22,7 @@ pwsh -File windows/build.ps1
 Or run unit/chaos tests directly:
 
 ```powershell
-dotnet test windows/Tests/JadeBamboo.Windows.Tests.csproj -c Release
+dotnet test windows/Tests/Voice.Windows.Tests.csproj -c Release
 ```
 
-Output: `dist-win\JadeBamboo.exe` (single-file self-contained executable with embedded `JadeBamboo.ico`).
+Output: `dist-win\Voice.exe` (single-file self-contained executable with embedded `Voice.ico`).

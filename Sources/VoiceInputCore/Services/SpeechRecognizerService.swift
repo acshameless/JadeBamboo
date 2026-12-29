@@ -212,7 +212,7 @@ public final class SpeechRecognizerService: SpeechRecognizing {
                 "Python", "JSON", "Git", "GitHub", "Docker", "API", "LLM", "macOS", "iOS",
                 "Swift", "SwiftUI", "AppKit", "React", "TypeScript", "JavaScript", "Node",
                 "Claude", "Gemini", "DeepSeek", "OpenAI", "Whisper", "Ollama", "Cloudflare",
-                "Markdown", "JadeBamboo", "Qwen3", "SenseVoice", "ModelScope"
+                "Markdown", "Voice", "Qwen3", "SenseVoice", "ModelScope"
             ]
             // Only attach personal vocabulary / learned terms when recognizing strictly on-device
             // or when the user has explicitly opted in to sharing personal voice profile terms.

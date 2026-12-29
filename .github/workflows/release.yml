@@ -82,34 +82,34 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "marketing_version=${MARKETING_VERSION}" >> "$GITHUB_OUTPUT"
           echo "is_prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
-          echo "artifact_name=JadeBamboo-v${SAFE_VERSION}-macOS-arm64" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=Voice-v${SAFE_VERSION}-macOS-arm64" >> "$GITHUB_OUTPUT"
 
-      - name: Build signed JadeBamboo.app and verify bundle contract
+      - name: Build signed Voice.app and verify bundle contract
         env:
           MARKETING_VERSION: ${{ steps.version.outputs.marketing_version }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
           make build
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${MARKETING_VERSION}" build/JadeBamboo.app/Contents/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" build/JadeBamboo.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${MARKETING_VERSION}" build/Voice.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" build/Voice.app/Contents/Info.plist
           SHORT_SHA="${GITHUB_SHA:0:7}"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleGitCommit ${SHORT_SHA}" build/JadeBamboo.app/Contents/Info.plist 2>/dev/null || \
-            /usr/libexec/PlistBuddy -c "Add :CFBundleGitCommit string ${SHORT_SHA}" build/JadeBamboo.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleGitCommit ${SHORT_SHA}" build/Voice.app/Contents/Info.plist 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleGitCommit string ${SHORT_SHA}" build/Voice.app/Contents/Info.plist
           codesign --force --deep --sign - \
             --identifier com.voiceinput.app \
             --entitlements Resources/VoiceInput.entitlements \
-            build/JadeBamboo.app
-          codesign --verify --deep --strict --verbose=2 build/JadeBamboo.app
+            build/Voice.app
+          codesign --verify --deep --strict --verbose=2 build/Voice.app
 
           # Verify bundle contract (localized .lproj, icon, license, third-party notices, ATS)
-          test -f build/JadeBamboo.app/Contents/Resources/AppIcon.icns
-          test -f build/JadeBamboo.app/Contents/Resources/LICENSE
-          test -f build/JadeBamboo.app/Contents/Resources/THIRD_PARTY_NOTICES.md
+          test -f build/Voice.app/Contents/Resources/AppIcon.icns
+          test -f build/Voice.app/Contents/Resources/LICENSE
+          test -f build/Voice.app/Contents/Resources/THIRD_PARTY_NOTICES.md
           for loc in en zh-Hans ja ko fr; do
-            test -f "build/JadeBamboo.app/Contents/Resources/${loc}.lproj/InfoPlist.strings"
+            test -f "build/Voice.app/Contents/Resources/${loc}.lproj/InfoPlist.strings"
           done
-          test "$(/usr/libexec/PlistBuddy -c "Print :NSAppTransportSecurity:NSAllowsLocalNetworking" build/JadeBamboo.app/Contents/Info.plist)" = "true"
+          test "$(/usr/libexec/PlistBuddy -c "Print :NSAppTransportSecurity:NSAllowsLocalNetworking" build/Voice.app/Contents/Info.plist)" = "true"
 
       - name: Package & Verify ZIP and DMG
         env:
@@ -120,33 +120,33 @@ jobs:
           mkdir -p dist dmg-staging zip-staging
 
           SAFE_VERSION="${VERSION//+/.}"
-          ZIP_NAME="JadeBamboo-v${SAFE_VERSION}-macOS-arm64.zip"
-          DMG_NAME="JadeBamboo-v${SAFE_VERSION}-macOS-arm64.dmg"
+          ZIP_NAME="Voice-v${SAFE_VERSION}-macOS-arm64.zip"
+          DMG_NAME="Voice-v${SAFE_VERSION}-macOS-arm64.dmg"
 
-          cp -R build/JadeBamboo.app zip-staging/
+          cp -R build/Voice.app zip-staging/
           cp LICENSE zip-staging/LICENSE
           ditto -c -k --sequesterRsrc zip-staging "dist/${ZIP_NAME}"
 
-          cp -R build/JadeBamboo.app dmg-staging/
+          cp -R build/Voice.app dmg-staging/
           cp LICENSE dmg-staging/LICENSE
           ln -s /Applications dmg-staging/Applications
           hdiutil create \
-            -volname "JadeBamboo ${MARKETING_VERSION}" \
+            -volname "Voice ${MARKETING_VERSION}" \
             -srcfolder dmg-staging \
             -ov -format UDZO \
             "dist/${DMG_NAME}"
 
           # Stable unversioned alias for website direct download links
-          cp "dist/${DMG_NAME}" "dist/JadeBamboo-macOS.dmg"
+          cp "dist/${DMG_NAME}" "dist/Voice-macOS.dmg"
 
           # Verify DMG integrity and ZIP extraction
           hdiutil verify "dist/${DMG_NAME}"
           mkdir -p /tmp/verify-zip
           ditto -x -k "dist/${ZIP_NAME}" /tmp/verify-zip
-          codesign --verify --deep --strict /tmp/verify-zip/JadeBamboo.app
+          codesign --verify --deep --strict /tmp/verify-zip/Voice.app
           rm -rf /tmp/verify-zip
 
-          (cd dist && shasum -a 256 "${ZIP_NAME}" "${DMG_NAME}" "JadeBamboo-macOS.dmg" > SHA256SUMS-macos.txt)
+          (cd dist && shasum -a 256 "${ZIP_NAME}" "${DMG_NAME}" "Voice-macOS.dmg" > SHA256SUMS-macos.txt)
           ls -lh dist/
 
       - name: Upload build artifacts
@@ -175,7 +175,7 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Run Windows Unit & Chaos Tests
-        run: dotnet test windows/Tests/JadeBamboo.Windows.Tests.csproj -c Release --verbosity normal
+        run: dotnet test windows/Tests/Voice.Windows.Tests.csproj -c Release --verbosity normal
 
       - name: Publish Single-File Windows EXE
         env:
@@ -196,28 +196,28 @@ jobs:
         run: |
           mkdir dist-win
           $safeVersion = $env:VERSION -replace '\+', '.'
-          $zipName = "JadeBamboo-v$safeVersion-Windows-x64.zip"
+          $zipName = "Voice-v$safeVersion-Windows-x64.zip"
           $zipPath = "dist-win/$zipName"
           Copy-Item LICENSE build-win/LICENSE -Force
           Copy-Item THIRD_PARTY_NOTICES.md build-win/THIRD_PARTY_NOTICES.md -Force
-          Compress-Archive -Path build-win/JadeBamboo.exe, build-win/LICENSE, build-win/THIRD_PARTY_NOTICES.md -DestinationPath $zipPath -Force
-          Copy-Item $zipPath "dist-win/JadeBamboo-Windows-x64.zip" -Force
+          Compress-Archive -Path build-win/Voice.exe, build-win/LICENSE, build-win/THIRD_PARTY_NOTICES.md -DestinationPath $zipPath -Force
+          Copy-Item $zipPath "dist-win/Voice-Windows-x64.zip" -Force
 
           # Verify archive extraction smoke test
           Expand-Archive -Path $zipPath -DestinationPath verify-win -Force
-          if (-not (Test-Path "verify-win/JadeBamboo.exe")) { throw "Extracted JadeBamboo.exe missing!" }
+          if (-not (Test-Path "verify-win/Voice.exe")) { throw "Extracted Voice.exe missing!" }
           Remove-Item -Recurse -Force verify-win
 
           $hashes = @(
             "$((Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant())  $zipName",
-            "$((Get-FileHash -Algorithm SHA256 'dist-win/JadeBamboo-Windows-x64.zip').Hash.ToLowerInvariant())  JadeBamboo-Windows-x64.zip"
+            "$((Get-FileHash -Algorithm SHA256 'dist-win/Voice-Windows-x64.zip').Hash.ToLowerInvariant())  Voice-Windows-x64.zip"
           )
           $hashes | Set-Content -Path dist-win/SHA256SUMS-windows.txt -Encoding ascii
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: JadeBamboo-Windows-x64
+          name: Voice-Windows-x64
           path: dist-win/*
           if-no-files-found: error
 
@@ -246,7 +246,7 @@ jobs:
       - name: Download Windows build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: JadeBamboo-Windows-x64
+          name: Voice-Windows-x64
           path: dist
 
       - name: Verify build checksums & produce combined SHA256SUMS.txt
@@ -299,12 +299,12 @@ jobs:
               exit 1
             fi
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --title "JadeBamboo ${TAG}" --notes-file "$NOTES" "${PRERELEASE_ARGS[@]}"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --title "Voice ${TAG}" --notes-file "$NOTES" "${PRERELEASE_ARGS[@]}"
           else
             # Atomic draft-then-publish so partial asset uploads are never publicly visible
             gh release create "$TAG" --draft \
               --repo "$GITHUB_REPOSITORY" \
-              --title "JadeBamboo ${TAG}" \
+              --title "Voice ${TAG}" \
               --notes-file "$NOTES" \
               "${PRERELEASE_ARGS[@]}"
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber

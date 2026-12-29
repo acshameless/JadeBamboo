@@ -48,14 +48,14 @@ public record DictationRecord(
 public sealed class AppSettings
 {
     private const string RunRegistryKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunRegistryValueName = "JadeBamboo";
+    private const string RunRegistryValueName = "Voice";
 
     public static AppSettings Shared { get; } = Load();
 
     /// Non-roaming local application data directory (DATA-P2-03, WIN-P2-05).
     public static readonly string AppDataDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "JadeBamboo"
+        "Voice"
     );
 
     /// Legacy v0.9.0 roaming directory migrated automatically on first launch.
@@ -297,7 +297,7 @@ public sealed class AppSettings
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Trace.WriteLine($"JadeBamboo: SetLaunchAtLogin({enabled}) failed: {ex.Message}");
+            System.Diagnostics.Trace.WriteLine($"Voice: SetLaunchAtLogin({enabled}) failed: {ex.Message}");
             return false;
         }
     }
@@ -312,7 +312,7 @@ public sealed class AppSettings
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Trace.WriteLine($"JadeBamboo: Directory init/migration error: {ex.Message}");
+            System.Diagnostics.Trace.WriteLine($"Voice: Directory init/migration error: {ex.Message}");
         }
         return LoadFrom(DefaultSettingsPath);
     }
@@ -328,7 +328,7 @@ public sealed class AppSettings
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Trace.WriteLine($"JadeBamboo: Legacy settings migration skipped: {ex.Message}");
+                System.Diagnostics.Trace.WriteLine($"Voice: Legacy settings migration skipped: {ex.Message}");
             }
         }
         var legacyModelsDir = Path.Combine(LegacyAppDataDir, "Models");
@@ -347,7 +347,7 @@ public sealed class AppSettings
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Trace.WriteLine($"JadeBamboo: Legacy model migration skipped: {ex.Message}");
+                System.Diagnostics.Trace.WriteLine($"Voice: Legacy model migration skipped: {ex.Message}");
             }
         }
     }
@@ -370,7 +370,7 @@ public sealed class AppSettings
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Trace.WriteLine($"JadeBamboo: Failed to load {settingsPath}: {ex.Message}");
+            System.Diagnostics.Trace.WriteLine($"Voice: Failed to load {settingsPath}: {ex.Message}");
             try
             {
                 if (File.Exists(settingsPath))
@@ -416,7 +416,7 @@ public sealed class AppSettings
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Trace.WriteLine($"JadeBamboo: Failed to parse encrypted history: {ex.Message}");
+                System.Diagnostics.Trace.WriteLine($"Voice: Failed to parse encrypted history: {ex.Message}");
             }
         }
         else if (History is { Count: > 0 })
@@ -450,7 +450,7 @@ public sealed class AppSettings
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Trace.WriteLine($"JadeBamboo: DPAPI ProtectSecret failed: {ex.Message}");
+            System.Diagnostics.Trace.WriteLine($"Voice: DPAPI ProtectSecret failed: {ex.Message}");
             succeeded = false;
             return "";
         }
@@ -472,7 +472,7 @@ public sealed class AppSettings
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Trace.WriteLine($"JadeBamboo: DPAPI UnprotectSecret failed: {ex.Message}");
+            System.Diagnostics.Trace.WriteLine($"Voice: DPAPI UnprotectSecret failed: {ex.Message}");
             plain = "";
             return false;
         }

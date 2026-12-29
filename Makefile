@@ -1,4 +1,4 @@
-APP_NAME := JadeBamboo
+APP_NAME := Voice
 BIN_TARGET := VoiceInput
 BUNDLE_ID := com.voiceinput.app
 BUILD_DIR := build

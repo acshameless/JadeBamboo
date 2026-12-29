@@ -1,6 +1,6 @@
-# JadeBamboo · 青竹传音 — 五剑阵边界与接缝设计
+# Voice · 青竹传音 — 五剑阵边界与接缝设计
 
-> 本文档定义 **JadeBamboo（青竹传音）** 在个人五法宝体系（JadeBamboo / MistGarden / LunarMind / PocketFold / JadePhial）中的职责边界、极薄接缝与防变重红线。
+> 本文档定义 **Voice（青竹传音）** 在个人五法宝体系（Voice / MistGarden / LunarMind / PocketFold / JadePhial）中的职责边界、极薄接缝与防变重红线。
 
 ## 1. 核心定位
 - **唯一主责**：极速 Push-to-Talk 语音转写、本地声纹降噪、保守文本精修与安全焦点注入。
@@ -12,8 +12,8 @@
   1. 当前无文本输入框聚焦，或用户在「青竹传音笺（Floating Draft Pad）」中点击「收入储物袋」；
   2. 可选独立快捷动作：将一段口述灵感直接落盘。
 - **接缝协议**：
-  - 仅向可配置的本地目录（默认 `~/.pouch/stash/`）写入一个标准时间戳命名的纯文本 Markdown 文件（如 `voice-20261227-211800.md`，含简短 YAML Frontmatter：`source: jadebamboo`、`created_at`）。
-  - **零耦合保证**：JadeBamboo **不调用** `pouch` / `agx` 二进制、**不读取** `ME.md`、**不依赖**任何其他进程存活；若目录不存在或写入失败，自动静默退回剪贴板与青竹传音笺，绝不阻塞主输入流。
+  - 仅向可配置的本地目录（默认 `~/.pouch/stash/`）写入一个标准时间戳命名的纯文本 Markdown 文件（如 `voice-20261227-211800.md`，含简短 YAML Frontmatter：`source: voice`、`created_at`）。
+  - **零耦合保证**：Voice **不调用** `pouch` / `agx` 二进制、**不读取** `ME.md`、**不依赖**任何其他进程存活；若目录不存在或写入失败，自动静默退回剪贴板与青竹传音笺，绝不阻塞主输入流。
 
 ## 3. 防变重红线（Non-Goals）
 1. **绝不做语音助手 / 对话机器人**：永远只忠实还原并保守精修用户说的话，绝不替用户回答问题、绝不内置 AI 聊天窗口、绝不擅自改写原意。

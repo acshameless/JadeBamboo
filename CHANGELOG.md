@@ -8,7 +8,7 @@ All notable changes to **Voice (传音符箓)** will be documented in this file.
 - **Voice Command Mode Password Guard (`SEC-P0-1`)**: Re-verified secure/password input context immediately before `Tab` Voice Command Mode selection reading, synthetic `Cmd+C`, and final paste (`validateFocus`).
 - **Windows UIA Password Guard & Fail-Closed App/Credential Rules**: Added Windows UI Automation `IsPassword` checks before recording and before pasting, fail-closed credential-manager and elevated-process guards, and UWP `ApplicationFrameHost` child-window resolution.
 - **Local Qwen3-ASR Daemon Authentication & Isolation**: Added per-launch 32-byte `VOICEINPUT_DAEMON_TOKEN` (`X-VoiceInput-Token` + `hmac.compare_digest`), `ThreadingHTTPServer` + `_INFER_LOCK`, disjoint port pools (`18100-18199` Whisper, `18200-18299` Qwen3), staged atomic venv swap, and orphan pidfile reaping.
-- **At-Rest Data Protection**: Moved macOS Dictation History, Clipboard History, and Personal Voice Profile from `UserDefaults` to `~/Library/Application Support/VoiceInput/` with `0600`/`0700` permissions, Time Machine exclusion (`isExcludedFromBackup`), and `.corrupt.bak` quarantine. Moved Windows storage to non-roaming `%LOCALAPPDATA%\JadeBamboo` with DPAPI-encrypted history and automatic migration.
+- **At-Rest Data Protection**: Moved macOS Dictation History, Clipboard History, and Personal Voice Profile from `UserDefaults` to `~/Library/Application Support/VoiceInput/` with `0600`/`0700` permissions, Time Machine exclusion (`isExcludedFromBackup`), and `.corrupt.bak` quarantine. Moved Windows storage to non-roaming `%LOCALAPPDATA%\Voice` with DPAPI-encrypted history and automatic migration.
 - **SSRF & Transport Hardening**: Blocked link-local and cloud metadata hosts (`169.254.0.0/16`, `fe80::/10`, `metadata.google.internal`) across both HTTP and HTTPS endpoints on macOS and Windows, tightened ATS (`NSAllowsLocalNetworking = true`), and removed bare CWD `whisper-cli.exe` lookup on Windows.
 - **LLM Prompt-Injection & Conservation Defense**: Wrapped transcripts in XML `<transcript>` delimiters with escaping, added 3 runtime conservation invariants (literal URLs/paths, Arabic numerals, negation polarity), model-family parameter adaptation (`o1`/`o3`/`o4`/`gpt-5` `max_completion_tokens`, DashScope `qwen3` `enable_thinking: false`), HTTP 429/5xx `Retry-After` retry, and `[[NO_CHANGE]]` command-mode sentinel.
 
@@ -20,7 +20,7 @@ All notable changes to **Voice (传音符箓)** will be documented in this file.
 
 ### Fixed & Improved (Windows)
 - **Hotkey, Audio & Clipboard**: Extracted pure `HotkeyStateMachine` with AltGr keyboard safety, FIFO `Channel<HotkeyAction>` delivery, `RightCtrl` safe default, and power/session-switch hook reinstallation; ported `EnhanceSpeechForASR` (DC + 80Hz HPF + AGC), mic device selector, multi-format clipboard snapshot/restore with `SemaphoreSlim` serialization, Win32 Job Object orphan kill for `whisper-server.exe`, and 45s `whisper-cli.exe` timeout.
-- **Settings, Tray & Updates**: Added multi-resolution `JadeBamboo.ico`, `UpdateChecker` (SemVer 2.0.0), Launch at Login, multi-monitor HUD placement with elapsed timer & `ClientAreaAnimation` support, UIA `AutomationProperties`, high-contrast status banners, thread-safe history snapshots, and expanded xUnit regression suite.
+- **Settings, Tray & Updates**: Added multi-resolution `Voice.ico`, `UpdateChecker` (SemVer 2.0.0), Launch at Login, multi-monitor HUD placement with elapsed timer & `ClientAreaAnimation` support, UIA `AutomationProperties`, high-contrast status banners, thread-safe history snapshots, and expanded xUnit regression suite.
 
 ### Website, Installer & CI
 - **Website (`site/`)**: Removed 9 dead assets and generated WebP versions (~86% payload reduction), added `manifest.json`, `robots.txt`, `sitemap.xml`, `_headers` (CSP/HSTS), Open Graph / JSON-LD metadata, skip-to-content & `:focus-visible`, WAI-ARIA tablist & live announcer, GPU `transform` animations paused offscreen, and accurate 5-language copy.
@@ -29,13 +29,13 @@ All notable changes to **Voice (传音符箓)** will be documented in this file.
 ## 0.9.1
 
 ### Added & Changed
-- Rebranded application and website to **JadeBamboo (传音符箓)** with a 3-section Emerald & Gold capsule HUD, five-pillar bamboo waveform, and 5-language UI (`English`, `简体中文`, `日本語`, `한국어`, `Français`).
+- Rebranded application and website to **Voice (传音符箓)** with a 3-section Emerald & Gold capsule HUD, five-pillar bamboo waveform, and 5-language UI (`English`, `简体中文`, `日本語`, `한국어`, `Français`).
 - Added Apple Silicon **Local Qwen3-ASR (MLX)** one-click runtime installer and daemon, **3 curated local Whisper Q5 models** (`Large v3 Turbo`, `Small`, `Large v3`) with pinned SHA-256 verification, **LAN GPU Node** Bonjour discovery, **Double-Tap Hands-Free Lock**, **Custom Hotkey Capture**, **Tab Voice Command Mode**, **Target Output Language Auto-Translation**, **15 Regional Accent Profiles**, **18-D On-Device Speaker Voiceprint Filter**, **Deterministic Engineering Unit Normalizer**, **Smart Per-App Auto-Enter Profiles**, **Transcript Inbox** (`50–500` items), and **Clipboard History** (`40` items).
 
 ## 0.9.0
 
 ### Added
-- **Windows 10 / 11 Native Edition (.NET 8 WPF)**: Native Windows client packaged as a self-contained single-file `JadeBamboo.exe` with `WH_KEYBOARD_LL` global Push-to-Talk, `NAudio` 16kHz PCM capture, floating HUD, Settings center, DPAPI secret storage, and resident `whisper-server.exe` support.
+- **Windows 10 / 11 Native Edition (.NET 8 WPF)**: Native Windows client packaged as a self-contained single-file `Voice.exe` with `WH_KEYBOARD_LL` global Push-to-Talk, `NAudio` 16kHz PCM capture, floating HUD, Settings center, DPAPI secret storage, and resident `whisper-server.exe` support.
 - **Top 3 Benchmark Multilingual ASR Deck**:
   1. `#1` **Qwen3-ASR** (`qwen3-asr-flash`, Alibaba DashScope)
   2. `#2` **Local Offline Whisper Large v3 Turbo (Q5)** with Apple Silicon Metal Flash-Attention, 5-minute idle auto-sleep, and 1-click mirror downloads (**ModelScope / HF-Mirror / Hugging Face**)

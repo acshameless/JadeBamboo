@@ -57,7 +57,7 @@ public final class UpdateChecker: @unchecked Sendable {
         // 1. Primary: GitHub Releases JSON API (no version fingerprint in User-Agent; gated strictly on newer release tag)
         var req = URLRequest(url: Self.releasesAPIURL)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        req.setValue("JadeBamboo", forHTTPHeaderField: "User-Agent")
+        req.setValue("Voice", forHTTPHeaderField: "User-Agent")
 
         if let (data, response) = try? await session.data(for: req),
            let http = response as? HTTPURLResponse,
@@ -88,7 +88,7 @@ public final class UpdateChecker: @unchecked Sendable {
         // 2. Fallback: Follow /releases/latest HTML redirect (zero API rate limits!)
         var htmlReq = URLRequest(url: Self.releasesPageURL)
         htmlReq.httpMethod = "HEAD"
-        htmlReq.setValue("JadeBamboo", forHTTPHeaderField: "User-Agent")
+        htmlReq.setValue("Voice", forHTTPHeaderField: "User-Agent")
 
         if let (_, response) = try? await session.data(for: htmlReq),
            let finalURL = response.url {

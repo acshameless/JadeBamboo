@@ -236,7 +236,7 @@ public sealed class GlobalHotkeyHook : IDisposable
         if (_hookId == IntPtr.Zero)
         {
             LastHookError = Marshal.GetLastWin32Error();
-            Trace.WriteLine($"JadeBamboo: SetWindowsHookEx(WH_KEYBOARD_LL) failed with Win32 error {LastHookError}.");
+            Trace.WriteLine($"Voice: SetWindowsHookEx(WH_KEYBOARD_LL) failed with Win32 error {LastHookError}.");
             return false;
         }
         LastHookError = 0;
@@ -300,7 +300,7 @@ public sealed class GlobalHotkeyHook : IDisposable
                 }
                 catch (Exception ex)
                 {
-                    Trace.WriteLine($"JadeBamboo: Hotkey handler exception ({action}): {ex.Message}");
+                    Trace.WriteLine($"Voice: Hotkey handler exception ({action}): {ex.Message}");
                 }
             }
         }

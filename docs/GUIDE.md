@@ -58,7 +58,7 @@ Voice 采用**全局事件监听 + 本机声学前端 + 多路线 ASR + 确定�
 ## 三、常用功能速查
 
 1. **首次授权（macOS）**：依次授予**辅助功能**、**麦克风**，以及（若使用 Apple Speech）**语音识别**权限。
-   - **自签名升级排查**：覆盖安装新版本后若热键无反应，请在「系统设置 → 隐私与安全性 → 辅助功能」中删掉（`-`）再重新添加 `JadeBamboo`，或在终端运行：
+   - **自签名升级排查**：覆盖安装新版本后若热键无反应，请在「系统设置 → 隐私与安全性 → 辅助功能」中删掉（`-`）再重新添加 `Voice`，或在终端运行：
      ```bash
      tccutil reset Accessibility com.voiceinput.app
      ```
@@ -72,9 +72,9 @@ Voice 采用**全局事件监听 + 本机声学前端 + 多路线 ASR + 确定�
 
 ```bash
 # macOS (Swift 5.9+)
-make build      # 编译并签名 build/JadeBamboo.app（含多语 .lproj 与 THIRD_PARTY_NOTICES.md）
+make build      # 编译并签名 build/Voice.app（含多语 .lproj 与 THIRD_PARTY_NOTICES.md）
 make test       # 运行 XCTest 单元测试
-make install    # 原子替换安装至 /Applications/JadeBamboo.app
+make install    # 原子替换安装至 /Applications/Voice.app
 make uninstall  # 卸载应用（bash uninstall.sh --purge 同时清空数据）
 
 # Windows (.NET 8 SDK)
