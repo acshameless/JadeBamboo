@@ -211,116 +211,229 @@
     }
     .btn-secondary:hover { background: rgba(229, 200, 129, 0.16); transform: translateY(-1px); }
 
+    /* Unified Grand Capsule Hero Stage */
     .hero-stage {
-      max-width: 900px; margin: 0 auto;
-      border: 1px solid rgba(229, 200, 129, 0.34); border-radius: 10px;
-      overflow: hidden; background: var(--emerald-deep);
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.48);
+      position: relative;
+      max-width: 980px; margin: 0 auto;
+      border-radius: 44px;
+      border: 1.5px solid rgba(229, 200, 129, 0.56);
+      background:
+        radial-gradient(46% 62% at 50% 45%, rgba(25, 102, 84, 0.54) 0%, rgba(11, 49, 40, 0.24) 55%, rgba(5, 25, 20, 0) 100%),
+        linear-gradient(180deg, #0D3A30 0%, #092B23 55%, #061E18 100%);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(246, 232, 188, 0.28),
+        inset 0 -1px 0 rgba(229, 200, 129, 0.16);
+      overflow: hidden;
+      padding: 28px 34px 22px;
     }
-    .hero-art-wrap {
-      position: relative; width: 100%; aspect-ratio: 2 / 1;
-      background: #0C342B; overflow: hidden;
+    .hero-stage::before {
+      content: "";
+      position: absolute; inset: 10px;
+      border-radius: 35px;
+      border: 1px solid rgba(229, 200, 129, 0.22);
+      pointer-events: none; z-index: 1;
     }
-    .hero-bg-picture, .hero-bg-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-stage.is-recording {
+      border-color: rgba(229, 200, 129, 0.85);
+      box-shadow:
+        0 30px 84px rgba(0, 0, 0, 0.56),
+        0 0 38px rgba(56, 201, 126, 0.14),
+        inset 0 1px 0 rgba(255, 245, 212, 0.42);
+    }
 
-    .hero-pillars {
-      position: absolute; inset: 0;
+    .hero-fx-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    .hero-corner-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 2; opacity: 0.72;
+    }
+
+    .hero-capsule-grid {
+      position: relative; z-index: 3;
+      display: grid;
+      grid-template-columns: minmax(195px, 1fr) minmax(280px, 370px) minmax(195px, 1fr);
+      align-items: center;
+      gap: 10px;
+      min-height: 336px;
+    }
+
+    /* Left & Right Logical Capability Columns */
+    .hero-col {
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .hero-col.left { align-items: flex-end; text-align: right; padding-right: 8px; }
+    .hero-col.right { align-items: flex-start; text-align: left; padding-left: 8px; }
+
+    .hero-col-hdr {
+      font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.2em;
+      color: rgba(235, 210, 148, 0.74);
+      padding: 0 10px 4px;
+      border-bottom: 1px solid rgba(229, 200, 129, 0.22);
+      margin-bottom: 2px;
+    }
+
+    .hero-item {
+      position: relative;
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .hero-col.left .hero-item { flex-direction: row; text-align: right; }
+    .hero-col.right .hero-item { flex-direction: row-reverse; text-align: left; }
+
+    .hero-item:hover, .hero-item.lit {
+      background: rgba(229, 200, 129, 0.10);
+      border-color: rgba(229, 200, 129, 0.36);
+    }
+    .hero-item.lit {
+      background: rgba(56, 201, 126, 0.12);
+      border-color: rgba(229, 200, 129, 0.56);
+    }
+    .hero-item-text { display: flex; flex-direction: column; gap: 1px; }
+    .hero-item-title {
+      font-family: var(--font-display);
+      font-size: 1.18rem; font-weight: 600; letter-spacing: 0.1em; line-height: 1.2;
+      color: rgba(248, 240, 218, 0.94);
+      transition: color 180ms var(--ease);
+    }
+    .hero-item.lit .hero-item-title {
+      color: #FFFDF7;
+      text-shadow: 0 0 12px rgba(229, 200, 129, 0.72);
+    }
+    .hero-item-sub {
+      font-size: 0.8125rem; line-height: 1.3;
+      color: rgba(235, 224, 198, 0.66);
+      transition: color 180ms var(--ease);
+    }
+    .hero-item:hover .hero-item-sub, .hero-item.lit .hero-item-sub {
+      color: rgba(246, 238, 214, 0.92);
+    }
+
+    .hero-item-node {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(229, 200, 129, 0.52);
+      box-shadow: 0 0 0 3px rgba(229, 200, 129, 0.12);
+      transition: background-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .hero-item:hover .hero-item-node, .hero-item.lit .hero-item-node {
+      background: #6BF0A7;
+      box-shadow: 0 0 10px rgba(107, 240, 167, 0.85), 0 0 0 4px rgba(56, 201, 126, 0.22);
+      transform: scale(1.22);
+    }
+
+    /* Center Acoustic Core: 5 Embossed Golden Bamboo Pillars */
+    .hero-center-core {
+      position: relative;
+      height: 290px;
       display: flex; align-items: center; justify-content: center;
-      gap: clamp(5px, 1.35vw, 15px);
-      pointer-events: none; z-index: 2;
+      pointer-events: none;
+    }
+    .hero-pillars {
+      position: relative; z-index: 3;
+      display: flex; align-items: center; justify-content: center;
+      gap: clamp(9px, 1.35vw, 15px);
+      height: 224px;
     }
     .hero-pillars picture {
       height: var(--h); display: flex; align-items: center;
     }
-    .hero-pillars picture:nth-child(1), .hero-pillars picture:nth-child(5) { --h: 19.5%; }
-    .hero-pillars picture:nth-child(2), .hero-pillars picture:nth-child(4) { --h: 32%; }
-    .hero-pillars picture:nth-child(3) { --h: 44.5%; }
+    .hero-pillars picture:nth-child(1), .hero-pillars picture:nth-child(5) { --h: 48%; }
+    .hero-pillars picture:nth-child(2), .hero-pillars picture:nth-child(4) { --h: 72%; }
+    .hero-pillars picture:nth-child(3) { --h: 96%; }
     .hero-pillar {
       height: 100%; width: auto;
       object-fit: contain; display: block;
-      filter: drop-shadow(0 6px 14px rgba(2, 16, 12, 0.62));
+      filter: drop-shadow(0 8px 18px rgba(2, 16, 12, 0.65));
       transform-origin: center center;
-      transition: transform 95ms linear, filter 180ms var(--ease);
-      will-change: transform;
+      will-change: transform, filter;
     }
     .hero-pillar.active-glow {
-      filter: drop-shadow(0 0 14px rgba(229, 200, 129, 0.72)) drop-shadow(0 6px 14px rgba(2, 16, 12, 0.55));
+      filter: drop-shadow(0 0 18px rgba(229, 200, 129, 0.82)) drop-shadow(0 8px 18px rgba(2, 16, 12, 0.58));
     }
 
-    .hero-inscr-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 3;
-    }
-    .vein-path {
-      fill: none; stroke: #DFBA72; stroke-opacity: 0.42; stroke-width: 1.35;
-      transition: stroke-opacity 200ms var(--ease), stroke-width 200ms var(--ease);
-    }
-    .vein-path.lit { stroke: #FFF6DC; stroke-opacity: 0.92; stroke-width: 2; }
-    .vein-node { fill: #E5C881; opacity: 0.72; transition: opacity 200ms var(--ease); }
-    .vein-node.lit { fill: #FFFDF4; opacity: 1; }
-    .inscr-head {
-      font-family: var(--font-sans); font-size: 16px; font-weight: 600;
-      letter-spacing: 0.24em; fill: rgba(236, 212, 152, 0.74);
-    }
-    .inscr-label {
-      font-family: var(--font-display); font-size: 24px; font-weight: 600;
-      letter-spacing: 0.16em; fill: rgba(246, 236, 206, 0.92);
-      transition: fill 200ms var(--ease);
-    }
-    .inscr-label.lit { fill: #FFFDF7; filter: drop-shadow(0 0 10px rgba(229, 200, 129, 0.95)); }
-
-    .hero-controls {
+    /* Integrated Bottom Control Dock (Fused inside the Grand Capsule) */
+    .hero-integrated-dock {
+      position: relative; z-index: 4;
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(229, 200, 129, 0.18);
       display: flex; align-items: center; justify-content: center; gap: 18px;
-      padding: 15px 22px; border-top: 1px solid var(--line-dark);
-      background: rgba(6, 29, 24, 0.96); flex-wrap: wrap;
+      flex-wrap: wrap;
     }
-    .capsule {
-      height: 46px; border-radius: 23px;
-      background: linear-gradient(180deg, #11453B 0%, #0A2C24 100%);
-      border: 1.2px solid rgba(229, 200, 129, 0.76);
-      display: inline-grid; grid-template-columns: 112px 1px 112px 1px 104px;
-      align-items: center; padding: 0 4px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    .dock-live-pill {
+      display: inline-flex; align-items: center; gap: 12px;
+      height: 44px; padding: 0 20px; border-radius: 999px;
+      background: rgba(5, 24, 19, 0.62);
+      border: 1px solid rgba(229, 200, 129, 0.34);
     }
-    .cap-left {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      font-size: 0.8125rem; font-weight: 600; color: var(--gold-bright); white-space: nowrap;
+    .dock-beacon-wrap {
+      position: relative; width: 12px; height: 12px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dock-beacon-ring {
+      position: absolute; inset: -4px; border-radius: 50%;
+      border: 1.5px solid var(--status-green); opacity: 0.7;
+      animation: beaconWave 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .dock-beacon-ring.rec { border-color: var(--status-red); animation-duration: 1.05s; }
+    .dock-beacon-ring.ref { border-color: var(--gold-bright); animation-duration: 1.2s; }
+    .dock-beacon-ring.done { border-color: var(--status-green); animation-duration: 1.8s; }
+    @keyframes beaconWave {
+      0% { transform: scale(0.75); opacity: 0.85; }
+      100% { transform: scale(2.15); opacity: 0; }
     }
     .cap-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); flex-shrink: 0;
+      position: relative; z-index: 1;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--status-green);
+      box-shadow: 0 0 11px rgba(56, 201, 126, 0.92);
+      transition: background-color 180ms var(--ease), box-shadow 180ms var(--ease);
     }
-    .cap-dot.rec { background: var(--status-red); box-shadow: 0 0 10px var(--status-red); animation: pulse 1s ease-in-out infinite; }
-    .cap-dot.ref { background: var(--gold-bright); box-shadow: 0 0 10px var(--gold-bright); animation: pulse 0.9s ease-in-out infinite; }
-    .cap-dot.done { background: var(--status-green); box-shadow: 0 0 10px var(--status-green); }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
-    .cap-div { width: 1px; height: 20px; background: rgba(229, 200, 129, 0.32); }
-    .cap-wave {
-      height: 32px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 8px;
+    .cap-dot.rec { background: var(--status-red); box-shadow: 0 0 12px rgba(240, 82, 82, 0.95); }
+    .cap-dot.ref { background: var(--gold-bright); box-shadow: 0 0 12px rgba(229, 200, 129, 0.95); }
+    .cap-dot.done { background: var(--status-green); box-shadow: 0 0 14px rgba(56, 201, 126, 1); }
+
+    .dock-status-text {
+      font-size: 0.9rem; font-weight: 600; letter-spacing: 0.06em;
+      color: var(--gold-bright); white-space: nowrap; min-width: 76px; text-align: left;
     }
-    .cap-bar {
-      width: 8px; height: 26px; object-fit: contain; display: block;
-      transform-origin: center center;
-      filter: drop-shadow(0 0 4px rgba(229, 200, 129, 0.4));
-      will-change: transform, opacity;
-      transition: transform 85ms linear, opacity 180ms var(--ease);
+    .dock-sep {
+      width: 1px; height: 18px; background: rgba(229, 200, 129, 0.28);
     }
     .cap-time {
-      font-variant-numeric: tabular-nums; font-size: 0.84rem; font-weight: 600;
-      letter-spacing: 0.04em; color: var(--ivory-muted); text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem; font-weight: 600; letter-spacing: 0.05em;
+      color: var(--ivory); min-width: 68px; text-align: center;
     }
-    .cap-time.live { color: var(--ivory); }
+    .cap-time.live { color: #FFFDF5; }
     .cap-time.done { color: #7EE2A8; }
 
     .hold-btn {
-      height: 44px; padding: 0 26px; border-radius: 999px;
-      border: 1px solid var(--gold); background: rgba(198, 154, 75, 0.16);
-      color: var(--ivory); font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      height: 44px; padding: 0 28px; border-radius: 999px;
+      border: 1.25px solid var(--gold-bright);
+      background: linear-gradient(180deg, rgba(229, 200, 129, 0.22) 0%, rgba(198, 154, 75, 0.14) 100%);
+      color: #FFF9EB; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.08em; cursor: pointer;
       user-select: none; -webkit-user-select: none; touch-action: none;
-      transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 130ms var(--ease), box-shadow 180ms var(--ease);
     }
-    .hold-btn:hover { background: rgba(198, 154, 75, 0.28); }
-    .hold-btn.pressed { background: var(--gold); color: var(--emerald-deep); transform: scale(0.97); }
+    .hold-btn:hover {
+      background: rgba(229, 200, 129, 0.30);
+      box-shadow: 0 0 18px rgba(229, 200, 129, 0.28);
+    }
+    .hold-btn.pressed {
+      background: var(--gold-bright); color: var(--emerald-deep);
+      transform: scale(0.97);
+      box-shadow: 0 0 24px rgba(229, 200, 129, 0.55);
+    }
 
     /* Shared Light Parchment Sections */
     .section { padding: 84px 0; border-top: 1px solid var(--line-light); background: var(--parchment); }
@@ -692,6 +805,18 @@
     }
 
     @media (max-width: 880px) {
+      .hero-stage { border-radius: 30px; padding: 22px 20px 18px; }
+      .hero-stage::before { border-radius: 22px; inset: 8px; }
+      .hero-capsule-grid {
+        grid-template-columns: 1fr 1fr;
+        min-height: auto;
+        gap: 14px 12px;
+      }
+      .hero-center-core { grid-column: 1 / -1; order: -1; height: 220px; }
+      .hero-pillars { height: 176px; }
+      .hero-col.left, .hero-col.right { align-items: stretch; text-align: left; padding: 0; }
+      .hero-col.left .hero-item { flex-direction: row-reverse; justify-content: flex-end; text-align: left; }
+      .hero-col.right .hero-item { justify-content: flex-end; }
       .wuxing-orbit-stage { height: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
       .orbit-track-svg { display: none; }
       .orbit-center { position: relative; left: auto; top: auto; transform: none; width: 256px; height: 256px; margin-bottom: 10px; }
@@ -713,9 +838,15 @@
       .hero { padding: 78px 0 42px; }
       .cta-row { flex-direction: column; align-items: center; }
       .btn-primary, .btn-secondary { width: 100%; max-width: 340px; }
-      .hero-inscr-svg { display: none; }
-      .hero-controls { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
-      .capsule { width: 100%; grid-template-columns: 1fr 1px 1fr 1px 1fr; }
+      .hero-stage { border-radius: 24px; padding: 18px 14px 16px; }
+      .hero-stage::before { border-radius: 17px; inset: 6px; }
+      .hero-capsule-grid { grid-template-columns: 1fr; gap: 10px; }
+      .hero-center-core { height: 196px; }
+      .hero-pillars { height: 158px; }
+      .hero-item { padding: 6px 10px; }
+      .hero-item-title { font-size: 1.05rem; }
+      .hero-integrated-dock { flex-direction: column; align-items: stretch; gap: 10px; }
+      .dock-live-pill { justify-content: center; }
       .hold-btn { width: 100%; }
       .section { padding: 56px 0; }
       .roots-deck { grid-template-columns: 1fr; gap: 12px; }
@@ -735,7 +866,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .orbit-ring-art, .ward-art-img, .ward-outer-compass, .taimiao-r1, .taimiao-r2, .cap-dot { animation: none; }
+      .orbit-ring-art, .ward-art-img, .ward-outer-compass, .taimiao-r1, .taimiao-r2, .cap-dot, .dock-beacon-ring { animation: none; }
     }
   </style>
 </head>
@@ -791,69 +922,93 @@
           <a class="btn-secondary" href="https://github.com/acshameless/voice/releases/latest/download/Voice-Windows-x64.zip" target="_blank" rel="noopener" data-i18n="btn_win">下载 Windows 版 (.zip)</a>
         </div>
 
-        <div class="hero-stage">
-          <div class="hero-art-wrap">
-            <picture class="hero-bg-picture">
-              <source srcset="assets/hero-bamboo-stage.webp?v=2" type="image/webp">
-              <img class="hero-bg-img" src="assets/hero-bamboo-stage.jpg?v=1" width="1344" height="672" fetchpriority="high" decoding="async" alt="传音符箓青竹叶环与五柱竹节声波法阵">
-            </picture>
+        <div class="hero-stage" id="heroStage">
+          <canvas class="hero-fx-canvas" id="heroFxCanvas" aria-hidden="true"></canvas>
 
-            <div class="hero-pillars" id="heroPillars" aria-hidden="true">
-              <picture><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture>
-              <picture><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture>
-              <picture><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
-              <picture><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-              <picture><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
+          <div class="hero-capsule-grid">
+            <div class="hero-col left">
+              <div class="hero-col-hdr" data-i18n="inscr_l_hdr">御音四诀</div>
+              <button type="button" class="hero-item" id="inscrL0" data-side="l" data-idx="0">
+                <span class="hero-item-text">
+                  <span class="hero-item-title" data-i18n="art_0_t">按住传音</span>
+                  <span class="hero-item-sub" data-i18n="art_0_s">长按说话 · 松手落字</span>
+                </span>
+                <span class="hero-item-node" id="nodeL0" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="hero-item" id="inscrL1" data-side="l" data-idx="1">
+                <span class="hero-item-text">
+                  <span class="hero-item-title" data-i18n="art_1_t">双击连录</span>
+                  <span class="hero-item-sub" data-i18n="art_1_s">免按连说 · 最长五分</span>
+                </span>
+                <span class="hero-item-node" id="nodeL1" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="hero-item" id="inscrL2" data-side="l" data-idx="2">
+                <span class="hero-item-text">
+                  <span class="hero-item-title" data-i18n="art_2_t">选中改写</span>
+                  <span class="hero-item-sub" data-i18n="art_2_s">划词按 Tab · 开口精修</span>
+                </span>
+                <span class="hero-item-node" id="nodeL2" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="hero-item" id="inscrL3" data-side="l" data-idx="3">
+                <span class="hero-item-text">
+                  <span class="hero-item-title" data-i18n="art_3_t">五语转译</span>
+                  <span class="hero-item-sub" data-i18n="art_3_s">五语混识 · 直译落字</span>
+                </span>
+                <span class="hero-item-node" id="nodeL3" aria-hidden="true"></span>
+              </button>
             </div>
 
-            <svg class="hero-inscr-svg" viewBox="0 0 1344 672" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path id="veinL0" class="vein-path" d="M 454 336 C 412 336, 368 218, 294 218"/>
-              <path id="veinL1" class="vein-path" d="M 454 336 C 402 336, 368 296, 294 296"/>
-              <path id="veinL2" class="vein-path" d="M 454 336 C 402 336, 368 374, 294 374"/>
-              <path id="veinL3" class="vein-path" d="M 454 336 C 412 336, 368 452, 294 452"/>
-              <circle id="nodeL0" class="vein-node" cx="294" cy="218" r="3.5"/>
-              <circle id="nodeL1" class="vein-node" cx="294" cy="296" r="3.5"/>
-              <circle id="nodeL2" class="vein-node" cx="294" cy="374" r="3.5"/>
-              <circle id="nodeL3" class="vein-node" cx="294" cy="452" r="3.5"/>
+            <div class="hero-center-core" id="heroCenterCore" aria-hidden="true">
+              <div class="hero-pillars" id="heroPillars">
+                <picture><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture>
+                <picture><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture>
+                <picture><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                <picture><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
+                <picture><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
+              </div>
+            </div>
 
-              <path id="veinR0" class="vein-path" d="M 890 336 C 932 336, 976 218, 1050 218"/>
-              <path id="veinR1" class="vein-path" d="M 890 336 C 942 336, 976 296, 1050 296"/>
-              <path id="veinR2" class="vein-path" d="M 890 336 C 942 336, 976 374, 1050 374"/>
-              <path id="veinR3" class="vein-path" d="M 890 336 C 932 336, 976 452, 1050 452"/>
-              <circle id="nodeR0" class="vein-node" cx="1050" cy="218" r="3.5"/>
-              <circle id="nodeR1" class="vein-node" cx="1050" cy="296" r="3.5"/>
-              <circle id="nodeR2" class="vein-node" cx="1050" cy="374" r="3.5"/>
-              <circle id="nodeR3" class="vein-node" cx="1050" cy="452" r="3.5"/>
-
-              <text x="276" y="164" text-anchor="end" class="inscr-head" data-i18n="inscr_l_hdr">法诀 · 传音</text>
-              <text id="inscrL0" x="276" y="226" text-anchor="end" class="inscr-label" data-i18n="sk_listen">传音法阵</text>
-              <text id="inscrL1" x="276" y="304" text-anchor="end" class="inscr-label" data-i18n="sk_decode">凝声成字</text>
-              <text id="inscrL2" x="276" y="382" text-anchor="end" class="inscr-label" data-i18n="sk_polish">神识润色</text>
-              <text id="inscrL3" x="276" y="460" text-anchor="end" class="inscr-label" data-i18n="sk_edit">灵识改写</text>
-
-              <text x="1068" y="164" text-anchor="start" class="inscr-head" data-i18n="inscr_r_hdr">灵态 · 落字</text>
-              <text id="inscrR0" x="1068" y="226" text-anchor="start" class="inscr-label" data-i18n="inscr_r1">念起即应</text>
-              <text id="inscrR1" x="1068" y="304" text-anchor="start" class="inscr-label" data-i18n="inscr_r2">瞬息落字</text>
-              <text id="inscrR2" x="1068" y="382" text-anchor="start" class="inscr-label" data-i18n="inscr_r3">禁制护持</text>
-              <text id="inscrR3" x="1068" y="460" text-anchor="start" class="inscr-label" data-i18n="inscr_r4">寸息不泄</text>
-            </svg>
+            <div class="hero-col right">
+              <div class="hero-col-hdr" data-i18n="inscr_r_hdr">流转四态</div>
+              <button type="button" class="hero-item" id="inscrR0" data-side="r" data-idx="0">
+                <span class="hero-item-text">
+                  <span class="hero-item-title" data-i18n="state_0_t">离线听音</span>
+                  <span class="hero-item-sub" data-i18n="state_0_s">千问本机 · 断网秒解</span>
+                </span>
+                <span class="hero-item-node" id="nodeR0" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="hero-item" id="inscrR1" data-side="r" data-idx="1">
+                <span class="hero-item-text">
+                  <span class="hero-item-title" data-i18n="state_1_t">神识润色</span>
+                  <span class="hero-item-sub" data-i18n="state_1_s">去废话 · 规整单位</span>
+                </span>
+                <span class="hero-item-node" id="nodeR1" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="hero-item" id="inscrR2" data-side="r" data-idx="2">
+                <span class="hero-item-text">
+                  <span class="hero-item-title" data-i18n="state_2_t">瞬息落字</span>
+                  <span class="hero-item-sub" data-i18n="state_2_s">焦点直插 · 切窗留笺</span>
+                </span>
+                <span class="hero-item-node" id="nodeR2" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="hero-item" id="inscrR3" data-side="r" data-idx="3">
+                <span class="hero-item-text">
+                  <span class="hero-item-title" data-i18n="state_3_t">禁制护持</span>
+                  <span class="hero-item-sub" data-i18n="state_3_s">密码拒录 · 寸息不泄</span>
+                </span>
+                <span class="hero-item-node" id="nodeR3" aria-hidden="true"></span>
+              </button>
+            </div>
           </div>
 
-          <div class="hero-controls">
-            <div class="capsule">
-              <div class="cap-left">
+          <div class="hero-integrated-dock">
+            <div class="dock-live-pill">
+              <span class="dock-beacon-wrap" aria-hidden="true">
+                <span class="dock-beacon-ring" id="capBeaconRing"></span>
                 <span class="cap-dot" id="capDot"></span>
-                <span id="capSkill">传音法阵</span>
-              </div>
-              <span class="cap-div" aria-hidden="true"></span>
-              <div class="cap-wave" id="capWave" aria-hidden="true">
-                <picture><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img class="cap-bar" src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture>
-                <picture><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img class="cap-bar" src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture>
-                <picture><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img class="cap-bar" src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
-                <picture><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img class="cap-bar" src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-                <picture><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img class="cap-bar" src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
-              </div>
-              <span class="cap-div" aria-hidden="true"></span>
+              </span>
+              <span class="dock-status-text" id="capSkill">声入感知</span>
+              <span class="dock-sep" aria-hidden="true"></span>
               <span class="cap-time" id="capTime">00:00.0</span>
             </div>
             <button type="button" class="hold-btn" id="holdBtn" data-i18n="hold_btn">御诀试音</button>
@@ -1125,9 +1280,17 @@
           hero_title: '青竹凝声，念起成章',
           hero_sub: '按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。',
           btn_mac: '下载 macOS 版 (.dmg)', btn_win: '下载 Windows 版 (.zip)',
-          inscr_l_hdr: '法诀 · 传音', sk_listen: '传音法阵', sk_decode: '凝声成字', sk_polish: '神识润色', sk_edit: '灵识改写',
-          inscr_r_hdr: '灵态 · 落字', inscr_r1: '念起即应', inscr_r2: '瞬息落字', inscr_r3: '禁制护持', inscr_r4: '寸息不泄',
-          hold_btn: '御诀试音', cap_idle: '传音法阵', cap_rec: '聆听中', cap_ref: '神识润色', cap_done: '落字成章',
+          inscr_l_hdr: '御音四诀',
+          art_0_t: '按住传音', art_0_s: '长按说话 · 松手落字',
+          art_1_t: '双击连录', art_1_s: '免按连说 · 最长五分',
+          art_2_t: '选中改写', art_2_s: '划词按 Tab · 开口精修',
+          art_3_t: '五语转译', art_3_s: '五语混识 · 直译落字',
+          inscr_r_hdr: '流转四态',
+          state_0_t: '离线听音', state_0_s: '千问本机 · 断网秒解',
+          state_1_t: '神识润色', state_1_s: '去废话 · 规整单位',
+          state_2_t: '瞬息落字', state_2_s: '焦点直插 · 切窗留笺',
+          state_3_t: '禁制护持', state_3_s: '密码拒录 · 寸息不泄',
+          hold_btn: '御诀试音', cap_idle: '声入感知', cap_rec: '传音聆听', cap_ref: '神识润色', cap_done: '落字成章',
           roots_title: '四脉灵根，器不在繁，贵在称手',
           roots_sub: '取意韩立木、火、水、土四灵根共养一树青竹：四脉灵根直贯四重核心法器，根深叶茂，收放自如。',
           rc_wood_t: '传音法阵', rc_wood_b: '离线为本 · 生机绵绵', rc_wood_d: '一键部署千问 Qwen3-ASR (MLX) 与三款离线 Metal Whisper Q5，断网可识五语混说与 22 种方言；亦通局域网算力机，未就绪无缝回退。',
@@ -1168,9 +1331,17 @@
           hero_title: 'Speak Naturally, Type Effortlessly',
           hero_sub: 'Hold a key to speak, release to type anywhere. Local-first, offline-capable push-to-talk voice input for macOS & Windows.',
           btn_mac: 'Download for macOS (.dmg)', btn_win: 'Download for Windows (.zip)',
-          inscr_l_hdr: 'ARTS · VOICE', sk_listen: 'Voice Array', sk_decode: 'Transcribe', sk_polish: 'AI Polish', sk_edit: 'Tab Rewrite',
-          inscr_r_hdr: 'FLOW · STATE', inscr_r1: 'Instant Start', inscr_r2: 'Swift Commit', inscr_r3: 'Ward Sealed', inscr_r4: 'Zero Leak',
-          hold_btn: 'Hold to Try', cap_idle: 'Voice Array', cap_rec: 'Listening', cap_ref: 'AI Polish', cap_done: 'Committed',
+          inscr_l_hdr: 'FOUR ARTS',
+          art_0_t: 'Hold to Speak', art_0_s: 'Press, speak, release to type',
+          art_1_t: 'Hands-Free', art_1_s: 'Double-tap · Up to 5 min',
+          art_2_t: 'Tab Rewrite', art_2_s: 'Select text + Tab to edit',
+          art_3_t: 'Auto Translate', art_3_s: '5 languages · Target output',
+          inscr_r_hdr: 'FOUR STATES',
+          state_0_t: 'Local ASR', state_0_s: 'Qwen3 MLX · Offline ready',
+          state_1_t: 'AI Polish', state_1_s: 'Clean speech · Tech units',
+          state_2_t: 'Swift Commit', state_2_s: 'Direct paste · Inbox backup',
+          state_3_t: 'Privacy Ward', state_3_s: 'Password guard · Zero leak',
+          hold_btn: 'Try Dictation', cap_idle: 'Listening', cap_rec: 'Dictating', cap_ref: 'AI Polish', cap_done: 'Committed',
           roots_title: 'Four Roots, Crafted for Daily Flow',
           roots_sub: 'Inspired by four elemental roots nourishing one spirit bamboo — unified local ASR, conservative polish, history inbox, and native craft.',
           rc_wood_t: 'Voice Array', rc_wood_b: 'Offline First · Zero Wait', rc_wood_d: 'One-click Qwen3-ASR (MLX) & 3 offline Metal Whisper Q5 models across 5 languages and 22 dialects, plus LAN GPU nodes with seamless fallback.',
@@ -1211,9 +1382,17 @@
           hero_title: '自然に話し、瞬時に入力',
           hero_sub: 'キーを押して話し、離すと即入力。オフライン優先・macOS & Windows 対応のプライベート音声入力。',
           btn_mac: 'macOS 版をダウンロード (.dmg)', btn_win: 'Windows 版をダウンロード (.zip)',
-          inscr_l_hdr: '法訣 · 伝音', sk_listen: '伝音法陣', sk_decode: '凝声成字', sk_polish: '神識潤色', sk_edit: '霊識改写',
-          inscr_r_hdr: '霊態 · 落字', inscr_r1: '念起即応', inscr_r2: '瞬息落字', inscr_r3: '禁制護持', inscr_r4: '寸息不泄',
-          hold_btn: '長押しで試音', cap_idle: '伝音法陣', cap_rec: '録音中', cap_ref: '神識潤色', cap_done: '入力完了',
+          inscr_l_hdr: '御音四訣',
+          art_0_t: '長押し入力', art_0_s: '押して話し · 離して確定',
+          art_1_t: '連続録音', art_1_s: '2回押し · 最大5分',
+          art_2_t: '選択改写', art_2_s: '選択 + Tab · 音声推敲',
+          art_3_t: '五語翻訳', art_3_s: '5言語混在 · 指定出力',
+          inscr_r_hdr: '流転四態',
+          state_0_t: 'オフライン認識', state_0_s: 'Qwen3 MLX · 端末完結',
+          state_1_t: '神識潤色', state_1_s: '無駄語除去 · 単位整形',
+          state_2_t: '瞬息落字', state_2_s: 'カーソル挿入 · 履歴退避',
+          state_3_t: '禁制護持', state_3_s: 'パスワード遮断 · 漏洩ゼロ',
+          hold_btn: '御訣試音', cap_idle: '声入感知', cap_rec: '伝音収録', cap_ref: '神識潤色', cap_done: '入力完了',
           roots_title: '四脈の霊根、簡潔にして自在',
           roots_sub: '4つのコア機構が1本の青竹を支え、オフライン認識から保守的補正・履歴管理まで一貫して機能します。',
           rc_wood_t: '伝音法陣', rc_wood_b: 'オフライン優先', rc_wood_d: 'Qwen3-ASR (MLX) と 3 種の Whisper Q5 をワンクリック導入。5言語混在と LAN ノードに対応し、自動フォールバック。',
@@ -1254,9 +1433,17 @@
           hero_title: '자연스럽게 말하고, 즉시 입력',
           hero_sub: '키를 누르고 말한 뒤 놓으면 즉시 입력됩니다. 오프라인 우선 macOS & Windows 프라이빗 음성 입력기.',
           btn_mac: 'macOS용 다운로드 (.dmg)', btn_win: 'Windows용 다운로드 (.zip)',
-          inscr_l_hdr: '법결 · 전음', sk_listen: '전음법진', sk_decode: '응성성자', sk_polish: '신식윤색', sk_edit: '영식개작',
-          inscr_r_hdr: '영태 · 낙자', inscr_r1: '염기즉응', inscr_r2: '순식낙자', inscr_r3: '금제호지', inscr_r4: '촌식불설',
-          hold_btn: '길게 눌러 음성 테스트', cap_idle: '전음법진', cap_rec: '녹음 중', cap_ref: '신식윤색', cap_done: '입력 완료',
+          inscr_l_hdr: '어음사결',
+          art_0_t: '눌러 말하기', art_0_s: '길게 말하고 · 놓으면 입력',
+          art_1_t: '연속 녹음', art_1_s: '두 번 탭 · 최대 5분',
+          art_2_t: '선택 개작', art_2_s: '드래그 + Tab · 음성 수정',
+          art_3_t: '5개국 번역', art_3_s: '혼용 인식 · 목표 언어 출력',
+          inscr_r_hdr: '유전사태',
+          state_0_t: '오프라인 인식', state_0_s: 'Qwen3 MLX · 기기 내 처리',
+          state_1_t: '신식 윤색', state_1_s: '군더더기 제거 · 단위 정규화',
+          state_2_t: '순식 낙자', state_2_s: '커서 입력 · 기록 자동 보관',
+          state_3_t: '금제 호지', state_3_s: '비밀번호 차단 · 유출 제로',
+          hold_btn: '어결 시음', cap_idle: '음성 감지', cap_rec: '전음 수록', cap_ref: '신식 윤색', cap_done: '입력 완료',
           roots_title: '네 갈래 영근, 간결하고 정확한 도구',
           roots_sub: '오프라인 인식, 보수적 교정, 이중 기록 보관, 네이티브 설계가 한 그루 청죽처럼 어우러집니다.',
           rc_wood_t: '전음법진', rc_wood_b: '오프라인 우선', rc_wood_d: 'Qwen3-ASR (MLX) 및 3종 로컬 Whisper Q5 원클릭 설치. 5개 국어 혼용과 LAN GPU 노드를 지원합니다.',
@@ -1297,9 +1484,17 @@
           hero_title: 'Parlez naturellement, écrivez sans effort',
           hero_sub: 'Maintenez une touche pour dicter, relâchez pour écrire partout. Dictée locale et privée pour macOS et Windows.',
           btn_mac: 'Télécharger pour macOS (.dmg)', btn_win: 'Télécharger pour Windows (.zip)',
-          inscr_l_hdr: 'ARTS · VOIX', sk_listen: 'Écoute', sk_decode: 'Transcrire', sk_polish: 'Affinage IA', sk_edit: 'Réécrire Tab',
-          inscr_r_hdr: 'FLUX · ÉTAT', inscr_r1: 'Instantané', inscr_r2: 'Collage sûr', inscr_r3: 'Bouclier', inscr_r4: 'Zéro fuite',
-          hold_btn: 'Maintenir pour tester', cap_idle: 'Écoute', cap_rec: 'Dictée…', cap_ref: 'Affinage IA', cap_done: 'Inséré',
+          inscr_l_hdr: 'QUATRE ARTS',
+          art_0_t: 'Maintenir', art_0_s: 'Parlez · Relâchez pour écrire',
+          art_1_t: 'Mains libres', art_1_s: 'Double-tap · Jusqu’à 5 min',
+          art_2_t: 'Réécrire Tab', art_2_s: 'Sélection + Tab à la voix',
+          art_3_t: 'Traduction', art_3_s: '5 langues · Sortie ciblée',
+          inscr_r_hdr: 'QUATRE ÉTATS',
+          state_0_t: 'ASR Local', state_0_s: 'Qwen3 MLX · Hors ligne',
+          state_1_t: 'Affinage IA', state_1_s: 'Tics retirés · Unités nettes',
+          state_2_t: 'Collage sûr', state_2_s: 'Curseur · Sauvegarde auto',
+          state_3_t: 'Bouclier', state_3_s: 'Mots de passe bloqués · Privé',
+          hold_btn: 'Essayer', cap_idle: 'À l’écoute', cap_rec: 'Dictée…', cap_ref: 'Affinage IA', cap_done: 'Inséré',
           roots_title: 'Quatre racines, un outil maîtrisé',
           roots_sub: 'ASR hors-ligne, affinage conservateur, historique complet et architecture native unis en un seul instrument.',
           rc_wood_t: 'Moteur vocal', rc_wood_b: 'Local d’abord', rc_wood_d: 'Installation en un clic de Qwen3-ASR (MLX) et 3 modèles Whisper Q5 en 5 langues, plus nœuds GPU LAN avec bascule fluide.',
@@ -1341,11 +1536,14 @@
       const langSelect = document.getElementById('langSelect');
       const mobileMenuBtn = document.getElementById('mobileMenuBtn');
       const mobileDrawer = document.getElementById('mobileDrawer');
+      const heroStage = document.getElementById('heroStage');
+      const heroCenterCore = document.getElementById('heroCenterCore');
+      const heroFxCanvas = document.getElementById('heroFxCanvas');
       const holdBtn = document.getElementById('holdBtn');
       const capDot = document.getElementById('capDot');
+      const capBeaconRing = document.getElementById('capBeaconRing');
       const capSkill = document.getElementById('capSkill');
       const capTime = document.getElementById('capTime');
-      const capBars = Array.from(document.querySelectorAll('#capWave .cap-bar'));
       const heroPillars = Array.from(document.querySelectorAll('#heroPillars .hero-pillar'));
       const orbitBars = Array.from(document.querySelectorAll('#orbitEq .orbit-bar'));
       const orbitBead = document.getElementById('orbitBead');
@@ -1362,13 +1560,11 @@
       const copyBtn = document.getElementById('copyBtn');
 
       const inscrL = [0, 1, 2, 3].map((i) => ({
-        txt: document.getElementById('inscrL' + i),
-        vein: document.getElementById('veinL' + i),
+        el: document.getElementById('inscrL' + i),
         node: document.getElementById('nodeL' + i)
       }));
       const inscrR = [0, 1, 2, 3].map((i) => ({
-        txt: document.getElementById('inscrR' + i),
-        vein: document.getElementById('veinR' + i),
+        el: document.getElementById('inscrR' + i),
         node: document.getElementById('nodeR' + i)
       }));
 
@@ -1570,12 +1766,329 @@
         }
       });
 
-      // Hero Hold-to-Dictate Live Continuous Animation & Timer
-      const weights = [0.56, 0.80, 1.0, 0.80, 0.56];
+      // Unified Grand Capsule: Live Voice Input Simulation + Acoustic Voiceprints + Falling Bamboo Leaves
+      const weights = [0.64, 0.86, 1.0, 0.86, 0.64];
       let holding = false;
+      let autoDemoRunning = false;
       let holdStart = 0;
       let finishTimers = [];
       let rafId = null;
+      let lastFrameTime = performance.now();
+      let litL = -1;
+      let litR = -1;
+      let hoverL = -1;
+      let hoverR = -1;
+
+      const fxCtx = heroFxCanvas ? heroFxCanvas.getContext('2d') : null;
+      let fxW = 0, fxH = 0, fxDpr = 1;
+      let coreCenter = { x: 0, y: 0, r: 108 };
+      let nodeAnchorsL = [];
+      let nodeAnchorsR = [];
+
+      const soundRipples = [];
+      const fallingLeaves = [];
+      let lastRippleTime = 0;
+      let lastLeafSpawn = 0;
+
+      // Botanical slender arched bamboo branches framing upper-left & upper-right arcs (stationary gentle sway, NEVER rotating)
+      const bambooBranches = [
+        { side: -1, anchorAngleDeg: -146, sweepDeg: 46, radiusScale: 1.18, nodes: 4 },
+        { side:  1, anchorAngleDeg:  -34, sweepDeg: -46, radiusScale: 1.18, nodes: 4 }
+      ];
+
+      function measureHeroGeometry() {
+        if (!heroStage || !heroFxCanvas || !heroCenterCore) return;
+        const stageRect = heroStage.getBoundingClientRect();
+        fxW = Math.max(1, Math.round(stageRect.width));
+        fxH = Math.max(1, Math.round(stageRect.height));
+        fxDpr = Math.min(window.devicePixelRatio || 1, 2);
+        heroFxCanvas.width = Math.round(fxW * fxDpr);
+        heroFxCanvas.height = Math.round(fxH * fxDpr);
+
+        const coreRect = heroCenterCore.getBoundingClientRect();
+        coreCenter = {
+          x: coreRect.left - stageRect.left + coreRect.width / 2,
+          y: coreRect.top - stageRect.top + coreRect.height / 2,
+          r: Math.min(coreRect.width, coreRect.height) * 0.42
+        };
+
+        nodeAnchorsL = inscrL.map((item) => {
+          if (!item.node) return null;
+          const r = item.node.getBoundingClientRect();
+          return { x: r.left - stageRect.left + r.width / 2, y: r.top - stageRect.top + r.height / 2 };
+        });
+        nodeAnchorsR = inscrR.map((item) => {
+          if (!item.node) return null;
+          const r = item.node.getBoundingClientRect();
+          return { x: r.left - stageRect.left + r.width / 2, y: r.top - stageRect.top + r.height / 2 };
+        });
+      }
+
+      function spawnSoundRipple(boost) {
+        if (!fxW) return;
+        soundRipples.push({
+          r: coreCenter.r * 0.72,
+          maxR: coreCenter.r * (boost ? 2.15 : 1.75),
+          alpha: boost ? 0.52 : 0.30,
+          speed: boost ? 96 : 62,
+          isGreen: demoPhase === 'idle' || demoPhase === 'done'
+        });
+        if (soundRipples.length > 10) soundRipples.shift();
+      }
+
+      function spawnFallingLeaf(boost, initialYRatio) {
+        if (!fxW || fallingLeaves.length >= 18) return;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const spread = coreCenter.r * (0.55 + Math.random() * 1.15);
+        const startX = coreCenter.x + side * spread;
+        const startY = initialYRatio != null
+          ? coreCenter.y - coreCenter.r * 0.95 + initialYRatio * (coreCenter.r * 2.0)
+          : coreCenter.y - coreCenter.r * (0.72 + Math.random() * 0.42);
+        const isGold = Math.random() < 0.42;
+        fallingLeaves.push({
+          x: startX,
+          y: startY,
+          vx: side * (5 + Math.random() * 12) + (Math.random() - 0.5) * 10,
+          vy: (boost ? 28 : 19) + Math.random() * 16,
+          len: 17 + Math.random() * 12,
+          wid: 3.2 + Math.random() * 1.8,
+          rot: (Math.random() - 0.5) * Math.PI,
+          vRot: (Math.random() - 0.5) * 1.05,
+          swayPhase: Math.random() * Math.PI * 2,
+          swayFreq: 1.4 + Math.random() * 1.2,
+          swayAmp: 14 + Math.random() * 18,
+          flutterPhase: Math.random() * Math.PI * 2,
+          isGold,
+          age: initialYRatio != null ? initialYRatio * 2.2 : 0,
+          maxAge: 4.2 + Math.random() * 2.4
+        });
+      }
+
+      function drawBambooLeaf(ctx, x, y, len, wid, angle, scaleY, isGold, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.scale(1, Math.max(0.24, Math.abs(scaleY)));
+        ctx.globalAlpha = alpha;
+
+        // Slender botanical Chinese bamboo leaf silhouette (tapered tip, subtle curved arch)
+        const grad = ctx.createLinearGradient(0, 0, len, 0);
+        if (isGold) {
+          grad.addColorStop(0, '#9A7430');
+          grad.addColorStop(0.45, '#DFBC70');
+          grad.addColorStop(1, '#F8EBC3');
+        } else {
+          grad.addColorStop(0, '#1B6B52');
+          grad.addColorStop(0.48, '#46A47E');
+          grad.addColorStop(1, '#8ED9B4');
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(len * 0.28, -wid * 1.15, len * 0.72, -wid * 0.55, len, -wid * 0.12);
+        ctx.bezierCurveTo(len * 0.70, wid * 0.65, len * 0.28, wid * 0.95, 0, 0);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Delicate golden midrib vein
+        ctx.beginPath();
+        ctx.moveTo(len * 0.06, 0);
+        ctx.quadraticCurveTo(len * 0.52, -wid * 0.08, len * 0.92, -wid * 0.10);
+        ctx.strokeStyle = isGold ? 'rgba(255, 250, 228, 0.55)' : 'rgba(229, 200, 129, 0.44)';
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawStationaryBambooSprigs(ctx, now, energy) {
+        const cx = coreCenter.x;
+        const cy = coreCenter.y;
+        const r = coreCenter.r;
+        const wind = reducedMotion ? 0 : Math.sin(now / 1350) * (0.022 + energy * 0.036);
+
+        for (let b = 0; b < bambooBranches.length; b++) {
+          const br = bambooBranches[b];
+          const a0 = (br.anchorAngleDeg * Math.PI) / 180;
+          const a1 = ((br.anchorAngleDeg + br.sweepDeg) * Math.PI) / 180;
+          const rad = r * br.radiusScale;
+          const sway = wind * (b === 0 ? 1 : -1.1);
+
+          // Graceful arched bamboo twig following the upper halo (stationary, gently swaying in the acoustic breeze)
+          const pts = [];
+          const segs = 14;
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const ang = a0 + (a1 - a0) * t + sway * t;
+            const rr = rad * (1.06 - t * 0.05);
+            pts.push({ x: cx + Math.cos(ang) * rr, y: cy + Math.sin(ang) * rr, ang });
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.strokeStyle = 'rgba(130, 198, 162, 0.48)';
+          ctx.lineWidth = 1.45;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Natural 2-3 blade botanical bamboo leaf clusters springing forward along the branch
+          for (let n = 0; n < br.nodes; n++) {
+            const idx = Math.min(segs - 1, Math.round(((n + 0.55) / br.nodes) * segs));
+            const p = pts[idx];
+            const pNext = pts[Math.min(segs, idx + 1)];
+            const dir = Math.atan2(pNext.y - p.y, pNext.x - p.x);
+            const scale = r / 112;
+            const breeze = reducedMotion ? 0 : Math.sin(now / 900 + n * 1.1 + b) * (0.045 + energy * 0.05);
+
+            // Outer long blade
+            drawBambooLeaf(ctx, p.x, p.y, (30 - n * 2.2) * scale, 4.1 * scale, dir - br.side * 0.36 + breeze, 0.96, n === 1, 0.86);
+            // Center graceful blade
+            drawBambooLeaf(ctx, p.x, p.y, (26 - n * 1.8) * scale, 3.6 * scale, dir + br.side * 0.16 + breeze * 0.8, 0.92, n === 2, 0.78);
+            // Small accent gold/jade bud blade
+            drawBambooLeaf(ctx, p.x, p.y, (19 - n * 1.2) * scale, 3.0 * scale, dir - br.side * 0.78 + breeze * 1.2, 0.88, n % 2 === 0, 0.72);
+          }
+        }
+      }
+
+      function drawHeroScene(now, dt, energy, barValues) {
+        if (!fxCtx || !fxW || !fxH) return;
+        fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+        fxCtx.clearRect(0, 0, fxW, fxH);
+
+        const cx = coreCenter.x;
+        const cy = coreCenter.y;
+        const r = coreCenter.r;
+        const activeL = hoverL >= 0 ? hoverL : litL;
+        const activeR = hoverR >= 0 ? hoverR : litR;
+
+        // 1. Connecting acoustic veins on desktop (>= 880px where left/right columns flank center)
+        if (fxW >= 780) {
+          const leftEntryX = cx - r * 1.18;
+          const rightEntryX = cx + r * 1.18;
+
+          nodeAnchorsL.forEach((pt, idx) => {
+            if (!pt) return;
+            const isLit = idx === activeL;
+            fxCtx.beginPath();
+            fxCtx.moveTo(leftEntryX, cy);
+            const midX = (leftEntryX + pt.x) * 0.5;
+            fxCtx.bezierCurveTo(midX + 18, cy, midX - 8, pt.y, pt.x, pt.y);
+            fxCtx.strokeStyle = isLit ? 'rgba(126, 236, 174, 0.88)' : 'rgba(223, 186, 114, 0.28)';
+            fxCtx.lineWidth = isLit ? 1.85 : 1.05;
+            fxCtx.stroke();
+          });
+
+          nodeAnchorsR.forEach((pt, idx) => {
+            if (!pt) return;
+            const isLit = idx === activeR;
+            fxCtx.beginPath();
+            fxCtx.moveTo(rightEntryX, cy);
+            const midX = (rightEntryX + pt.x) * 0.5;
+            fxCtx.bezierCurveTo(midX - 18, cy, midX + 8, pt.y, pt.x, pt.y);
+            fxCtx.strokeStyle = isLit ? 'rgba(245, 224, 162, 0.90)' : 'rgba(223, 186, 114, 0.28)';
+            fxCtx.lineWidth = isLit ? 1.85 : 1.05;
+            fxCtx.stroke();
+          });
+        }
+
+        // 2. Soft living emerald-gold center resonance glow behind the 5 bamboo pillars
+        const glowRadius = r * (1.28 + energy * 0.28);
+        const aura = fxCtx.createRadialGradient(cx, cy, r * 0.12, cx, cy, glowRadius);
+        const isLiveGreen = demoPhase === 'idle' || demoPhase === 'done';
+        if (demoPhase === 'rec') {
+          aura.addColorStop(0, `rgba(229, 200, 129, ${(0.18 + energy * 0.16).toFixed(3)})`);
+          aura.addColorStop(0.55, `rgba(56, 201, 126, ${(0.08 + energy * 0.08).toFixed(3)})`);
+        } else {
+          aura.addColorStop(0, `rgba(56, 201, 126, ${(0.13 + energy * 0.14).toFixed(3)})`);
+          aura.addColorStop(0.52, `rgba(229, 200, 129, ${(0.07 + energy * 0.08).toFixed(3)})`);
+        }
+        aura.addColorStop(1, 'rgba(6, 29, 24, 0)');
+        fxCtx.fillStyle = aura;
+        fxCtx.beginPath();
+        fxCtx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
+        fxCtx.fill();
+
+        // 3. Acoustic Voiceprint Harmonic Contours (声纹双环 — responds live to voice energy, NO circular rotation)
+        const ringConfigs = [
+          { baseR: r * 0.94, amp: 5.5 + energy * 11, freq1: 5, freq2: 9, speed: 0.0028, stroke: isLiveGreen ? 'rgba(104, 224, 164, 0.44)' : 'rgba(235, 208, 142, 0.56)', width: 1.35 },
+          { baseR: r * 1.12, amp: 3.2 + energy * 7.5, freq1: 7, freq2: 12, speed: -0.0021, stroke: 'rgba(229, 200, 129, 0.30)', width: 1.0 }
+        ];
+        for (let rc = 0; rc < ringConfigs.length; rc++) {
+          const cfg = ringConfigs[rc];
+          const steps = 96;
+          fxCtx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const theta = (i / steps) * Math.PI * 2;
+            const bandIdx = Math.floor(((i % steps) / steps) * 5);
+            const bandBoost = barValues[bandIdx] || 0.5;
+            const harmonic = reducedMotion ? 0 : (
+              Math.sin(theta * cfg.freq1 + now * cfg.speed) * 0.6 +
+              Math.cos(theta * cfg.freq2 - now * cfg.speed * 1.35) * 0.4
+            ) * cfg.amp * (0.45 + bandBoost * 0.75);
+            const rad = cfg.baseR + harmonic;
+            const px = cx + Math.cos(theta) * rad;
+            const py = cy + Math.sin(theta) * rad;
+            if (i === 0) fxCtx.moveTo(px, py);
+            else fxCtx.lineTo(px, py);
+          }
+          fxCtx.closePath();
+          fxCtx.strokeStyle = cfg.stroke;
+          fxCtx.lineWidth = cfg.width;
+          fxCtx.stroke();
+        }
+
+        // 4. Expanding Soundwave Ripples (声波涟漪)
+        for (let i = soundRipples.length - 1; i >= 0; i--) {
+          const rp = soundRipples[i];
+          rp.r += rp.speed * dt;
+          const progress = (rp.r - r * 0.72) / Math.max(1, rp.maxR - r * 0.72);
+          if (progress >= 1) {
+            soundRipples.splice(i, 1);
+            continue;
+          }
+          const alpha = rp.alpha * (1 - progress) * (1 - progress);
+          fxCtx.beginPath();
+          fxCtx.arc(cx, cy, rp.r, 0, Math.PI * 2);
+          fxCtx.strokeStyle = rp.isGreen
+            ? `rgba(88, 224, 158, ${alpha.toFixed(3)})`
+            : `rgba(229, 200, 129, ${alpha.toFixed(3)})`;
+          fxCtx.lineWidth = 1.4 - progress * 0.7;
+          fxCtx.stroke();
+        }
+
+        // 5. Stationary Gently-Swaying Jade & Gold Bamboo Branches (静驻微拂，不绕圈旋转)
+        drawStationaryBambooSprigs(fxCtx, now, energy);
+
+        // 6. Falling Drifting Bamboo Leaves propelled by the Soundwaves (竹叶随声波飘落)
+        for (let i = fallingLeaves.length - 1; i >= 0; i--) {
+          const lf = fallingLeaves[i];
+          lf.age += dt;
+          if (lf.age >= lf.maxAge || lf.y > fxH - 18) {
+            fallingLeaves.splice(i, 1);
+            continue;
+          }
+          const life = lf.age / lf.maxAge;
+          const fadeIn = Math.min(1, lf.age / 0.45);
+          const fadeOut = life > 0.7 ? Math.max(0, (1 - life) / 0.3) : 1;
+          const windX = Math.sin(lf.age * lf.swayFreq + lf.swayPhase) * lf.swayAmp;
+          lf.x += (lf.vx * 0.35 + windX * 0.85) * dt;
+          lf.y += lf.vy * dt;
+          lf.rot += lf.vRot * dt;
+          const flutter = Math.cos(lf.age * 2.8 + lf.flutterPhase);
+
+          drawBambooLeaf(
+            fxCtx,
+            lf.x,
+            lf.y,
+            lf.len,
+            lf.wid,
+            lf.rot,
+            flutter,
+            lf.isGold,
+            0.74 * fadeIn * fadeOut
+          );
+        }
+      }
 
       function clearFinish() { finishTimers.forEach(clearTimeout); finishTimers = []; }
       function fmtTime(ms) {
@@ -1585,67 +2098,140 @@
         const d = Math.floor((ms % 1000) / 100);
         return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0') + '.' + d;
       }
-      function setInscrLit(lIdx, rIdx) {
+
+      function syncInscrClasses() {
+        const activeL = hoverL >= 0 ? hoverL : litL;
+        const activeR = hoverR >= 0 ? hoverR : litR;
         inscrL.forEach((item, i) => {
-          const on = i === lIdx;
-          if (item.txt) item.txt.classList.toggle('lit', on);
-          if (item.vein) item.vein.classList.toggle('lit', on);
-          if (item.node) item.node.classList.toggle('lit', on);
+          if (item.el) item.el.classList.toggle('lit', i === activeL);
         });
         inscrR.forEach((item, i) => {
-          const on = i === rIdx;
-          if (item.txt) item.txt.classList.toggle('lit', on);
-          if (item.vein) item.vein.classList.toggle('lit', on);
-          if (item.node) item.node.classList.toggle('lit', on);
+          if (item.el) item.el.classList.toggle('lit', i === activeR);
         });
       }
 
+      function setInscrLit(lIdx, rIdx) {
+        litL = lIdx;
+        litR = rIdx;
+        syncInscrClasses();
+      }
+
+      function setDockPhase(phase) {
+        demoPhase = phase;
+        capDot.className = phase === 'idle' ? 'cap-dot' : `cap-dot ${phase}`;
+        if (capBeaconRing) {
+          capBeaconRing.className = phase === 'idle' ? 'dock-beacon-ring' : `dock-beacon-ring ${phase}`;
+        }
+        if (heroStage) heroStage.classList.toggle('is-recording', phase === 'rec');
+        syncCapsuleSkillLabel();
+      }
+
+      // Interactive hover/click on the 8 logical capabilities (4 Arts + 4 States)
+      inscrL.forEach((item, i) => {
+        if (!item.el) return;
+        const onEnter = () => {
+          hoverL = i;
+          hoverR = i;
+          syncInscrClasses();
+          spawnSoundRipple(true);
+          spawnFallingLeaf(true);
+        };
+        const onLeave = () => {
+          hoverL = -1;
+          hoverR = -1;
+          syncInscrClasses();
+        };
+        item.el.addEventListener('mouseenter', onEnter);
+        item.el.addEventListener('mouseleave', onLeave);
+        item.el.addEventListener('click', () => {
+          setInscrLit(i, i);
+          spawnSoundRipple(true);
+          spawnFallingLeaf(true);
+          spawnFallingLeaf(true);
+        });
+      });
+      inscrR.forEach((item, i) => {
+        if (!item.el) return;
+        const onEnter = () => {
+          hoverL = i;
+          hoverR = i;
+          syncInscrClasses();
+          spawnSoundRipple(true);
+          spawnFallingLeaf(true);
+        };
+        const onLeave = () => {
+          hoverL = -1;
+          hoverR = -1;
+          syncInscrClasses();
+        };
+        item.el.addEventListener('mouseenter', onEnter);
+        item.el.addEventListener('mouseleave', onLeave);
+        item.el.addEventListener('click', () => {
+          setInscrLit(i, i);
+          spawnSoundRipple(true);
+          spawnFallingLeaf(true);
+          spawnFallingLeaf(true);
+        });
+      });
+
+      function completeDictationCycle(heldMs) {
+        holding = false;
+        autoDemoRunning = false;
+        holdBtn.classList.remove('pressed');
+        setDockPhase('ref');
+        setInscrLit(0, 1); // 神识润色
+        spawnSoundRipple(true);
+
+        finishTimers.push(setTimeout(() => {
+          setDockPhase('done');
+          capTime.className = 'cap-time done';
+          capTime.textContent = fmtTime(heldMs);
+          heroPillars.forEach((p) => p.classList.remove('active-glow'));
+          setInscrLit(0, 2); // 瞬息落字
+          spawnSoundRipple(true);
+          spawnFallingLeaf(true);
+          announce(i18n[currentLang].cap_done);
+        }, 620));
+
+        finishTimers.push(setTimeout(() => {
+          setDockPhase('idle');
+          capTime.className = 'cap-time';
+          capTime.textContent = '00:00.0';
+          setInscrLit(-1, -1);
+        }, 2400));
+      }
+
       function startHold() {
-        if (holding) return;
+        if (holding || autoDemoRunning) return;
         clearFinish();
         holding = true;
-        demoPhase = 'rec';
         holdStart = performance.now();
         holdBtn.classList.add('pressed');
-        capDot.className = 'cap-dot rec';
-        syncCapsuleSkillLabel();
+        setDockPhase('rec');
         capTime.className = 'cap-time live';
         capTime.textContent = '00:00.0';
         heroPillars.forEach((p) => p.classList.add('active-glow'));
-        setInscrLit(0, 0);
+        setInscrLit(0, 0); // 按住传音 -> 离线听音
+        spawnSoundRipple(true);
+        spawnFallingLeaf(true);
+        spawnFallingLeaf(true);
         announce(i18n[currentLang].cap_rec);
         ensureRafRunning();
       }
 
       function endHold() {
         if (!holding) return;
-        const heldMs = Math.max(100, performance.now() - holdStart);
-        holding = false;
-        demoPhase = 'ref';
-        holdBtn.classList.remove('pressed');
-        capDot.className = 'cap-dot ref';
-        syncCapsuleSkillLabel();
-        setInscrLit(2, 1);
-
-        finishTimers.push(setTimeout(() => {
-          demoPhase = 'done';
-          capDot.className = 'cap-dot done';
-          syncCapsuleSkillLabel();
-          capTime.className = 'cap-time done';
-          capTime.textContent = fmtTime(heldMs);
-          heroPillars.forEach((p) => p.classList.remove('active-glow'));
-          setInscrLit(1, 2);
-          announce(i18n[currentLang].cap_done);
-        }, 520));
-
-        finishTimers.push(setTimeout(() => {
-          demoPhase = 'idle';
-          capDot.className = 'cap-dot';
-          syncCapsuleSkillLabel();
-          capTime.className = 'cap-time';
-          capTime.textContent = '00:00.0';
-          setInscrLit(-1, -1);
-        }, 2300));
+        const heldMs = performance.now() - holdStart;
+        // Quick tap (< 280ms): seamlessly run a 1.8s full live showcase so both click & press-hold work!
+        if (heldMs < 280) {
+          holding = false;
+          autoDemoRunning = true;
+          finishTimers.push(setTimeout(() => {
+            completeDictationCycle(performance.now() - holdStart);
+          }, 1650));
+          return;
+        }
+        completeDictationCycle(heldMs);
       }
 
       holdBtn.addEventListener('pointerdown', (e) => {
@@ -1663,16 +2249,23 @@
       });
       window.addEventListener('blur', () => { if (holding) endHold(); });
 
+      window.addEventListener('resize', measureHeroGeometry, { passive: true });
+      if ('ResizeObserver' in window && heroStage) {
+        new ResizeObserver(measureHeroGeometry).observe(heroStage);
+      }
+      measureHeroGeometry();
+
       // Pause rAF & timers when tab hidden or animated sections are offscreen
       function needsRaf() {
         if (document.hidden) return false;
-        if (holding) return true;
+        if (holding || autoDemoRunning) return true;
         if (reducedMotion) return false;
         return heroVisible || orbitVisible;
       }
 
       function ensureRafRunning() {
         if (rafId == null && needsRaf()) {
+          lastFrameTime = performance.now();
           rafId = requestAnimationFrame(frame);
         }
       }
@@ -1709,29 +2302,71 @@
 
       function frame(now) {
         rafId = null;
-        if (holding) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        const isActiveTalk = holding || autoDemoRunning;
+        if (isActiveTalk) {
           const elapsed = now - holdStart;
           capTime.textContent = fmtTime(elapsed);
-          const phase = Math.floor(elapsed / 900) % 4;
-          setInscrLit(phase, phase);
+          const artIdx = Math.floor(elapsed / 900) % 4;
+          setInscrLit(artIdx, 0);
         }
 
         if (!reducedMotion) {
-          if (heroVisible || holding) {
+          if (heroVisible || isActiveTalk) {
+            // Natural speech cadence envelope: simulated vocal bursts + gentle brief breath pauses
+            const phraseCycle = (now / 1000) % 3.4;
+            const speakingGate = isActiveTalk
+              ? 1.0
+              : (phraseCycle < 2.55 ? 0.88 : 0.24);
+            const syllable = 0.5 + 0.5 * Math.sin(now / 125) * Math.cos(now / 210);
+            const speechEnergy = demoPhase === 'ref'
+              ? 0.65
+              : Math.min(1, speakingGate * (0.42 + syllable * 0.58));
+
+            const barValues = [];
             for (let i = 0; i < 5; i++) {
               const w = weights[i];
-              if (holding) {
-                const pulse = 0.55 + 0.45 * Math.abs(Math.sin(now / 150 + i * 1.15) * Math.cos(now / 260 - i * 0.6));
-                heroPillars[i].style.transform = `scaleY(${(0.88 + pulse * 0.21 * w).toFixed(3)})`;
-                capBars[i].style.transform = `scaleY(${(0.38 + (0.35 + pulse * 0.65) * 0.62 * w).toFixed(3)})`;
-                capBars[i].style.opacity = '1';
+              let level;
+              if (demoPhase === 'ref') {
+                // Five-element smooth wave during AI polish
+                level = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now / 180 - i * 0.92));
               } else {
-                const idle = 0.5 + 0.5 * Math.sin(now / 950 + i * 0.85);
-                heroPillars[i].style.transform = `scaleY(${(0.97 + idle * 0.045 * w).toFixed(3)})`;
-                capBars[i].style.transform = `scaleY(${(0.42 + (0.42 + idle * 0.1) * w).toFixed(3)})`;
-                capBars[i].style.opacity = '0.88';
+                // Distinct per-pillar acoustic frequency response
+                const bandWave = 0.5 + 0.5 * Math.sin(now / (115 + i * 24) + i * 1.35) * Math.cos(now / (220 - i * 18) - i * 0.7);
+                const floor = isActiveTalk ? 0.26 : 0.18;
+                level = floor + speechEnergy * (0.30 + bandWave * 0.70) * w;
+              }
+              level = Math.max(0.14, Math.min(1.0, level));
+              barValues.push(level);
+
+              // Bold, unmistakable real-time dynamic height travel on all 5 central bamboo pillars!
+              const minScale = isActiveTalk ? 0.50 : 0.56;
+              const maxScale = isActiveTalk ? 1.22 : 1.12;
+              const sy = minScale + level * (maxScale - minScale);
+              heroPillars[i].style.transform = `scaleY(${sy.toFixed(3)})`;
+              if (!isActiveTalk) {
+                const glowAlpha = (0.18 + level * 0.44).toFixed(2);
+                heroPillars[i].style.filter = `drop-shadow(0 0 ${(6 + level * 11).toFixed(1)}px rgba(229, 200, 129, ${glowAlpha})) drop-shadow(0 8px 16px rgba(2, 16, 12, 0.62))`;
+              } else {
+                heroPillars[i].style.filter = '';
               }
             }
+
+            // Emit soundwave ripples & drifting bamboo leaves synchronized with vocal peaks
+            const rippleInterval = isActiveTalk ? 460 : 980;
+            if (now - lastRippleTime >= rippleInterval && speechEnergy > 0.36) {
+              lastRippleTime = now;
+              spawnSoundRipple(isActiveTalk);
+            }
+            const leafInterval = isActiveTalk ? 520 : 1280;
+            if (now - lastLeafSpawn >= leafInterval && speechEnergy > 0.32) {
+              lastLeafSpawn = now;
+              spawnFallingLeaf(isActiveTalk);
+            }
+
+            drawHeroScene(now, dt, speechEnergy, barValues);
           }
 
           if (orbitVisible) {
@@ -1748,6 +2383,8 @@
               orbitBead.style.transform = `translate(${dx}px, ${dy}px)`;
             }
           }
+        } else if (heroVisible) {
+          drawHeroScene(now, 0, 0.25, [0.5, 0.75, 1.0, 0.75, 0.5]);
         }
 
         if (needsRaf()) {
@@ -1755,6 +2392,12 @@
         }
       }
 
+      // Seed initial mid-air drifting bamboo leaves & soundwave ripple so first paint feels alive
+      for (let i = 0; i < 6; i++) {
+        spawnFallingLeaf(false, 0.15 + i * 0.14);
+      }
+      spawnSoundRipple(false);
+      drawHeroScene(performance.now(), 0, 0.52, [0.58, 0.84, 0.98, 0.80, 0.60]);
       syncOrbitTimer();
       ensureRafRunning();
     })();
