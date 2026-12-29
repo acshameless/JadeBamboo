@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to **JadeBamboo (传音符箓)** will be documented in this file.
+All notable changes to **Voice (传音符箓)** will be documented in this file.
 
-## Unreleased
+## 0.9.2
 
 ### Security & Privacy
 - **Voice Command Mode Password Guard (`SEC-P0-1`)**: Re-verified secure/password input context immediately before `Tab` Voice Command Mode selection reading, synthetic `Cmd+C`, and final paste (`validateFocus`).
