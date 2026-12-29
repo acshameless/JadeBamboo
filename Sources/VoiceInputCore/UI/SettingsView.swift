@@ -302,65 +302,6 @@ public struct AtelierSettingsRootView: View {
                 subtitle: t("engine_sub")
             )
 
-            VStack(alignment: .leading, spacing: 8) {
-                eyebrowLabel(t("rec_lang_eyebrow"))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 6)], alignment: .leading, spacing: 6) {
-                    ForEach(RecognitionLanguage.allCases, id: \.rawValue) { lang in
-                        let selected = (vm.language == lang)
-                        Button {
-                            vm.selectLanguage(lang)
-                        } label: {
-                            Text(localizedLangLabel(lang))
-                                .font(.system(size: 12, weight: selected ? .semibold : .regular))
-                                .lineLimit(1)
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 6)
-                                .frame(maxWidth: .infinity)
-                                .background(Capsule().fill(selected ? emerald : cardSurface))
-                                .foregroundColor(selected ? goldBright : .primary)
-                                .overlay(Capsule().stroke(selected ? gold.opacity(0.75) : cardBorder, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                eyebrowLabel(t("target_lang_eyebrow"))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 6)], alignment: .leading, spacing: 6) {
-                    ForEach(TargetOutputLanguage.allCases, id: \.rawValue) { target in
-                        let selected = (vm.targetOutputLanguage == target)
-                        Button {
-                            vm.selectTargetOutputLanguage(target)
-                        } label: {
-                            Text(target.localizedLabel)
-                                .font(.system(size: 12, weight: selected ? .semibold : .regular))
-                                .lineLimit(1)
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 6)
-                                .frame(maxWidth: .infinity)
-                                .background(Capsule().fill(selected ? emerald : cardSurface))
-                                .foregroundColor(selected ? goldBright : .primary)
-                                .overlay(Capsule().stroke(selected ? gold.opacity(0.75) : cardBorder, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                if vm.targetOutputLanguage != .sameAsSpoken && !AppSettings.shared.isLLMConfigured {
-                    HStack(spacing: 8) {
-                        Text(t("target_lang_need_llm"))
-                            .font(.system(size: 11))
-                            .foregroundColor(goldAccent)
-                        Button(t("target_lang_go_llm")) {
-                            vm.selectedTab = .llm
-                        }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(goldBright)
-                    }
-                }
-            }
-
             HStack(spacing: 8) {
                 ForEach(SettingsViewModel.EngineCategory.allCases) { category in
                     let isSelected = (vm.selectedEngineCategory == category)
@@ -799,15 +740,15 @@ public struct AtelierSettingsRootView: View {
             )
 
             atelierCard(highlighted: vm.llmEnabled) {
-                prefToggle(
-                    title: t("ai_toggle_title"),
-                    subtitle: t("ai_toggle_sub"),
-                    isOn: Binding(get: { vm.llmEnabled }, set: { vm.toggleLLMEnabled($0) })
-                )
-            }
-
-            atelierCard(highlighted: false) {
                 VStack(alignment: .leading, spacing: 12) {
+                    prefToggle(
+                        title: t("ai_toggle_title"),
+                        subtitle: t("ai_toggle_sub"),
+                        isOn: Binding(get: { vm.llmEnabled }, set: { vm.toggleLLMEnabled($0) })
+                    )
+
+                    Divider()
+
                     HStack(spacing: 6) {
                         Text(t("lbl_provider"))
                             .font(.system(size: 12))
@@ -822,8 +763,6 @@ public struct AtelierSettingsRootView: View {
                             }
                         }
                     }
-
-                    Divider()
 
                     HStack(spacing: 8) {
                         Text(t("lbl_base_url"))
@@ -876,6 +815,35 @@ public struct AtelierSettingsRootView: View {
                     }
                     .padding(.top, 2)
 
+                    if !vm.llmStatusMessage.isEmpty {
+                        statusBanner(
+                            text: vm.llmStatusMessage,
+                            isLoading: vm.isTestingLLM,
+                            isSuccess: vm.llmStatusIsSuccess,
+                            isError: vm.llmStatusIsError
+                        )
+                    }
+
+                    Divider()
+
+                    HStack(spacing: 8) {
+                        Text(t("menu_target_lang"))
+                            .font(.system(size: 12.5, weight: .medium))
+                        Spacer()
+                        Picker(t("menu_target_lang"), selection: Binding(
+                            get: { vm.targetOutputLanguage },
+                            set: { vm.selectTargetOutputLanguage($0) }
+                        )) {
+                            ForEach(TargetOutputLanguage.allCases, id: \.rawValue) { target in
+                                Text(target.localizedLabel).tag(target)
+                            }
+                        }
+                        .labelsHidden()
+                        .accessibilityLabel(t("menu_target_lang"))
+                        .frame(width: 140)
+                        .controlSize(.small)
+                    }
+
                     Divider()
 
                     prefToggle(
@@ -912,15 +880,6 @@ public struct AtelierSettingsRootView: View {
                     }
                 }
             }
-
-            if !vm.llmStatusMessage.isEmpty {
-                statusBanner(
-                    text: vm.llmStatusMessage,
-                    isLoading: vm.isTestingLLM,
-                    isSuccess: vm.llmStatusIsSuccess,
-                    isError: vm.llmStatusIsError
-                )
-            }
         }
     }
 
@@ -937,19 +896,37 @@ public struct AtelierSettingsRootView: View {
                 Spacer()
                 if vm.inboxSegment == .transcripts {
                     HStack(spacing: 8) {
-                        Picker(t("inbox_seg_tx"), selection: Binding(
-                            get: { vm.historyLimit },
-                            set: { vm.setHistoryLimit($0) }
-                        )) {
-                            Text("50").tag(50)
-                            Text("100").tag(100)
-                            Text("200").tag(200)
-                            Text("500").tag(500)
+                        // Custom editable history limit control (20..1000) styled in Atelier theme
+                        HStack(spacing: 5) {
+                            Text(t("inbox_limit_label"))
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundColor(.secondary)
+                            Button { vm.setHistoryLimit(vm.historyLimit - 20) } label: {
+                                Image(systemName: "minus")
+                                    .font(.system(size: 9.5, weight: .bold))
+                                    .frame(width: 20, height: 20)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundColor(goldBright)
+                            TextField("100", text: $vm.historyLimitText)
+                                .textFieldStyle(.plain)
+                                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                                .multilineTextAlignment(.center)
+                                .frame(width: 42)
+                                .onSubmit { vm.commitHistoryLimitText() }
+                                .accessibilityLabel(t("inbox_limit_label"))
+                            Button { vm.setHistoryLimit(vm.historyLimit + 20) } label: {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 9.5, weight: .bold))
+                                    .frame(width: 20, height: 20)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundColor(goldBright)
                         }
-                        .labelsHidden()
-                        .accessibilityLabel(t("inbox_seg_tx"))
-                        .frame(width: 72)
-                        .controlSize(.small)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(cardSurface))
+                        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(cardBorder, lineWidth: 1))
 
                         if !vm.historyRecords.isEmpty {
                             Button(t("btn_export")) { vm.exportDictationHistory() }
@@ -964,13 +941,13 @@ public struct AtelierSettingsRootView: View {
                 }
             }
 
-            Picker(t("inbox_title"), selection: $vm.inboxSegment) {
-                Text("\(t("inbox_seg_tx")) (\(vm.historyRecords.count))").tag(SettingsViewModel.InboxSegment.transcripts)
-                Text("\(t("inbox_seg_clip")) (\(vm.clipboardRecords.count))").tag(SettingsViewModel.InboxSegment.clipboard)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .accessibilityLabel(t("inbox_title"))
+            atelierSegmentedBar(
+                items: [
+                    (SettingsViewModel.InboxSegment.transcripts, "\(t("inbox_seg_tx")) (\(vm.historyRecords.count))"),
+                    (SettingsViewModel.InboxSegment.clipboard, "\(t("inbox_seg_clip")) (\(vm.clipboardRecords.count))")
+                ],
+                selection: $vm.inboxSegment
+            )
 
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundColor(.secondary)
@@ -986,13 +963,13 @@ public struct AtelierSettingsRootView: View {
                 }
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(cardSurface))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(cardBorder, lineWidth: 1))
+            .padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(cardSurface))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(cardBorder, lineWidth: 1))
 
             if vm.inboxSegment == .transcripts {
                 if vm.filteredHistory.isEmpty {
-                    emptyStateCard(icon: "waveform.and.mic", title: t("inbox_empty_tx"), subtitle: t("hotkey_tip"))
+                    emptyStateCard(icon: "waveform.and.mic", title: t("inbox_empty_tx"), subtitle: "")
                 } else {
                     LazyVStack(spacing: 9) {
                         ForEach(vm.filteredHistory) { record in
@@ -1058,7 +1035,7 @@ public struct AtelierSettingsRootView: View {
                 }
             } else {
                 if vm.filteredClipboardHistory.isEmpty {
-                    emptyStateCard(icon: "doc.on.clipboard", title: t("inbox_empty_clip"), subtitle: t("inbox_sub"))
+                    emptyStateCard(icon: "doc.on.clipboard", title: t("inbox_empty_clip"), subtitle: "")
                 } else {
                     LazyVStack(spacing: 9) {
                         ForEach(vm.filteredClipboardHistory) { item in
@@ -1130,14 +1107,14 @@ public struct AtelierSettingsRootView: View {
                 .padding(.top, 14)
             }
 
-            Picker(t("prefs_title"), selection: $vm.preferencesSegment) {
-                Text(t("seg_trigger")).tag(SettingsViewModel.PreferencesSegment.trigger)
-                Text(t("seg_profile")).tag(SettingsViewModel.PreferencesSegment.profile)
-                Text(t("seg_perms")).tag(SettingsViewModel.PreferencesSegment.permissions)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .accessibilityLabel(t("prefs_title"))
+            atelierSegmentedBar(
+                items: [
+                    (SettingsViewModel.PreferencesSegment.trigger, t("seg_trigger")),
+                    (SettingsViewModel.PreferencesSegment.profile, t("seg_profile")),
+                    (SettingsViewModel.PreferencesSegment.permissions, t("seg_perms"))
+                ],
+                selection: $vm.preferencesSegment
+            )
 
             switch vm.preferencesSegment {
             case .trigger:
@@ -1154,7 +1131,30 @@ public struct AtelierSettingsRootView: View {
         VStack(spacing: 14) {
             atelierCard(highlighted: false) {
                 VStack(alignment: .leading, spacing: 10) {
-                    eyebrowLabel(t("hotkey_eyebrow"))
+                    HStack {
+                        eyebrowLabel(t("hotkey_eyebrow"))
+                        Spacer()
+                        Button {
+                            vm.toggleRecordCustomHotkey()
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: vm.isRecordingCustomKey ? "dot.radiowaves.left.and.right" : "keyboard.badge.eye")
+                                    .font(.system(size: 11, weight: .semibold))
+                                Text(vm.isRecordingCustomKey ? t("btn_detecting_key") : t("btn_auto_detect_key"))
+                                    .font(.system(size: 11.5, weight: .semibold))
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(
+                                Capsule().fill(vm.isRecordingCustomKey ? Color.orange.opacity(0.18) : emerald)
+                            )
+                            .foregroundColor(vm.isRecordingCustomKey ? Color.orange : goldBright)
+                            .overlay(
+                                Capsule().stroke(vm.isRecordingCustomKey ? Color.orange : gold.opacity(0.65), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
                     HStack(spacing: 8) {
                         ForEach(PushToTalkKey.presets, id: \.rawValue) { key in
                             let selected = (vm.hotkey == key && !vm.isRecordingCustomKey)
@@ -1194,10 +1194,21 @@ public struct AtelierSettingsRootView: View {
                     Text(t("hotkey_tip"))
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
+                    if !vm.hotkeyDetectedMessage.isEmpty {
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.circle.fill").foregroundColor(statusGreenText)
+                            Text(vm.hotkeyDetectedMessage)
+                                .font(.caption)
+                                .foregroundColor(statusGreenText)
+                        }
+                    }
                     if !vm.hotkeyRejectionMessage.isEmpty {
-                        Text(vm.hotkeyRejectionMessage)
-                            .font(.caption)
-                            .foregroundColor(.red)
+                        HStack(spacing: 6) {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.red)
+                            Text(vm.hotkeyRejectionMessage)
+                                .font(.caption)
+                                .foregroundColor(.red)
+                        }
                     }
                 }
             }
@@ -1559,7 +1570,9 @@ public struct AtelierSettingsRootView: View {
                 .font(.system(size: 28))
                 .foregroundColor(goldAccent.opacity(0.75))
             Text(title).font(.system(size: 13.5, weight: .medium))
-            Text(subtitle).font(.system(size: 11.5)).foregroundColor(.secondary)
+            if !subtitle.isEmpty {
+                Text(subtitle).font(.system(size: 11.5)).foregroundColor(.secondary)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 44)
@@ -1602,6 +1615,43 @@ public struct AtelierSettingsRootView: View {
             .controlSize(.small)
             .accessibilityLabel(t("a11y_clear_field"))
         }
+    }
+
+    private func atelierSegmentedBar<T: Hashable>(
+        items: [(T, String)],
+        selection: Binding<T>
+    ) -> some View {
+        HStack(spacing: 4) {
+            ForEach(items, id: \.0) { item in
+                let active = (selection.wrappedValue == item.0)
+                Button {
+                    withAnimation(.easeInOut(duration: 0.14)) {
+                        selection.wrappedValue = item.0
+                    }
+                } label: {
+                    Text(item.1)
+                        .font(.system(size: 12.5, weight: active ? .semibold : .medium))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7.5)
+                        .background(
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(active ? goldBright : Color.clear)
+                        )
+                        .foregroundColor(active ? emeraldDeep : .primary.opacity(0.78))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(3.5)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(cardSurface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .stroke(cardBorder, lineWidth: 1)
+        )
     }
 
     private func chipButton(title: String, selected: Bool, action: @escaping () -> Void) -> some View {

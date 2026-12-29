@@ -74,6 +74,8 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var customHotkey: CustomHotkeyConfig? = nil
     @Published public var isRecordingCustomKey: Bool = false
     @Published public var hotkeyRejectionMessage: String = ""
+    @Published public var hotkeyDetectedMessage: String = ""
+    @Published public var historyLimitText: String = "100"
     @Published public var downloadSource: ModelDownloadSource = .defaultSource
     @Published public var updateStatus: UpdateCheckStatus = .idle
 
@@ -353,6 +355,7 @@ public final class SettingsViewModel: ObservableObject {
         smartAppProfilesEnabled = settings.smartAppProfilesEnabled
         launchAtLogin = (SMAppService.mainApp.status == .enabled)
         historyLimit = settings.historyLimit
+        historyLimitText = "\(settings.historyLimit)"
         syncVoiceProfile()
         historyRecords = historyStore.records
         clipboardRecords = clipboardStore.records
@@ -518,9 +521,20 @@ public final class SettingsViewModel: ObservableObject {
     }
 
     public func setHistoryLimit(_ limit: Int) {
-        historyLimit = limit
-        settings.historyLimit = limit
+        let clamped = max(20, min(1000, limit))
+        historyLimit = clamped
+        historyLimitText = "\(clamped)"
+        settings.historyLimit = clamped
         historyRecords = historyStore.records
+    }
+
+    public func commitHistoryLimitText() {
+        let digits = historyLimitText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let parsed = Int(digits) {
+            setHistoryLimit(parsed)
+        } else {
+            historyLimitText = "\(historyLimit)"
+        }
     }
 
     public func selectUILanguage(_ lang: AppUILanguage) {
@@ -678,6 +692,7 @@ public final class SettingsViewModel: ObservableObject {
         selectedLocalModelID = settings.localWhisperModelID
         refreshInstalledLocalModels()
         historyLimit = settings.historyLimit
+        historyLimitText = "\(settings.historyLimit)"
         syncVoiceProfile()
         refreshPermissions()
     }
@@ -737,6 +752,7 @@ public final class SettingsViewModel: ObservableObject {
     public func selectHotkey(_ key: PushToTalkKey) {
         stopRecordingCustomKey()
         hotkeyRejectionMessage = ""
+        hotkeyDetectedMessage = ""
         hotkey = key
         settings.pushToTalkKey = key
         onSelectHotkey?(key)
@@ -749,6 +765,7 @@ public final class SettingsViewModel: ObservableObject {
             return
         }
         hotkeyRejectionMessage = ""
+        hotkeyDetectedMessage = ""
         isRecordingCustomKey = true
         keyCaptureMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
             guard let self = self else { return event }
@@ -774,30 +791,57 @@ public final class SettingsViewModel: ObservableObject {
                     }
                 }()
                 guard event.modifierFlags.contains(nsFlag) else { return nil }
-                // Route Fn directly to built-in .fn so Fn-specific emoji/dictation suppression stays consistent
-                if code == Int64(kVK_Function) {
-                    Task { @MainActor [weak self] in self?.selectHotkey(.fn) }
+
+                let otherMods = event.modifierFlags
+                    .intersection([.command, .control, .option, .shift, .function])
+                    .subtracting(nsFlag)
+                if let conflictKey = CustomHotkeyConfig.systemPresetConflictKey(for: code, hasOtherModifiers: !otherMods.isEmpty) {
+                    Task { @MainActor [weak self] in
+                        guard let self = self else { return }
+                        self.stopRecordingCustomKey()
+                        self.hotkeyRejectionMessage = self.t(conflictKey)
+                    }
                     return nil
                 }
+
+                // Auto-match built-in presets (Fn, Right ⌥, Right ⌘, Right ⌃, Left ⌃) seamlessly
+                if let preset = CustomHotkeyConfig.matchingPreset(for: code) {
+                    Task { @MainActor [weak self] in
+                        guard let self = self else { return }
+                        self.selectHotkey(preset)
+                        self.hotkeyDetectedMessage = String(format: self.t("status_hotkey_detected_fmt"), preset.shortLabel)
+                    }
+                    return nil
+                }
+
                 let label = CustomHotkeyConfig.keyLabel(for: code)
                 let cfg = CustomHotkeyConfig(keyCode: code, isModifier: true, modifierFlagRaw: modFlag.rawValue, label: label)
-                Task { @MainActor [weak self] in self?.applyRecordedCustomHotkey(cfg) }
+                Task { @MainActor [weak self] in
+                    guard let self = self else { return }
+                    self.applyRecordedCustomHotkey(cfg)
+                    self.hotkeyDetectedMessage = String(format: self.t("status_hotkey_detected_fmt"), label)
+                }
                 return nil
             }
 
-            // Reject dangerous regular typing keys (letters, numbers, Space, Return, Tab, Delete)
-            if CustomHotkeyConfig.isDangerousCustomKey(code) {
+            // Regular keyDown: reject modifier combos & system preset conflicts
+            let heldMods = event.modifierFlags.intersection([.command, .control, .option, .shift])
+            if let conflictKey = CustomHotkeyConfig.systemPresetConflictKey(for: code, hasOtherModifiers: !heldMods.isEmpty) {
                 Task { @MainActor [weak self] in
                     guard let self = self else { return }
                     self.stopRecordingCustomKey()
-                    self.hotkeyRejectionMessage = self.t("status_hotkey_rejected")
+                    self.hotkeyRejectionMessage = self.t(conflictKey)
                 }
                 return nil
             }
 
             let label = CustomHotkeyConfig.keyLabel(for: code, characters: event.charactersIgnoringModifiers)
             let cfg = CustomHotkeyConfig(keyCode: code, isModifier: false, modifierFlagRaw: 0, label: label)
-            Task { @MainActor [weak self] in self?.applyRecordedCustomHotkey(cfg) }
+            Task { @MainActor [weak self] in
+                guard let self = self else { return }
+                self.applyRecordedCustomHotkey(cfg)
+                self.hotkeyDetectedMessage = String(format: self.t("status_hotkey_detected_fmt"), label)
+            }
             return nil
         }
     }

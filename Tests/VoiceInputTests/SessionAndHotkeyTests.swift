@@ -93,6 +93,41 @@ final class SessionAndHotkeyTests: XCTestCase {
         // Cmd+F5 must pass BOTH keyDown and keyUp through without suppressing keyUp
         XCTAssertEqual(sm.handleKeyDown(keyCode: Int64(kVK_F5), isAutoRepeat: false, hasModifiers: true, timestamp: 2.0), .none(suppressEvent: false))
         XCTAssertEqual(sm.handleKeyUp(keyCode: Int64(kVK_F5), timestamp: 2.2), .none(suppressEvent: false))
+
+        // Regression: Right Control with NX_NONCOALESCEDMASK (0x0100) but WITHOUT NX_DEVICERCTLKEYMASK (0x2000)
+        // must still trigger press and release (many external/USB/Bluetooth keyboards omit 0x2000)
+        var sideObserved = false
+        let flagsWithoutSideBit = CGEventFlags(rawValue: CGEventFlags.maskControl.rawValue | 0x0100)
+        let pressed = FnKeyMonitor.resolveModifierFlagPresent(
+            keyCode: Int64(kVK_RightControl),
+            effectiveKeyCode: Int64(kVK_RightControl),
+            flags: flagsWithoutSideBit,
+            targetModFlag: .maskControl,
+            isCurrentlyDown: false,
+            sideMaskObservedOnDown: &sideObserved
+        )
+        XCTAssertTrue(pressed)
+        XCTAssertFalse(sideObserved)
+
+        // Release when modifier clears
+        let released = FnKeyMonitor.resolveModifierFlagPresent(
+            keyCode: Int64(kVK_RightControl),
+            effectiveKeyCode: Int64(kVK_RightControl),
+            flags: CGEventFlags(rawValue: 0x0100),
+            targetModFlag: .maskControl,
+            isCurrentlyDown: true,
+            sideMaskObservedOnDown: &sideObserved
+        )
+        XCTAssertFalse(released)
+
+        // Auto-detect preset matching & system conflict rejection
+        XCTAssertEqual(CustomHotkeyConfig.matchingPreset(for: Int64(kVK_RightControl)), .rightControl)
+        XCTAssertEqual(CustomHotkeyConfig.matchingPreset(for: Int64(kVK_Function)), .fn)
+        XCTAssertNotNil(CustomHotkeyConfig.systemPresetConflictKey(for: Int64(kVK_CapsLock), hasOtherModifiers: false))
+        XCTAssertNotNil(CustomHotkeyConfig.systemPresetConflictKey(for: Int64(kVK_F1), hasOtherModifiers: false))
+        XCTAssertNotNil(CustomHotkeyConfig.systemPresetConflictKey(for: Int64(kVK_ANSI_A), hasOtherModifiers: false))
+        XCTAssertNotNil(CustomHotkeyConfig.systemPresetConflictKey(for: Int64(kVK_F5), hasOtherModifiers: true))
+        XCTAssertNil(CustomHotkeyConfig.systemPresetConflictKey(for: Int64(kVK_F5), hasOtherModifiers: false))
     }
 
     // MARK: DictationSessionController

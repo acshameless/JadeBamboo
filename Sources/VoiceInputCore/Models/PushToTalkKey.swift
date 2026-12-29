@@ -21,14 +21,55 @@ public struct CustomHotkeyConfig: Codable, Equatable, Sendable {
         CGEventFlags(rawValue: modifierFlagRaw)
     }
 
-    /// Keys that would break system typing or conflict with JadeBamboo's own Tab/Esc shortcuts (I3-KEY-P2-01).
+    /// Keys that would break system typing or conflict with macOS system presets / Voice's own Tab & Esc shortcuts.
     public static func isDangerousCustomKey(_ keyCode: Int64) -> Bool {
+        let code = Int(keyCode)
         let forbidden: Set<Int> = [
             kVK_Escape, kVK_Space, kVK_Return, kVK_ANSI_KeypadEnter, kVK_Tab,
-            kVK_Delete, kVK_ForwardDelete,
-            kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow
+            kVK_Delete, kVK_ForwardDelete, kVK_CapsLock,
+            kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow,
+            // macOS default system function keys (brightness / Mission Control / Launchpad / volume)
+            kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F11, kVK_F12,
+            // Bare alphanumeric typing keys
+            kVK_ANSI_A, kVK_ANSI_B, kVK_ANSI_C, kVK_ANSI_D, kVK_ANSI_E, kVK_ANSI_F,
+            kVK_ANSI_G, kVK_ANSI_H, kVK_ANSI_I, kVK_ANSI_J, kVK_ANSI_K, kVK_ANSI_L,
+            kVK_ANSI_M, kVK_ANSI_N, kVK_ANSI_O, kVK_ANSI_P, kVK_ANSI_Q, kVK_ANSI_R,
+            kVK_ANSI_S, kVK_ANSI_T, kVK_ANSI_U, kVK_ANSI_V, kVK_ANSI_W, kVK_ANSI_X,
+            kVK_ANSI_Y, kVK_ANSI_Z,
+            kVK_ANSI_0, kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4,
+            kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9
         ]
-        return forbidden.contains(Int(keyCode))
+        return forbidden.contains(code)
+    }
+
+    /// Returns a built-in `PushToTalkKey` preset if `keyCode` matches one directly.
+    public static func matchingPreset(for keyCode: Int64) -> PushToTalkKey? {
+        switch Int(keyCode) {
+        case kVK_Function: return .fn
+        case kVK_RightOption: return .rightOption
+        case kVK_RightCommand: return .rightCommand
+        case kVK_RightControl: return .rightControl
+        case kVK_Control: return .leftControl
+        default: return nil
+        }
+    }
+
+    /// Returns a localized conflict key name if the pressed key conflicts with macOS system shortcuts.
+    public static func systemPresetConflictKey(for keyCode: Int64, hasOtherModifiers: Bool) -> String? {
+        if hasOtherModifiers {
+            return "status_hotkey_sys_conflict"
+        }
+        let code = Int(keyCode)
+        if code == kVK_CapsLock {
+            return "status_hotkey_capslock_conflict"
+        }
+        if [kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F11, kVK_F12].contains(code) {
+            return "status_hotkey_fn_sys_conflict"
+        }
+        if isDangerousCustomKey(keyCode) {
+            return "status_hotkey_rejected"
+        }
+        return nil
     }
 
     /// Maps common macOS virtual key codes to concise human-readable keycap labels.

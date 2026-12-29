@@ -244,6 +244,7 @@ public final class FnKeyMonitor {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var stateMachine: FnKeyStateMachine
+    private var sideMaskObservedOnDown = false
 
     public var isRunning: Bool {
         eventTap != nil
@@ -263,6 +264,7 @@ public final class FnKeyMonitor {
     }
 
     public func setHotkey(_ hotkey: PushToTalkKey, customHotkey: CustomHotkeyConfig? = AppSettings.shared.customHotkey) {
+        sideMaskObservedOnDown = false
         let action = stateMachine.setHotkey(hotkey, customHotkey: customHotkey)
         if case .fnCancel = action {
             DispatchQueue.main.async { [weak self] in
@@ -341,6 +343,7 @@ public final class FnKeyMonitor {
 
     /// Resets held/toggle-locked hotkey state on system sleep, screen lock, or fast-user-switch.
     public func resetState() {
+        sideMaskObservedOnDown = false
         let action = stateMachine.handleTapDisabled()
         if case .fnCancel = action {
             DispatchQueue.main.async { [weak self] in
@@ -359,8 +362,48 @@ public final class FnKeyMonitor {
         }
         eventTap = nil
         runLoopSource = nil
+        sideMaskObservedOnDown = false
         // Preserve customHotkey across tap restart/recovery (fixes JD4-006)
         stateMachine = FnKeyStateMachine(hotkey: stateMachine.hotkey, customHotkey: stateMachine.customHotkey)
+    }
+
+    /// Resolves whether the target modifier key is pressed for a `flagsChanged` event across ALL macOS keyboards.
+    /// Critically, macOS sets `NX_NONCOALESCEDMASK` (`0x0100`) in the low 16 bits of `CGEventFlags` even when
+    /// external/Bluetooth keyboards omit `NX_DEVICERCTLKEYMASK` (`0x2000`) or side-specific bits. Checking
+    /// `(flags.rawValue & 0xFFFF) != 0` falsely rejected every `Right ^` / `Right ⌥` press on such keyboards.
+    public static func resolveModifierFlagPresent(
+        keyCode: Int64,
+        effectiveKeyCode: Int64,
+        flags: CGEventFlags,
+        targetModFlag: CGEventFlags,
+        isCurrentlyDown: Bool,
+        sideMaskObservedOnDown: inout Bool
+    ) -> Bool {
+        guard !targetModFlag.isEmpty, flags.contains(targetModFlag) else {
+            sideMaskObservedOnDown = false
+            return false
+        }
+        let sideMask = CustomHotkeyConfig.deviceModifierMask(for: effectiveKeyCode)
+        if keyCode == effectiveKeyCode {
+            if !isCurrentlyDown {
+                // Hardware key itself fired flagsChanged while modifier flag is active -> ALWAYS a press.
+                sideMaskObservedOnDown = (sideMask != nil) && ((flags.rawValue & sideMask!) != 0)
+                return true
+            }
+            if sideMaskObservedOnDown, let sm = sideMask {
+                let stillDown = (flags.rawValue & sm) != 0
+                if !stillDown { sideMaskObservedOnDown = false }
+                return stillDown
+            }
+            // Same physical key fired flagsChanged again while already down & modifier still set
+            // (opposite-side modifier is held) -> this physical key was released.
+            return false
+        }
+        // Non-target modifier fired flagsChanged while targetModFlag remains set
+        if sideMaskObservedOnDown, let sm = sideMask {
+            return (flags.rawValue & sm) != 0
+        }
+        return true
     }
 
     private func notifyTapStatus(_ active: Bool) {
@@ -448,15 +491,14 @@ public final class FnKeyMonitor {
                 : targetKey.modifierFlag
             let allMods: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate, .maskShift, .maskSecondaryFn]
             let otherModsMask = allMods.subtracting(targetModFlag)
-            // Use device-dependent left/right NX modifier bits when available so pressing Left+Right Option
-            // and releasing the target side still detects release accurately.
-            let targetFlagPresent: Bool
-            if let sideMask = CustomHotkeyConfig.deviceModifierMask(for: effectiveKeyCode),
-               (flags.rawValue & 0xFFFF) != 0 {
-                targetFlagPresent = !targetModFlag.isEmpty && flags.contains(targetModFlag) && ((flags.rawValue & sideMask) != 0)
-            } else {
-                targetFlagPresent = !targetModFlag.isEmpty && flags.contains(targetModFlag)
-            }
+            let targetFlagPresent = Self.resolveModifierFlagPresent(
+                keyCode: keyCode,
+                effectiveKeyCode: effectiveKeyCode,
+                flags: flags,
+                targetModFlag: targetModFlag,
+                isCurrentlyDown: stateMachine.isFnDown,
+                sideMaskObservedOnDown: &sideMaskObservedOnDown
+            )
             let hasOtherModifiers = !flags.intersection(otherModsMask).isEmpty
             let capsLockActive = flags.contains(.maskAlphaShift)
             action = stateMachine.handleFlagsChanged(

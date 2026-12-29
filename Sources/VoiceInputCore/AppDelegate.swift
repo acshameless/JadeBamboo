@@ -71,6 +71,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             let domain = rawDomain.flatMap(SettingsChangeDomain.init(rawValue:)) ?? .all
             Task { @MainActor [weak self] in
                 guard let self = self else { return }
+                self.fnMonitor.setHotkey(self.settings.pushToTalkKey, customHotkey: self.settings.customHotkey)
                 self.refreshPermissionWarnings()
                 if domain == .engine || domain == .all {
                     self.speechService.prewarm(language: self.settings.language)
