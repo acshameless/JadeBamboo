@@ -228,7 +228,7 @@ public class WindowsRegressionAndChaosTests
     }
 
     [Fact]
-    public void JD013_JD4003_Chaos_ConcurrentCancelAndServerShutdownNeverDeadlock()
+    public async Task JD013_JD4003_Chaos_ConcurrentCancelAndServerShutdownNeverDeadlock()
     {
         using var audio = new AudioCaptureService();
         using var asr = new ASRService();
@@ -246,7 +246,9 @@ public class WindowsRegressionAndChaosTests
                 }
             }));
         }
-        bool completedInTime = Task.WaitAll(tasks.ToArray(), TimeSpan.FromSeconds(10));
-        Assert.True(completedInTime, "Concurrent audio cancel & ASR server shutdown must never deadlock.");
+        var all = Task.WhenAll(tasks);
+        var completed = await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(10)));
+        Assert.Same(all, completed);
+        await all;
     }
 }

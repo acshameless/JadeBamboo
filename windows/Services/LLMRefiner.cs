@@ -294,7 +294,7 @@ public sealed class LLMRefiner : IDisposable
         // Short-input expansion guard (<10 chars cannot suddenly expand into a paragraph)
         if (original.Length < 10)
         {
-            if (refined.Length > Math.Max(original.Length * 4, 36)) return false;
+            if (refined.Length > Math.Max(original.Length * 4, 24)) return false;
         }
         else
         {
