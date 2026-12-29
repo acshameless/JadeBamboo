@@ -180,46 +180,52 @@
         radial-gradient(64% 48% at 50% 10%, rgba(198, 154, 75, 0.14) 0%, rgba(11, 46, 38, 0) 70%),
         linear-gradient(180deg, #0D3930 0%, #092B24 58%, #061D18 100%);
       color: var(--ivory);
-      padding: 80px 0 52px;
+      padding: 86px 0 54px;
       text-align: center;
     }
     .hero h1 {
       font-family: var(--font-display);
-      font-size: clamp(2.1rem, 4.1vw, 3.25rem);
+      font-size: clamp(2.15rem, 4.2vw, 3.3rem);
       font-weight: 600; letter-spacing: 0.06em; line-height: 1.14;
-      color: var(--ivory); margin-bottom: 18px; text-wrap: balance;
+      color: var(--ivory); margin-bottom: 26px; text-wrap: balance;
     }
-    .hero-poem-wrap {
+
+    /* Full-Bleed Poetic Interlude Band preserved verbatim beneath H1 */
+    .hero-interlude {
       position: relative;
-      max-width: 820px; margin: 0 auto 24px;
-      overflow: hidden; border-radius: 6px;
+      width: 100%;
+      background: radial-gradient(ellipse at 50% 50%, #104036 0%, #07221C 68%, #041512 100%);
+      border-top: 1px solid var(--line-dark);
+      border-bottom: 1px solid var(--line-dark);
+      padding: 46px 0;
+      margin-bottom: 34px;
+      text-align: center;
+      overflow: hidden;
     }
-    .hero-poem-bg {
+    .hero-interlude .interlude-bg-svg {
       position: absolute; inset: 0; width: 100%; height: 100%;
       pointer-events: none; opacity: 0.34;
     }
-    .hero-poem-box {
-      position: relative; z-index: 2;
-      max-width: 720px; margin: 0 auto;
-      padding: 18px 26px;
-      border: 1px solid rgba(229, 200, 129, 0.32);
-      background: rgba(6, 26, 22, 0.50);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    .hero-interlude .interlude-box {
+      position: relative; z-index: 2; max-width: 760px; margin: 0 auto;
+      padding: 30px 36px; border: 1px solid rgba(229, 200, 129, 0.34);
+      background: rgba(6, 26, 22, 0.56); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     }
-    .hero-poem-tag {
-      display: inline-block; font-size: 0.8125rem; letter-spacing: 0.3em;
-      color: var(--gold-bright); margin-bottom: 8px;
+    .hero-interlude .interlude-tag {
+      display: inline-block; font-size: var(--text-sm); letter-spacing: 0.3em;
+      color: var(--gold-bright); margin-bottom: 12px;
     }
-    .hero-poem-verse {
-      font-family: var(--font-display); font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+    .hero-interlude .interlude-verse {
+      font-family: var(--font-display); font-size: clamp(1.45rem, 3vw, 2.15rem);
       font-weight: 600; letter-spacing: 0.1em; line-height: 1.3;
-      color: var(--ivory); margin-bottom: 8px; text-wrap: balance;
+      color: var(--ivory); margin-bottom: 12px; text-wrap: balance;
     }
-    .hero-poem-sub {
-      font-size: 0.92rem; color: var(--ivory-muted); letter-spacing: 0.06em; line-height: 1.5;
+    .hero-interlude .interlude-sub {
+      font-size: var(--text-body); color: var(--ivory-muted); letter-spacing: 0.06em;
     }
+
     .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
-    .hero-cta-below { margin-top: 26px; margin-bottom: 0; }
+    .hero-cta-below { margin-top: 28px; margin-bottom: 0; }
     .btn-primary, .btn-secondary {
       display: inline-flex; align-items: center; justify-content: center;
       height: 44px; padding: 0 24px; border-radius: 999px;
@@ -790,13 +796,14 @@
       .hero { padding: 78px 0 42px; }
       .cta-row { flex-direction: column; align-items: center; }
       .btn-primary, .btn-secondary { width: 100%; max-width: 340px; }
-      .hero-art-wrap { padding: 24px 20px 54px; }
+      .hero-art-wrap { padding: 24px 20px 50px; }
       .hero-pillars { height: 158px; }
       .hero-frame-svg { display: none; }
       .hero-state-title { font-size: 1.0rem; letter-spacing: 0.14em; }
-      .hero-poem-box { padding: 15px 14px; }
-      .hero-poem-verse { font-size: 1.12rem; letter-spacing: 0.05em; }
-      .hero-poem-sub { font-size: 0.84rem; }
+      .hero-interlude { padding: 34px 0; margin-bottom: 24px; }
+      .hero-interlude .interlude-box { padding: 22px 18px; }
+      .hero-interlude .interlude-verse { font-size: 1.15rem; letter-spacing: 0.05em; }
+      .hero-interlude .interlude-sub { font-size: 0.86rem; }
       .hero-cta-below { margin-top: 22px; }
       .section { padding: 56px 0; }
       .roots-deck { grid-template-columns: 1fr; gap: 12px; }
@@ -863,21 +870,25 @@
     <section class="hero" id="heroSection">
       <div class="container">
         <h1 data-i18n="hero_title">青竹凝声，念起成章</h1>
+      </div>
 
-        <div class="hero-poem-wrap" data-i18n-aria="aria_interlude" aria-label="青竹剑意序章">
-          <svg class="hero-poem-bg" viewBox="0 0 820 180" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="410" cy="90" r="148" stroke="#C69A4B" stroke-width="0.9" stroke-dasharray="8 8"/>
-            <circle cx="410" cy="90" r="108" stroke="#E5C881" stroke-width="0.7" stroke-opacity="0.65"/>
-            <line x1="20" y1="90" x2="210" y2="90" stroke="#C69A4B" stroke-width="0.8"/>
-            <line x1="610" y1="90" x2="800" y2="90" stroke="#C69A4B" stroke-width="0.8"/>
-          </svg>
-          <div class="hero-poem-box">
-            <span class="hero-poem-tag" data-i18n="interlude_tag">青竹蜂云 · 灵台传音</span>
-            <p class="hero-poem-verse" data-i18n="interlude_verse">青竹凝灵成剑意，一念生风字自来</p>
-            <p class="hero-poem-sub" data-i18n="interlude_sub">以声代笔，念起成章；虽凡人之器，自有洞府之妙。</p>
+      <div class="hero-interlude" data-i18n-aria="aria_interlude" aria-label="青竹剑意序章">
+        <svg class="interlude-bg-svg" viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="600" cy="140" r="220" stroke="#C69A4B" stroke-width="0.9" stroke-dasharray="8 8"/>
+          <circle cx="600" cy="140" r="160" stroke="#E5C881" stroke-width="0.7" stroke-opacity="0.65"/>
+          <line x1="80" y1="140" x2="360" y2="140" stroke="#C69A4B" stroke-width="0.8"/>
+          <line x1="840" y1="140" x2="1120" y2="140" stroke="#C69A4B" stroke-width="0.8"/>
+        </svg>
+        <div class="container">
+          <div class="interlude-box">
+            <span class="interlude-tag" data-i18n="interlude_tag">传音入密 · 静守灵台</span>
+            <p class="interlude-verse" data-i18n="interlude_verse">清风过竹影无痕，一语轻落字自生</p>
+            <p class="interlude-sub" data-i18n="interlude_sub">不惊尘嚣，声止意达；虽为凡俗小器，亦藏静水深流。</p>
           </div>
         </div>
+      </div>
 
+      <div class="container">
         <div class="hero-stage">
           <div class="hero-art-wrap" id="heroArtWrap">
             <!-- Gilded Art-Nouveau Corner Filigree Border (zero center circles, zero static twigs) -->
@@ -898,12 +909,12 @@
 
             <canvas class="hero-fx-canvas" id="heroFxCanvas" aria-hidden="true"></canvas>
 
-            <!-- Left Column: 4 Restrained 4-Char Xianxia States (16 chars) -->
+            <!-- Left Column: The 4 Real Sequential Dictation Capsule States -->
             <div class="hero-col left">
               <div class="hero-state-item" id="inscrL0"><span class="hero-state-title" data-i18n="st_l0_t">传音法阵</span></div>
-              <div class="hero-state-item" id="inscrL1"><span class="hero-state-title" data-i18n="st_l1_t">绵息传音</span></div>
-              <div class="hero-state-item" id="inscrL2"><span class="hero-state-title" data-i18n="st_l2_t">凝声成字</span></div>
-              <div class="hero-state-item" id="inscrL3"><span class="hero-state-title" data-i18n="st_l3_t">神识润色</span></div>
+              <div class="hero-state-item" id="inscrL1"><span class="hero-state-title" data-i18n="st_l1_t">凝声成字</span></div>
+              <div class="hero-state-item" id="inscrL2"><span class="hero-state-title" data-i18n="st_l2_t">神识润色</span></div>
+              <div class="hero-state-item" id="inscrL3"><span class="hero-state-title" data-i18n="st_l3_t">落字成章</span></div>
             </div>
 
             <!-- Center Interactive Five-Tone (宫商角徵羽) Bamboo Pillars -->
@@ -924,21 +935,20 @@
               </div>
             </div>
 
-            <!-- Right Column: 4 Restrained 4-Char Xianxia Outcomes (16 chars) -->
+            <!-- Right Column: The 4 Real In-App Modules & Protection States -->
             <div class="hero-col right">
               <div class="hero-state-item" id="inscrR0"><span class="hero-state-title" data-i18n="st_r0_t">灵识改写</span></div>
-              <div class="hero-state-item" id="inscrR1"><span class="hero-state-title" data-i18n="st_r1_t">通言化语</span></div>
-              <div class="hero-state-item" id="inscrR2"><span class="hero-state-title" data-i18n="st_r2_t">落字成章</span></div>
+              <div class="hero-state-item" id="inscrR1"><span class="hero-state-title" data-i18n="st_r1_t">传音符笺</span></div>
+              <div class="hero-state-item" id="inscrR2"><span class="hero-state-title" data-i18n="st_r2_t">洞府御制</span></div>
               <div class="hero-state-item" id="inscrR3"><span class="hero-state-title" data-i18n="st_r3_t">禁制护持</span></div>
             </div>
 
-            <!-- Minimalist Fused Beacon Dot + Live Timer Only -->
+            <!-- Single Serene Breathing Status Beacon (timer removed) -->
             <div class="hero-fused-telemetry">
               <span class="dock-beacon" aria-hidden="true">
                 <span class="dock-beacon-ring" id="capBeaconRing"></span>
                 <span class="cap-dot" id="capDot"></span>
               </span>
-              <span class="cap-time" id="capTime">00:00.0</span>
             </div>
           </div>
         </div>
@@ -1200,13 +1210,13 @@
           aria_five_tones: '移入五音柱体验实时传音律动',
           inscr_l_hdr: '胶囊 · 法态',
           st_l0_t: '传音法阵', st_l0_s: '按住热键 · 实时聆听',
-          st_l1_t: '绵息传音', st_l1_s: '双击免按 · 长言不断',
-          st_l2_t: '凝声成字', st_l2_s: '本机千问 · 离线秒解',
-          st_l3_t: '神识润色', st_l3_s: '去芜存菁 · 单位规整',
+          st_l1_t: '凝声成字', st_l1_s: '本机千问 · 离线秒解',
+          st_l2_t: '神识润色', st_l2_s: '去芜存菁 · 单位规整',
+          st_l3_t: '落字成章', st_l3_s: '瞬息直插 · 切窗留笺',
           inscr_r_hdr: '法器 · 灵效',
           st_r0_t: '灵识改写', st_r0_s: '划词按 Tab · 开口精修',
-          st_r1_t: '通言化语', st_r1_s: '混说自识 · 随心转译',
-          st_r2_t: '落字成章', st_r2_s: '瞬息直插 · 切窗留笺',
+          st_r1_t: '传音符笺', st_r1_s: '双轨留痕 · 点即复制',
+          st_r2_t: '洞府御制', st_r2_s: '自定热键 · 止车防误',
           st_r3_t: '禁制护持', st_r3_s: '密码拒录 · 寸息不泄',
           cap_idle: '传音法阵', cap_rec: '传音法阵', cap_decode: '凝声成字', cap_ref: '神识润色', cap_done: '落字成章',
           roots_title: '四脉灵根，器不在繁，贵在称手',
@@ -1215,9 +1225,9 @@
           rc_fire_t: '神识润色', rc_fire_b: '去芜存菁 · 严守原意', rc_fire_d: '自动滤除口语废话、确定性规整 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意软件选中文字按 Tab 即可开口改写。',
           rc_water_t: '传音符笺', rc_water_b: '双轨留痕 · 滴水不漏', rc_water_d: '切窗失焦自动封存；顶栏一键展开 50–500 条传音符笺（原文/润色双轨留存）与 40 条剪贴板旧录，点即复制；支持目标语种自动转译。',
           rc_earth_t: '洞府御制', rc_earth_b: '双端原生 · 谨守分寸', rc_earth_d: 'macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；自定义热键与双击连录，聊天自动回车而终端与代码域止车防误。',
-          interlude_tag: '青竹蜂云 · 灵台传音',
-          interlude_verse: '青竹凝灵成剑意，一念生风字自来',
-          interlude_sub: '以声代笔，念起成章；虽凡人之器，自有洞府之妙。',
+          interlude_tag: '传音入密 · 静守灵台',
+          interlude_verse: '清风过竹影无痕，一语轻落字自生',
+          interlude_sub: '不惊尘嚣，声止意达；虽为凡俗小器，亦藏静水深流。',
           wf_title: '五行流转，瞬息落字',
           wf_sub: '外环五阶沿圆阵相生流转，阵心五柱青竹节律随声共鸣，从按诀启阵到无痕落字一气呵成。',
           s1_t: '金 · 商音启阵', s1_b: '按诀瞬息唤出墨玉胶囊，ESC 随时收诀撤回。',
@@ -1252,13 +1262,13 @@
           aria_five_tones: 'Hover over the five-tone pillars to preview live dictation rhythm',
           inscr_l_hdr: 'CAPSULE · STATES',
           st_l0_t: 'Voice Array', st_l0_s: 'Hold hotkey · Live listening',
-          st_l1_t: 'Hands-Free', st_l1_s: 'Double-tap · Up to 5 min',
-          st_l2_t: 'Decoding', st_l2_s: 'Local Qwen3 · Offline ASR',
-          st_l3_t: 'AI Polish', st_l3_s: 'Clean fillers · Tech units',
+          st_l1_t: 'Decoding', st_l1_s: 'Local Qwen3 · Offline ASR',
+          st_l2_t: 'AI Polish', st_l2_s: 'Clean fillers · Tech units',
+          st_l3_t: 'Committed', st_l3_s: 'Direct paste · Instant type',
           inscr_r_hdr: 'CRAFT · EFFECTS',
           st_r0_t: 'AI Rewrite', st_r0_s: 'Select + Tab · Voice edit',
-          st_r1_t: 'Auto Translate', st_r1_s: '5 languages · Target output',
-          st_r2_t: 'Committed', st_r2_s: 'Direct paste · Inbox backup',
+          st_r1_t: 'Voice Scroll', st_r1_s: 'Dual history · One-click copy',
+          st_r2_t: 'Preferences', st_r2_s: 'Custom hotkey · Smart rules',
           st_r3_t: 'Protected', st_r3_s: 'Password guard · Zero leak',
           cap_idle: 'Voice Array', cap_rec: 'Voice Array', cap_decode: 'Decoding', cap_ref: 'AI Polish', cap_done: 'Committed',
           roots_title: 'Four Roots, Crafted for Daily Flow',
@@ -1267,9 +1277,9 @@
           rc_fire_t: 'AI Polish', rc_fire_b: 'Clean · Faithful', rc_fire_d: 'Strips filler words and formats 100 MHz / 2 GB units deterministically while protecting 5G & CLI commands. Highlight text + Tab to rewrite by voice.',
           rc_water_t: 'Voice Scroll', rc_water_b: 'Dual Track · Zero Loss', rc_water_d: 'Auto-saves on focus loss; 50–500 raw/polished transcripts and 40 clipboard entries right in the menu bar, plus target-language translation.',
           rc_earth_t: 'Native Craft', rc_earth_b: 'macOS & Windows', rc_earth_d: 'Native SwiftUI & .NET 8 WPF idling at ~35 MB RAM. Custom hotkeys & double-tap lock; Auto-Enter in chat while suppressed in Terminals & IDEs.',
-          interlude_tag: 'VOICE · SPIRIT VOICE',
-          interlude_verse: 'Jade Spirit Condensed into Blade, Thought Flows into Words',
-          interlude_sub: 'Speak instead of typing — calm as bamboo, swift as thought.',
+          interlude_tag: 'QUIET VOICE · STILL MIND',
+          interlude_verse: 'A Breeze Passes Bamboo Without a Trace; Spoken Thought Becomes Clear Text',
+          interlude_sub: 'Undisturbed by noise, faithful to intent — a humble desktop craft running deep and calm.',
           wf_title: 'Five-Element Acoustic Pipeline',
           wf_sub: 'Five stages orbiting in seamless succession around the rhythmic bamboo core, from key-down to text commit.',
           s1_t: 'Metal · Capture', s1_b: 'Custom hotkey wakes the capsule instantly; ESC cancels anytime.',
@@ -1304,13 +1314,13 @@
           aria_five_tones: '五音柱にカーソルを合わせてリアルタイム音声律動を体験',
           inscr_l_hdr: 'カプセル · 法態',
           st_l0_t: '伝音法陣', st_l0_s: '長押し · リアルタイム聴取',
-          st_l1_t: '連続録音', st_l1_s: '2回押し · 最大5分収録',
-          st_l2_t: '凝声成字', st_l2_s: 'Qwen3 本機 · オフライン変換',
-          st_l3_t: '神識潤色', st_l3_s: '無駄語除去 · 単位整形',
+          st_l1_t: '凝声成字', st_l1_s: 'Qwen3 本機 · オフライン変換',
+          st_l2_t: '神識潤色', st_l2_s: '無駄語除去 · 単位整形',
+          st_l3_t: '落字成章', st_l3_s: '即時挿入 · 履歴退避',
           inscr_r_hdr: '法器 · 霊効',
           st_r0_t: '霊識改写', st_r0_s: '選択 + Tab · 音声推敲',
-          st_r1_t: '五語直訳', st_r1_s: '5言語混在 · 指定言語出力',
-          st_r2_t: '入力完了', st_r2_s: '即時挿入 · 履歴自動退避',
+          st_r1_t: '伝音符箋', st_r1_s: '二重保存 · 即コピー',
+          st_r2_t: '洞府御制', st_r2_s: '任意キー · 誤送信防止',
           st_r3_t: '禁制護持', st_r3_s: 'パスワード遮断 · 漏洩ゼロ',
           cap_idle: '伝音法陣', cap_rec: '伝音法陣', cap_decode: '凝声成字', cap_ref: '神識潤色', cap_done: '入力完了',
           roots_title: '四脈の霊根、簡潔にして自在',
@@ -1319,9 +1329,9 @@
           rc_fire_t: '神識潤色', rc_fire_b: 'フィラー除去・単位整形', rc_fire_d: '口語の無駄語を除き 100 MHz / 2 GB を自動整形、5G や CLI は保護。テキスト選択＋Tab で音声改写。',
           rc_water_t: '伝音符箋', rc_water_b: '原文＆補正の二重保存', rc_water_d: 'フォーカス移動時も自動退避。50〜500件の履歴と 40件のクリップボード履歴を即コピー、自動翻訳対応。',
           rc_earth_t: '洞府御制', rc_earth_b: 'ネイティブ軽量', rc_earth_d: 'SwiftUI & WPF ネイティブで待機 ~35 MB。任意ホットキー、チャット自動 Enter・ターミナル誤送信防止。',
-          interlude_tag: '青竹蜂雲 · 霊台伝音',
-          interlude_verse: '青竹凝霊成剣意、一念生風字自来',
-          interlude_sub: '声で綴り、想いがそのまま文章になる。',
+          interlude_tag: '伝音入密 · 静守霊台',
+          interlude_verse: '清風竹を過ぎて影を残さず、一語軽く落ちて字となる',
+          interlude_sub: '喧騒を驚かさず、声止みて意届く。凡俗の器なれど、静水深流を蔵す。',
           wf_title: '五行流転、瞬時に落字',
           wf_sub: '5段階の音響パイプラインが円環のように連なり、キー押下から安全なペーストまで一気に完結。',
           s1_t: '金 · 即時起動', s1_b: 'キー押下で瞬時にカプセルを起動、ESC でいつでも中断。',
@@ -1356,13 +1366,13 @@
           aria_five_tones: '오음 기둥에 마우스를 올려 실시간 음성 리듬 미리보기',
           inscr_l_hdr: '캡슐 · 법태',
           st_l0_t: '전음법진', st_l0_s: '길게 누름 · 실시간 청취',
-          st_l1_t: '연속 녹음', st_l1_s: '두 번 탭 · 최대 5분',
-          st_l2_t: '응성성자', st_l2_s: '로컬 Qwen3 · 오프라인 전사',
-          st_l3_t: '신식윤색', st_l3_s: '군더더기 제거 · 단위 정규화',
+          st_l1_t: '응성성자', st_l1_s: '로컬 Qwen3 · 오프라인 전사',
+          st_l2_t: '신식윤색', st_l2_s: '군더더기 제거 · 단위 정규화',
+          st_l3_t: '낙자성장', st_l3_s: '즉시 입력 · 기록 보관',
           inscr_r_hdr: '법기 · 영효',
           st_r0_t: '영식개작', st_r0_s: '드래그 + Tab · 음성 수정',
-          st_r1_t: '오어직역', st_r1_s: '5개국 혼용 · 목표어 출력',
-          st_r2_t: '입력 완료', st_r2_s: '즉시 입력 · 기록 자동 보관',
+          st_r1_t: '전음부전', st_r1_s: '원문 교정 · 원클릭 복사',
+          st_r2_t: '동부어제', st_r2_s: '맞춤 단축키 · 오전송 방지',
           st_r3_t: '금제호지', st_r3_s: '비밀번호 차단 · 유출 제로',
           cap_idle: '전음법진', cap_rec: '전음법진', cap_decode: '응성성자', cap_ref: '신식윤색', cap_done: '입력 완료',
           roots_title: '네 갈래 영근, 간결하고 정확한 도구',
@@ -1371,9 +1381,9 @@
           rc_fire_t: '신식윤색', rc_fire_b: '군더더기 제거', rc_fire_d: '말버릇을 정리하고 100 MHz / 2 GB 단위를 정규화하며 5G·CLI는 보호. 선택 후 Tab으로 음성 수정.',
           rc_water_t: '전음부전', rc_water_b: '원문·교정 보관', rc_water_d: '포커스 이동 시 자동 보존. 50~500개 기록과 40개 클립보드 내역을 메뉴바에서 원클릭 복사.',
           rc_earth_t: '동부어제', rc_earth_b: '네이티브 초경량', rc_earth_d: 'SwiftUI & WPF 네이티브, 대기 ~35 MB. 사용자 정의 단축키 및 터미널·IDE 오전송 방지.',
-          interlude_tag: '청죽봉운 · 영대전음',
-          interlude_verse: '청죽의 영기 검의로 맺혀, 한 생각에 글이 흐르네',
-          interlude_sub: '목소리로 쓰고 생각대로 완성하는 데스크톱 법기.',
+          interlude_tag: '전음입밀 · 정수영대',
+          interlude_verse: '맑은 바람 대숲을 지나 흔적 없고, 한 마디 가벼이 떨어져 글이 되네',
+          interlude_sub: '소란을 깨우지 않고 뜻을 전하는, 고요하고 깊은 데스크톱 법기.',
           wf_title: '오행유전, 순식간에 낙자',
           wf_sub: '5단계 음향 파이프라인이 원진처럼 순환하며 키 입력부터 안전한 붙여넣기까지 이어집니다.',
           s1_t: '금 · 즉시 가동', s1_b: '키를 누르면 즉시 캡슐 실행, ESC로 언제든 취소.',
@@ -1408,13 +1418,13 @@
           aria_five_tones: 'Survolez les cinq piliers sonores pour tester le rythme vocal',
           inscr_l_hdr: 'CAPSULE · ÉTATS',
           st_l0_t: 'Dictée', st_l0_s: 'Maintenir · Écoute directe',
-          st_l1_t: 'Continu', st_l1_s: 'Double-tap · Jusqu’à 5 min',
-          st_l2_t: 'Décodage', st_l2_s: 'Qwen3 local · Hors ligne',
-          st_l3_t: 'Affinage IA', st_l3_s: 'Tics retirés · Unités nettes',
+          st_l1_t: 'Décodage', st_l1_s: 'Qwen3 local · Hors ligne',
+          st_l2_t: 'Affinage IA', st_l2_s: 'Tics retirés · Unités nettes',
+          st_l3_t: 'Inséré', st_l3_s: 'Curseur · Saisie directe',
           inscr_r_hdr: 'EFFETS · GARDE',
           st_r0_t: 'Réécriture', st_r0_s: 'Sélection + Tab à la voix',
-          st_r1_t: 'Traduction', st_r1_s: '5 langues · Sortie ciblée',
-          st_r2_t: 'Inséré', st_r2_s: 'Curseur · Sauvegarde auto',
+          st_r1_t: 'Boîte vocale', st_r1_s: 'Double historique · Copie',
+          st_r2_t: 'Réglages', st_r2_s: 'Raccourci libre · Règles',
           st_r3_t: 'Protégé', st_r3_s: 'Mots de passe bloqués · Privé',
           cap_idle: 'Dictée', cap_rec: 'Dictée', cap_decode: 'Décodage', cap_ref: 'Affinage IA', cap_done: 'Inséré',
           roots_title: 'Quatre racines, un outil maîtrisé',
@@ -1423,9 +1433,9 @@
           rc_fire_t: 'Affinage IA', rc_fire_b: 'Fidèle au sens', rc_fire_d: 'Supprime les tics oraux et normalise 100 MHz / 2 GB tout en protégeant 5G et CLI. Sélection + Tab pour réécrire à la voix.',
           rc_water_t: 'Boîte vocale', rc_water_b: 'Zéro perte', rc_water_d: 'Sauvegarde auto si le focus change ; 50–500 dictées et 40 éléments du presse-papiers dans la barre de menus.',
           rc_earth_t: 'Artisanat natif', rc_earth_b: 'macOS & Windows', rc_earth_d: 'SwiftUI & WPF natifs (~35 Mo au repos). Raccourci libre, Entrée auto dans le chat et bloquée dans Terminal/IDE.',
-          interlude_tag: 'VOICE · VOIX D’ESPRIT',
-          interlude_verse: 'L’esprit du bambou fait lame, la pensée devient texte',
-          interlude_sub: 'Parlez au lieu de frapper — calme, précis et immédiat.',
+          interlude_tag: 'VOIX SECRÈTE · ESPRIT CALME',
+          interlude_verse: 'La brise traverse le bambou sans trace ; la parole devient texte',
+          interlude_sub: 'Calme, discret et fidèle — un instrument sobre d’une profondeur sereine.',
           wf_title: 'Pipeline acoustique en cinq éléments',
           wf_sub: 'Cinq étapes en orbite fluide autour du cœur en bambou rythmé, de l’appui touche à l’insertion sûre.',
           s1_t: 'Métal · Capture', s1_b: 'Capsule ouverte instantanément ; Échap annule à tout moment.',
@@ -1978,50 +1988,43 @@
         clearFinish();
         activeStart = performance.now();
         setDockPhase('rec');
-        capTime.className = 'cap-time live';
-        capTime.textContent = '00:00.0';
         heroPillars.forEach((p) => p.classList.add('active-glow'));
         setInscrLit(0, -1); // 传音法阵
-        spawnHorizontalWave(0.82, true);
-        spawnPhysicalLeaves(0.85, false);
+        spawnHorizontalWave(0.68, true);
+        spawnPhysicalLeaves(0.68, false);
         ensureRafRunning();
       }
 
       function finishSimulatedDictation() {
-        const elapsedMs = Math.max(200, performance.now() - activeStart);
-        // Step 1: 凝声成字 (0.42s)
+        // Step 1: 凝声成字 (0.48s)
         setDockPhase('decode');
-        setInscrLit(2, -1);
-        spawnHorizontalWave(0.60, true);
+        setInscrLit(1, -1);
+        spawnHorizontalWave(0.48, true);
 
-        // Step 2: 神识润色 (0.72s, exact Five-Tone wave across 宫商角徵羽)
+        // Step 2: 神识润色 (0.78s, calm Five-Tone wave across 宫商角徵羽)
         finishTimers.push(setTimeout(() => {
           setDockPhase('ref');
-          setInscrLit(3, -1);
-          spawnHorizontalWave(0.55, true);
-        }, 420));
+          setInscrLit(2, -1);
+          spawnHorizontalWave(0.44, true);
+        }, 480));
 
-        // Step 3: 落字成章 (1.6s, vivid emerald dot + final duration)
+        // Step 3: 落字成章 (1.6s, vivid emerald dot)
         finishTimers.push(setTimeout(() => {
           setDockPhase('done');
-          capTime.className = 'cap-time done';
-          capTime.textContent = fmtTime(elapsedMs);
           heroPillars.forEach((p) => p.classList.remove('active-glow'));
-          setInscrLit(-1, 2); // 落字成章
-          spawnHorizontalWave(0.75, false);
-          spawnPhysicalLeaves(0.70, false);
-        }, 1140));
+          setInscrLit(3, -1); // 落字成章
+          spawnHorizontalWave(0.54, false);
+          spawnPhysicalLeaves(0.52, false);
+        }, 1260));
 
         // Return peacefully to serene green-light standby
         finishTimers.push(setTimeout(() => {
           tapDemoRunning = false;
           if (!hovered) {
             setDockPhase('idle');
-            capTime.className = 'cap-time';
-            capTime.textContent = '00:00.0';
             setInscrLit(-1, -1);
           }
-        }, 2800));
+        }, 2900));
       }
 
       // Hover mouse directly over the center 5-tone bamboo pillars to wake live realistic dictation!
@@ -2117,8 +2120,6 @@
           hovered = false;
           clearFinish();
           setDockPhase('idle');
-          capTime.className = 'cap-time';
-          capTime.textContent = '00:00.0';
           setInscrLit(-1, -1);
         }
         syncOrbitTimer();
@@ -2130,93 +2131,88 @@
         rafId = null;
         const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
         lastFrameTime = now;
-        const fpsScale = dt * 30.0; // Normalize envelope rates to the real macOS app's 30fps tick
+        const fpsScale = dt * 30.0;
 
         const isListening = demoPhase === 'rec';
         const isPolishing = demoPhase === 'decode' || demoPhase === 'ref';
 
-        if (isListening) {
-          const elapsed = now - activeStart;
-          capTime.textContent = fmtTime(elapsed);
-          // After 2.8s continuous hover, highlight 连录传音 (hands-free long recording)
-          setInscrLit(elapsed > 2800 ? 1 : 0, -1);
-        }
-
         if (!reducedMotion) {
           if (heroVisible || isListening || isPolishing) {
-            let visualEnergy = 0.12;
+            let visualEnergy = 0.22;
             const levels = [0, 0, 0, 0, 0];
 
             if (isPolishing) {
               // Silky Five-Tone wave (宫 → 商 → 角 → 徵 → 羽)
-              refiningPhase += 0.10 * fpsScale;
-              visualEnergy = 0.50;
+              refiningPhase += 0.085 * fpsScale;
+              visualEnergy = 0.46;
               for (let i = 0; i < 5; i++) {
                 const wave = 0.5 + 0.5 * Math.sin(refiningPhase - i * 0.85);
-                levels[i] = 0.20 + wave * 0.68;
+                levels[i] = 0.26 + wave * 0.58;
               }
             } else if (isListening) {
-              // Song-Yu gentle tea-breath phrasing: cohesive, unhurried rise and long soft tail
+              // Calming, steady, reassuring vocal resonance when hovering over the 5-tone pillars
               const rawRms = sampleRealisticSpeechRMS(dt);
-              const boosted = rawRms > 0.01 ? Math.min(1.0, Math.pow(rawRms, 0.58) * 1.10) : 0.0;
-              const rate = boosted > envelopeLevel ? ATTACK_RATE : RELEASE_RATE;
+              const boosted = rawRms > 0.01 ? Math.min(0.95, Math.pow(rawRms, 0.62) * 1.04) : 0.08;
+              const rate = boosted > envelopeLevel ? 0.18 : 0.075;
               const alpha = 1 - Math.pow(1 - rate, fpsScale);
               envelopeLevel += (boosted - envelopeLevel) * alpha;
-              recordingPhase += 0.11 * fpsScale;
+              recordingPhase += 0.095 * fpsScale;
               visualEnergy = envelopeLevel;
 
               for (let i = 0; i < 5; i++) {
-                const flow = 0.5 + 0.5 * Math.sin(recordingPhase - i * 0.88);
-                const level = envelopeLevel * BAR_WEIGHTS[i] * (0.78 + 0.26 * flow);
-                levels[i] = Math.max(0.10, Math.min(1.0, level));
+                const tide = 0.5 + 0.5 * Math.sin(recordingPhase - i * 0.86);
+                const level = 0.16 + envelopeLevel * BAR_WEIGHTS[i] * (0.64 + 0.30 * tide);
+                levels[i] = Math.max(0.14, Math.min(0.96, level));
               }
 
               const delta = envelopeLevel - prevRms;
-              if ((delta > 0.045 && envelopeLevel > 0.34 && now - lastWaveTime > 480) || (envelopeLevel > 0.58 && now - lastWaveTime > 760)) {
+              if ((delta > 0.035 && envelopeLevel > 0.36 && now - lastWaveTime > 640) || (envelopeLevel > 0.58 && now - lastWaveTime > 960)) {
                 lastWaveTime = now;
-                spawnHorizontalWave(envelopeLevel, true);
-                spawnPhysicalLeaves(envelopeLevel, false);
+                spawnHorizontalWave(envelopeLevel * 0.85, true);
+                spawnPhysicalLeaves(envelopeLevel * 0.85, false);
               }
               prevRms = envelopeLevel;
             } else {
-              // Serene tea-surface standby: calm gentle breathing
-              const alpha = 1 - Math.pow(1 - RELEASE_RATE, fpsScale);
-              envelopeLevel += (0.10 - envelopeLevel) * alpha;
-              recordingPhase += 0.045 * fpsScale;
-              visualEnergy = 0.11;
+              // Deeply reassuring natural pentatonic breathing tide at rest (calm, alive, soothing ~4.4s cycle)
+              const alpha = 1 - Math.pow(1 - 0.07, fpsScale);
+              envelopeLevel += (0.28 - envelopeLevel) * alpha;
+              recordingPhase += 0.048 * fpsScale;
+              visualEnergy = 0.22;
 
               for (let i = 0; i < 5; i++) {
-                const breath = 0.5 + 0.5 * Math.sin(recordingPhase - i * 0.78);
-                levels[i] = 0.12 + breath * 0.14 * BAR_WEIGHTS[i];
+                // Smooth overlapping golden-ratio waves create a natural, calming heartbeat without sharp peaks
+                const primary = 0.5 + 0.5 * Math.sin(recordingPhase - i * 0.72);
+                const harmonic = 0.5 + 0.5 * Math.sin(recordingPhase * 0.618 + i * 0.52);
+                levels[i] = 0.18 + (primary * 0.65 + harmonic * 0.35) * 0.42 * BAR_WEIGHTS[i];
               }
 
-              if (now - lastWaveTime > 3200) {
+              if (now - lastWaveTime > 2800) {
                 lastWaveTime = now;
-                spawnHorizontalWave(0.24, false);
+                spawnHorizontalWave(0.28, false);
               }
-              if (now - lastAmbientLeaf > 3400) {
+              if (now - lastAmbientLeaf > 3100) {
                 lastAmbientLeaf = now;
-                spawnPhysicalLeaves(0.26, false);
+                spawnPhysicalLeaves(0.30, false);
               }
-              prevRms = 0.10;
+              prevRms = 0.28;
             }
 
-            // Smooth, dignified height breathing & faint 宫商角徵羽 resonance
+            // Natural, unhurried vertical breathing & soft 宫商角徵羽 resonance
             for (let i = 0; i < 5; i++) {
               const lv = levels[i];
-              const sy = (isListening || isPolishing) ? (0.64 + lv * 0.50) : (0.90 + lv * 0.16);
+              const sy = (isListening || isPolishing) ? (0.70 + lv * 0.42) : (0.84 + lv * 0.26);
               heroPillars[i].style.transform = `scaleY(${sy.toFixed(3)})`;
               if (!isListening && !isPolishing) {
-                const glowA = (0.10 + lv * 0.28).toFixed(2);
-                heroPillars[i].style.filter = `drop-shadow(0 0 ${(4 + lv * 7).toFixed(1)}px rgba(229, 200, 129, ${glowA})) drop-shadow(0 8px 16px rgba(2, 16, 12, 0.60))`;
+                const glowA = (0.12 + lv * 0.32).toFixed(2);
+                heroPillars[i].style.filter = `drop-shadow(0 0 ${(4 + lv * 8).toFixed(1)}px rgba(229, 200, 129, ${glowA})) drop-shadow(0 8px 16px rgba(2, 16, 12, 0.58))`;
               } else {
                 heroPillars[i].style.filter = '';
               }
               if (pentatonicTones[i]) {
-                const toneAlpha = (0.22 + lv * ((isListening || isPolishing) ? 0.68 : 0.24)).toFixed(2);
+                const toneAlpha = (0.22 + lv * ((isListening || isPolishing) ? 0.66 : 0.34)).toFixed(2);
                 pentatonicTones[i].style.color = `rgba(242, 222, 168, ${toneAlpha})`;
-                pentatonicTones[i].style.textShadow = (isListening || isPolishing) && lv > 0.48
-                  ? `0 0 10px rgba(229, 200, 129, ${(lv * 0.72).toFixed(2)})`
+                pentatonicTones[i].style.textShadow = lv > 0.46
+                  ? `0 0 10px rgba(229, 200, 129, ${(lv * 0.62).toFixed(2)})`
                   : 'none';
               }
             }
