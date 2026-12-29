@@ -10,7 +10,7 @@
 
 Local-first, offline-capable multilingual push-to-talk voice input for **macOS 14+** (SwiftUI / AppKit) and **Windows 10/11** (.NET 8 WPF).
 
-🌐 **Website**: [https://voice.shameless.top](https://voice.shameless.top) · 📦 **Releases**: [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) · 🔒 **Privacy**: [PRIVACY.md](PRIVACY.md) · 📖 **Guide (ZH)**: [docs/GUIDE.md](docs/GUIDE.md)
+🌐 **Website**: [https://voice.shameless.top](https://voice.shameless.top) · 📦 **Releases**: [GitHub Releases](https://github.com/acshameless/voice/releases/latest) · 🔒 **Privacy**: [PRIVACY.md](PRIVACY.md) · 📖 **Guide (ZH)**: [docs/GUIDE.md](docs/GUIDE.md)
 
 Hold **`Fn`** on macOS or **`Right Ctrl`** on Windows (or any custom key) to speak, watch real-time 5-pillar bamboo waveform feedback in a frameless floating capsule HUD, and release to insert punctuated, unit-normalized text into any focused application.
 
@@ -67,10 +67,10 @@ Hold **`Fn`** on macOS or **`Right Ctrl`** on Windows (or any custom key) to spe
 ### macOS (Apple Silicon, One-Line Terminal Install)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-Or download directly from [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) (`JadeBamboo-macOS.dmg` or `JadeBamboo-Windows-x64.zip`) and verify against `SHA256SUMS.txt`:
+Or download directly from [GitHub Releases](https://github.com/acshameless/voice/releases/latest) (`JadeBamboo-macOS.dmg` or `JadeBamboo-Windows-x64.zip`) and verify against `SHA256SUMS.txt`:
 
 ```bash
 # macOS

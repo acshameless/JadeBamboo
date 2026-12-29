@@ -10,7 +10,7 @@
 
 **macOS 14+** (SwiftUI / AppKit) 및 **Windows 10/11** (.NET 8 WPF)을 위한 로컬 우선·오프라인 지원 다국어 푸시투토크 음성 입력 도구입니다.
 
-🌐 **공식 웹사이트**: [https://voice.shameless.top/?lang=ko](https://voice.shameless.top/?lang=ko) · 📦 **릴리스**: [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) · 🔒 **개인정보**: [PRIVACY.md](PRIVACY.md)
+🌐 **공식 웹사이트**: [https://voice.shameless.top/?lang=ko](https://voice.shameless.top/?lang=ko) · 📦 **릴리스**: [GitHub Releases](https://github.com/acshameless/voice/releases/latest) · 🔒 **개인정보**: [PRIVACY.md](PRIVACY.md)
 
 macOS에서는 **`Fn`**, Windows에서는 **`Right Ctrl`**(사용자 지정 가능)을 누른 채 말하고 손을 떼면 문장부호와 기술 단위가 정리된 텍스트가 현재 입력창에 바로 삽입됩니다.
 
@@ -38,10 +38,10 @@ macOS에서는 **`Fn`**, Windows에서는 **`Right Ctrl`**(사용자 지정 가�
 ### macOS (Apple Silicon 원라인 설치)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-또는 [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest)에서 `JadeBamboo-macOS.dmg` 또는 `JadeBamboo-Windows-x64.zip`을 내려받아 `SHA256SUMS.txt`로 검증 후 실행하세요.
+또는 [GitHub Releases](https://github.com/acshameless/voice/releases/latest)에서 `JadeBamboo-macOS.dmg` 또는 `JadeBamboo-Windows-x64.zip`을 내려받아 `SHA256SUMS.txt`로 검증 후 실행하세요.
 
 > **서명 안내**: 커뮤니티 빌드는 macOS 애드혹 서명(미공증), Windows 미서명 상태입니다. `SHA256SUMS.txt` 검증 후 첫 실행 시 macOS는 우클릭 → 열기, Windows는 추가 정보 → 실행을 선택하세요. macOS 업데이트 후 단축키가 동작하지 않으면 `tccutil reset Accessibility com.voiceinput.app` 실행 후 손쉬운 사용 권한을 다시 허용하세요.
 

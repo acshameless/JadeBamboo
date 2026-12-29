@@ -2,7 +2,7 @@
 set -eu
 (set -o pipefail) 2>/dev/null && set -o pipefail
 
-REPO="acshameless/JadeBamboo"
+REPO="acshameless/voice"
 APP_NAME="JadeBamboo.app"
 INSTALL_DIR="/Applications"
 MIN_FREE_KB=102400 # 100 MB safety margin

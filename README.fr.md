@@ -10,7 +10,7 @@
 
 Dictée vocale multilingue locale et confidentielle en mode appuyer-pour-parler pour **macOS 14+** (SwiftUI / AppKit) et **Windows 10/11** (.NET 8 WPF).
 
-🌐 **Site officiel** : [https://voice.shameless.top/?lang=fr](https://voice.shameless.top/?lang=fr) · 📦 **Téléchargements** : [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) · 🔒 **Confidentialité** : [PRIVACY.md](PRIVACY.md)
+🌐 **Site officiel** : [https://voice.shameless.top/?lang=fr](https://voice.shameless.top/?lang=fr) · 📦 **Téléchargements** : [GitHub Releases](https://github.com/acshameless/voice/releases/latest) · 🔒 **Confidentialité** : [PRIVACY.md](PRIVACY.md)
 
 Maintenez **`Fn`** sur macOS ou **`Ctrl droit`** sur Windows (raccourci personnalisable) pour dicter, observez l’onde sonore en temps réel dans la capsule flottante, puis relâchez pour insérer un texte ponctué et formaté dans n’importe quelle application.
 
@@ -38,10 +38,10 @@ Maintenez **`Fn`** sur macOS ou **`Ctrl droit`** sur Windows (raccourci personna
 ### macOS (Apple Silicon, une commande terminal)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-Ou téléchargez `JadeBamboo-macOS.dmg` / `JadeBamboo-Windows-x64.zip` depuis [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) et vérifiez `SHA256SUMS.txt`.
+Ou téléchargez `JadeBamboo-macOS.dmg` / `JadeBamboo-Windows-x64.zip` depuis [GitHub Releases](https://github.com/acshameless/voice/releases/latest) et vérifiez `SHA256SUMS.txt`.
 
 > **Note sur la signature** : les versions communautaires sont actuellement signées ad-hoc sur macOS (non notariées) et non signées sur Windows. Vérifiez toujours `SHA256SUMS.txt`, puis faites clic droit → **Ouvrir** sur macOS (ou **Informations complémentaires → Exécuter quand même** sur Windows). Après une mise à jour macOS, si le raccourci ne répond plus, exécutez `tccutil reset Accessibility com.voiceinput.app` puis réactivez l’accès dans **Accessibilité**.
 

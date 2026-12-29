@@ -10,7 +10,7 @@
 
 **macOS 14+**（SwiftUI / AppKit）および **Windows 10/11**（.NET 8 WPF）向けの、ローカル優先・オフライン対応・多言語プッシュトゥトーク音声入力アプリです。
 
-🌐 **公式サイト**: [https://voice.shameless.top/?lang=ja](https://voice.shameless.top/?lang=ja) · 📦 **リリース**: [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) · 🔒 **プライバシー**: [PRIVACY.md](PRIVACY.md)
+🌐 **公式サイト**: [https://voice.shameless.top/?lang=ja](https://voice.shameless.top/?lang=ja) · 📦 **リリース**: [GitHub Releases](https://github.com/acshameless/voice/releases/latest) · 🔒 **プライバシー**: [PRIVACY.md](PRIVACY.md)
 
 macOS では **`Fn`**、Windows では **`Right Ctrl`**（任意キーに変更可）を長押しして話し、離すだけで句読点や技術単位を整えたテキストを現在の入力欄へ即座に挿入します。
 
@@ -38,10 +38,10 @@ macOS では **`Fn`**、Windows では **`Right Ctrl`**（任意キーに変更�
 ### macOS（Apple Silicon・ワンライン導入）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-または [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) から `JadeBamboo-macOS.dmg` / `JadeBamboo-Windows-x64.zip` をダウンロードし、`SHA256SUMS.txt` で整合性を検証してください。
+または [GitHub Releases](https://github.com/acshameless/voice/releases/latest) から `JadeBamboo-macOS.dmg` / `JadeBamboo-Windows-x64.zip` をダウンロードし、`SHA256SUMS.txt` で整合性を検証してください。
 
 > **署名について**：コミュニティビルドは macOS ではアドホック署名（未公証）、Windows では未署名です。SHA-256 を検証のうえ初回は右クリック →「開く」（Windows は「詳細情報 → 実行」）から起動してください。macOS 更新後にキーが反応しない場合は `tccutil reset Accessibility com.voiceinput.app` を実行してアクセシビリティ権限を再許可してください。
 

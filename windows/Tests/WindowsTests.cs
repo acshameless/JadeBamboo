@@ -209,9 +209,9 @@ public class WindowsRegressionAndChaosTests
         Assert.False(UpdateChecker.IsVersionNewer("0.9.1+build.99", "0.9.1"));
         Assert.False(UpdateChecker.IsVersionNewer("0.9.1", "0.9.1"));
 
-        Assert.True(UpdateChecker.IsAllowedReleaseUrl("https://github.com/acshameless/JadeBamboo/releases/tag/v0.9.2"));
-        Assert.False(UpdateChecker.IsAllowedReleaseUrl("https://evil.example.com/acshameless/JadeBamboo/releases"));
-        Assert.False(UpdateChecker.IsAllowedReleaseUrl("http://github.com/acshameless/JadeBamboo/releases/latest"));
+        Assert.True(UpdateChecker.IsAllowedReleaseUrl("https://github.com/acshameless/voice/releases/tag/v0.9.2"));
+        Assert.False(UpdateChecker.IsAllowedReleaseUrl("https://evil.example.com/acshameless/voice/releases"));
+        Assert.False(UpdateChecker.IsAllowedReleaseUrl("http://github.com/acshameless/voice/releases/latest"));
     }
 
     [Fact]

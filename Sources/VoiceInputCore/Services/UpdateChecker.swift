@@ -12,9 +12,9 @@ public enum UpdateCheckStatus: Equatable, Sendable {
 /// Lightweight, zero-telemetry GitHub Releases + main commit ID update checker.
 public final class UpdateChecker: @unchecked Sendable {
     public static let shared = UpdateChecker()
-    public static let releasesAPIURL = URL(string: "https://api.github.com/repos/acshameless/JadeBamboo/releases/latest")!
-    public static let mainCommitAPIURL = URL(string: "https://api.github.com/repos/acshameless/JadeBamboo/commits/main")!
-    public static let releasesPageURL = URL(string: "https://github.com/acshameless/JadeBamboo/releases/latest")!
+    public static let releasesAPIURL = URL(string: "https://api.github.com/repos/acshameless/voice/releases/latest")!
+    public static let mainCommitAPIURL = URL(string: "https://api.github.com/repos/acshameless/voice/commits/main")!
+    public static let releasesPageURL = URL(string: "https://github.com/acshameless/voice/releases/latest")!
 
     public static var currentVersion: String {
         (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.9.1"
@@ -70,7 +70,7 @@ public final class UpdateChecker: @unchecked Sendable {
                 if let u = candidateURL,
                    u.scheme?.lowercased() == "https",
                    u.host?.lowercased() == "github.com",
-                   u.path.hasPrefix("/acshameless/JadeBamboo/") {
+                   u.path.hasPrefix("/acshameless/voice/") {
                     safeURL = u
                 } else {
                     safeURL = Self.releasesPageURL

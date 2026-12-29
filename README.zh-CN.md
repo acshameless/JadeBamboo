@@ -10,7 +10,7 @@
 
 为 **macOS 14+**（原生 SwiftUI / AppKit）与 **Windows 10/11**（原生 .NET 8 WPF）打造的本地优先、断网可用、多语种隐私语音输入工具。
 
-🌐 **官网**：[https://voice.shameless.top/?lang=zh](https://voice.shameless.top/?lang=zh) · 📦 **下载发布版**：[GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) · 🔒 **隐私边界**：[PRIVACY.md](PRIVACY.md) · 📖 **深度指南**：[docs/GUIDE.md](docs/GUIDE.md)
+🌐 **官网**：[https://voice.shameless.top/?lang=zh](https://voice.shameless.top/?lang=zh) · 📦 **下载发布版**：[GitHub Releases](https://github.com/acshameless/voice/releases/latest) · 🔒 **隐私边界**：[PRIVACY.md](PRIVACY.md) · 📖 **深度指南**：[docs/GUIDE.md](docs/GUIDE.md)
 
 macOS 按住 **`Fn`**、Windows 按住 **`Right Ctrl`**（或任意自定义热键）即可随时随地说话，在底部墨玉烫金悬浮胶囊中查看实时五柱青竹声波，松手即刻智能标点、规整工程单位并注入当前输入框。
 
@@ -67,10 +67,10 @@ macOS 按住 **`Fn`**、Windows 按住 **`Right Ctrl`**（或任意自定义热�
 ### macOS 一行终端安装（自动校验 SHA-256）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/acshameless/voice/main/install.sh | bash
 ```
 
-也可前往 [GitHub Releases](https://github.com/acshameless/JadeBamboo/releases/latest) 直接下载 `JadeBamboo-macOS.dmg` 或 `JadeBamboo-Windows-x64.zip`，并核对 `SHA256SUMS.txt`：
+也可前往 [GitHub Releases](https://github.com/acshameless/voice/releases/latest) 直接下载 `JadeBamboo-macOS.dmg` 或 `JadeBamboo-Windows-x64.zip`，并核对 `SHA256SUMS.txt`：
 
 ```bash
 # macOS

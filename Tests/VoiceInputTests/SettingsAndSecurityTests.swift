@@ -202,7 +202,7 @@ final class SettingsAndSecurityTests: XCTestCase {
 
         MockURLProtocol.handler = { request in
             let body = """
-            {"tag_name":"v0.9.5","html_url":"https://github.com/acshameless/JadeBamboo/releases/tag/v0.9.5","body":"notes"}
+            {"tag_name":"v0.9.5","html_url":"https://github.com/acshameless/voice/releases/tag/v0.9.5","body":"notes"}
             """
             let resp = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
             return (resp, Data(body.utf8))

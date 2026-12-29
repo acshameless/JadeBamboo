@@ -12,7 +12,7 @@ Voice (**传音符箓**) is built as a **local-first, zero-telemetry** desktop v
 | **LAN ASR Node** | Off (blank URL by default) | Local RFC1918 LAN only | User-selected private IPv4/loopback host discovered via Bonjour or entered manually. |
 | **Cloud ASR API** (DashScope / Groq / SiliconFlow / OpenAI / Custom) | Off (requires user API key) | **Yes** — audio WAV sent directly to your configured provider | Your configured HTTPS endpoint (BYOK). Subject to that provider's privacy policy. |
 | **Conservative AI Refinement & Tab Voice Command Mode** | Off (requires user API key) | **Yes** — transcript text (and highlighted selection in Tab Command Mode) sent directly to your configured LLM endpoint | Your configured HTTPS endpoint (BYOK). Custom vocabulary & accent hints are **NOT** sent unless you explicitly enable **"Share voice profile with AI"** (off by default). |
-| **Update Checker** | Manual trigger only | **Metadata-only GET** to GitHub Releases | `api.github.com/repos/acshameless/JadeBamboo/releases/latest` (or redirect on `github.com`); no version fingerprint or device ID sent. |
+| **Update Checker** | Manual trigger only | **Metadata-only GET** to GitHub Releases | `api.github.com/repos/acshameless/voice/releases/latest` (or redirect on `github.com`); no version fingerprint or device ID sent. |
 | **Telemetry / Crash Uploads** | None | **Never** | MetricKit diagnostics on macOS stay strictly local in `~/Library/Application Support/VoiceInput/`. |
 
 ## 2. Local Storage & Encryption at Rest

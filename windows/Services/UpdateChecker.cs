@@ -25,8 +25,8 @@ public sealed record UpdateCheckResult(
 /// </summary>
 public sealed class UpdateChecker : IDisposable
 {
-    public const string ReleasesApiUrl = "https://api.github.com/repos/acshameless/JadeBamboo/releases/latest";
-    public const string ReleasesPageUrl = "https://github.com/acshameless/JadeBamboo/releases/latest";
+    public const string ReleasesApiUrl = "https://api.github.com/repos/acshameless/voice/releases/latest";
+    public const string ReleasesPageUrl = "https://github.com/acshameless/voice/releases/latest";
 
     private readonly HttpClient _http;
     private readonly bool _ownsHttp;
@@ -132,7 +132,7 @@ public sealed class UpdateChecker : IDisposable
             return false;
         return uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) &&
                uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) &&
-               uri.AbsolutePath.StartsWith("/acshameless/JadeBamboo/", StringComparison.Ordinal);
+               uri.AbsolutePath.StartsWith("/acshameless/voice/", StringComparison.Ordinal);
     }
 
     /// SemVer 2.0.0 comparator (core numeric comparison + prerelease precedence, ignores +build metadata).
