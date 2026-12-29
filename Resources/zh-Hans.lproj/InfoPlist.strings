@@ -1,2 +1,2 @@
-"NSMicrophoneUsageDescription" = "传音符箓 (JadeBamboo) 需要麦克风权限以采集您的语音进行听写。";
+"NSMicrophoneUsageDescription" = "传音符箓 (Voice) 需要麦克风权限以采集您的语音进行听写。";
 "NSSpeechRecognitionUsageDescription" = "选用系统 Apple 语音识别引擎时，传音符箓会优先在本机识别，必要时可能经由 Apple 服务器处理语音。";

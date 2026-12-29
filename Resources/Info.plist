@@ -36,8 +36,8 @@
         <true/>
     </dict>
     <key>NSMicrophoneUsageDescription</key>
-    <string>JadeBamboo requires microphone access to capture your speech for voice dictation.</string>
+    <string>Voice requires microphone access to capture your speech for voice dictation.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>JadeBamboo uses Apple Speech Recognition (on-device when available, or via Apple servers when required) when the Apple Speech engine is selected.</string>
+    <string>Voice uses Apple Speech Recognition (on-device when available, or via Apple servers when required) when the Apple Speech engine is selected.</string>
 </dict>
 </plist>

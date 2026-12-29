@@ -23,7 +23,7 @@ public struct AtelierSettingsRootView: View {
         L10n.t(key, lang: vm.uiLanguage)
     }
 
-    // Palette harmonized directly with https://jadebamboo.shameless.top
+    // Palette harmonized directly with https://voice.shameless.top
     private var canvasBackground: Color {
         colorScheme == .dark
             ? Color(red: 9/255, green: 30/255, blue: 26/255)
@@ -1272,7 +1272,7 @@ public struct AtelierSettingsRootView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(t("vocab_label"))
                         .font(.system(size: 12, weight: .medium))
-                    TextField("JadeBamboo, Cloudflare, Qwen3-ASR, DeepSeek", text: Binding(
+                    TextField("Voice, Cloudflare, Qwen3-ASR, DeepSeek", text: Binding(
                         get: { vm.customVocabulary },
                         set: { vm.saveCustomVocabulary($0) }
                     ))

@@ -107,7 +107,7 @@ public partial class App : System.Windows.Application
         {
             _trayIcon.ShowBalloonTip(
                 4000,
-                "JadeBamboo — Hotkey Hook Inactive",
+                "Voice — Hotkey Hook Inactive",
                 $"Global keyboard hook failed (Win32 error {_hotkeyHook.LastHookError}). Try restarting or running with standard privileges.",
                 ToolTipIcon.Warning
             );
@@ -116,7 +116,7 @@ public partial class App : System.Windows.Application
         {
             _trayIcon.ShowBalloonTip(
                 4000,
-                "JadeBamboo — Settings Reset",
+                "Voice — Settings Reset",
                 "Corrupt settings.json was backed up to settings.json.corrupt.bak and defaults were restored.",
                 ToolTipIcon.Warning
             );
@@ -257,7 +257,7 @@ public partial class App : System.Windows.Application
         menu.Items.Add("Settings…", null, (_, _) => OpenSettings());
         menu.Items.Add("Check for Updates…", null, (_, _) => _ = CheckForUpdatesInteractiveAsync());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Quit JadeBamboo", null, (_, _) => Shutdown());
+        menu.Items.Add("Quit Voice", null, (_, _) => Shutdown());
 
         Icon trayIcon = SystemIcons.Information;
         try
@@ -275,7 +275,7 @@ public partial class App : System.Windows.Application
 
         _trayIcon = new NotifyIcon
         {
-            Text = "JadeBamboo — Hold Push-to-Talk to Dictate",
+            Text = "Voice — Hold Push-to-Talk to Dictate",
             Icon = trayIcon,
             ContextMenuStrip = menu,
             Visible = true
@@ -292,8 +292,8 @@ public partial class App : System.Windows.Application
             {
                 case UpdateCheckKind.UpdateAvailable:
                     var choice = System.Windows.MessageBox.Show(
-                        $"JadeBamboo v{result.LatestVersion} is available (current: v{result.CurrentVersion}).\n\nOpen the GitHub release page now?",
-                        "JadeBamboo Update Available",
+                        $"Voice v{result.LatestVersion} is available (current: v{result.CurrentVersion}).\n\nOpen the GitHub release page now?",
+                        "Voice Update Available",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Information);
                     if (choice == MessageBoxResult.Yes && UpdateChecker.IsAllowedReleaseUrl(result.ReleaseUrl))
@@ -304,14 +304,14 @@ public partial class App : System.Windows.Application
                 case UpdateCheckKind.UpToDate:
                     System.Windows.MessageBox.Show(
                         $"You are on the latest version (v{result.CurrentVersion}).",
-                        "JadeBamboo is Up to Date",
+                        "Voice is Up to Date",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
                     break;
                 case UpdateCheckKind.Failed:
                     System.Windows.MessageBox.Show(
                         $"Update check failed: {result.Message}",
-                        "JadeBamboo Update Check",
+                        "Voice Update Check",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
                     break;
@@ -537,7 +537,7 @@ public partial class App : System.Windows.Application
                         {
                             _trayIcon.ShowBalloonTip(
                                 3500,
-                                "JadeBamboo · Copied to Clipboard",
+                                "Voice · Copied to Clipboard",
                                 $"Press Ctrl+V to paste:\n{finalText[..Math.Min(finalText.Length, 80)]}",
                                 ToolTipIcon.Info
                             );

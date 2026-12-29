@@ -196,7 +196,7 @@ public final class DictationHistoryStore: @unchecked Sendable {
     public func exportMarkdown() -> String {
         let snapshot = records
         let fmt = ISO8601DateFormatter()
-        var lines = ["# JadeBamboo Dictation History (\(snapshot.count) entries)\n"]
+        var lines = ["# Voice Dictation History (\(snapshot.count) entries)\n"]
         for rec in snapshot {
             lines.append("## \(fmt.string(from: rec.timestamp)) · \(rec.engineLabel) (\(rec.languageLabel), \(rec.latencyMs)ms)")
             if let app = rec.sourceAppName, !app.isEmpty {

@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
-        Title="JadeBamboo HUD"
+        Title="Voice HUD"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -12,7 +12,7 @@
         ResizeMode="NoResize"
         SizeToContent="Width"
         Height="46"
-        automation:AutomationProperties.Name="JadeBamboo Dictation Status"
+        automation:AutomationProperties.Name="Voice Dictation Status"
         automation:AutomationProperties.LiveSetting="Polite">
     <Border x:Name="CapsuleBorder"
             Height="46"

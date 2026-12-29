@@ -1,6 +1,6 @@
-# Contributing to JadeBamboo
+# Contributing to Voice
 
-Thank you for your interest in contributing to **JadeBamboo (传音符箓)**!
+Thank you for your interest in contributing to **Voice (传音符箓)**!
 
 ## Development Setup
 

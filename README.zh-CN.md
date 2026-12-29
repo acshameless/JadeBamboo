@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# 传音符箓（JadeBamboo）
+# 传音符箓（Voice）
 
 为 **macOS 14+**（原生 SwiftUI / AppKit）与 **Windows 10/11**（原生 .NET 8 WPF）打造的本地优先、断网可用、多语种隐私语音输入工具。
 

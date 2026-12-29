@@ -1,6 +1,6 @@
-# JadeBamboo Website (`site/`)
+# Voice Website (`site/`)
 
-Static landing page for **JadeBamboo (传音符箓)** hosted on Cloudflare Pages (`https://voice.shameless.top`).
+Static landing page for **Voice (传音符箓)** hosted on Cloudflare Pages (`https://voice.shameless.top`).
 
 ## Local Preview
 

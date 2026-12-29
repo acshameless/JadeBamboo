@@ -6,7 +6,7 @@
   <strong>Français</strong>
 </p>
 
-# JadeBamboo · 传音符箓
+# Voice · 传音符箓
 
 Dictée vocale multilingue locale et confidentielle en mode appuyer-pour-parler pour **macOS 14+** (SwiftUI / AppKit) et **Windows 10/11** (.NET 8 WPF).
 

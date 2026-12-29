@@ -54,15 +54,15 @@ public enum L10n {
 
     private static let table: [String: [AppUILanguage: String]] = [
         // Brand & Sidebar
-        "brand_name": [.en: "JadeBamboo", .zhHans: "传音符箓", .ja: "伝音符籙", .ko: "전음부록", .fr: "JadeBamboo"],
-        "brand_sub": [.en: "FIVE-PILLAR JADE VOICE", .zhHans: "五柱音律 · 念起成章", .ja: "JadeBamboo · 五柱音律", .ko: "JadeBamboo · 오주음률", .fr: "VOIX DE BAMBOU"],
+        "brand_name": [.en: "Voice", .zhHans: "传音符箓", .ja: "伝音符籙", .ko: "전음부록", .fr: "Voice"],
+        "brand_sub": [.en: "FIVE-PILLAR VOICE", .zhHans: "五柱音律 · 念起成章", .ja: "Voice · 五柱音律", .ko: "Voice · 오주음률", .fr: "VOIX · CINQ PILIERS"],
         "tab_engine": [.en: "Voice Engine", .zhHans: "传音法阵", .ja: "音声エンジン", .ko: "음성 엔진", .fr: "Moteur vocal"],
         "tab_ai": [.en: "AI & Commands", .zhHans: "神识润色", .ja: "AI 補正・指令", .ko: "AI 교정·명령", .fr: "IA & commandes"],
         "tab_inbox": [.en: "Inbox", .zhHans: "传音符笺", .ja: "受信箱", .ko: "인박스", .fr: "Boîte vocale"],
         "tab_prefs": [.en: "Preferences", .zhHans: "洞府御制", .ja: "環境設定", .ko: "환경설정", .fr: "Préférences"],
         "sidebar_ai_on": [.en: "AI On", .zhHans: "神识开启", .ja: "AI オン", .ko: "AI 켜짐", .fr: "IA active"],
         "sidebar_direct": [.en: "Direct", .zhHans: "直出", .ja: "直接入力", .ko: "직접 입력", .fr: "Direct"],
-        "settings_window_title": [.en: "JadeBamboo Settings", .zhHans: "传音符箓 · 洞府御制", .ja: "伝音符籙 設定", .ko: "전음부록 설정", .fr: "Réglages JadeBamboo"],
+        "settings_window_title": [.en: "Voice Settings", .zhHans: "传音符箓 · 洞府御制", .ja: "伝音符籙 設定", .ko: "전음부록 설정", .fr: "Réglages Voice"],
         "sidebar_search": [.en: "Find setting…", .zhHans: "查找设置…", .ja: "設定を検索…", .ko: "설정 검색…", .fr: "Chercher un réglage…"],
 
         // Localized Engine Badges
@@ -124,17 +124,17 @@ public enum L10n {
         "menu_open_inbox": [.en: "Open Full Inbox…", .zhHans: "展开完整传音符笺…", .ja: "すべての履歴を開く…", .ko: "전체 기록 열기…", .fr: "Ouvrir tout…"],
         "menu_settings": [.en: "Settings…", .zhHans: "洞府御制…", .ja: "設定…", .ko: "설정…", .fr: "Réglages…"],
         "menu_check_updates": [.en: "Check for Updates…", .zhHans: "查探新版…", .ja: "アップデート確認…", .ko: "업데이트 확인…", .fr: "Mises à jour…"],
-        "menu_about": [.en: "About JadeBamboo", .zhHans: "关于传音符箓", .ja: "伝音符籙について", .ko: "전음부록 정보", .fr: "À propos de JadeBamboo"],
-        "menu_quit": [.en: "Quit JadeBamboo", .zhHans: "收起退出", .ja: "終了", .ko: "종료", .fr: "Quitter JadeBamboo"],
+        "menu_about": [.en: "About Voice", .zhHans: "关于传音符箓", .ja: "伝音符籙について", .ko: "전음부록 정보", .fr: "À propos de Voice"],
+        "menu_quit": [.en: "Quit Voice", .zhHans: "收起退出", .ja: "終了", .ko: "종료", .fr: "Quitter Voice"],
         "menu_empty": [.en: "No records yet", .zhHans: "尚无传音记录", .ja: "履歴なし", .ko: "기록 없음", .fr: "Aucun enregistrement"],
         "menu_copied_recent": [.en: "Copied to clipboard", .zhHans: "已复制到剪贴板", .ja: "クリップボードにコピーしました", .ko: "클립보드에 복사했습니다", .fr: "Copié dans le presse-papiers"],
-        "a11y_menubar_idle": [.en: "JadeBamboo Ready", .zhHans: "传音符箓就绪", .ja: "伝音符籙 待機中", .ko: "전음부록 대기 중", .fr: "JadeBamboo prêt"],
+        "a11y_menubar_idle": [.en: "Voice Ready", .zhHans: "传音符箓就绪", .ja: "伝音符籙 待機中", .ko: "전음부록 대기 중", .fr: "Voice prêt"],
         "a11y_menubar_recording": [.en: "Recording", .zhHans: "传音聆听中", .ja: "録音中", .ko: "녹음 중", .fr: "Enregistrement"],
         "a11y_menubar_refining": [.en: "Refining", .zhHans: "神识润色中", .ja: "AI 補正中", .ko: "AI 교정 중", .fr: "Affinage"],
         "a11y_menubar_permission": [.en: "Permission Required", .zhHans: "需要系统权限", .ja: "権限が必要", .ko: "권한 필요", .fr: "Autorisation requise"],
 
         // HUD & Live Status
-        "hud_a11y_label": [.en: "JadeBamboo Dictation Status", .zhHans: "传音符箓听写状态", .ja: "伝音符籙 音声入力ステータス", .ko: "전음부록 받아쓰기 상태", .fr: "Statut de dictée JadeBamboo"],
+        "hud_a11y_label": [.en: "Voice Dictation Status", .zhHans: "传音符箓听写状态", .ja: "伝音符籙 音声入力ステータス", .ko: "전음부록 받아쓰기 상태", .fr: "Statut de dictée Voice"],
         "hud_listening": [.en: "Listening…", .zhHans: "请说话…", .ja: "話してください…", .ko: "말씀하세요…", .fr: "Parlez…"],
         "hud_badge_listen": [.en: "Voice Array", .zhHans: "传音法阵", .ja: "伝音法陣", .ko: "전음법진", .fr: "Dictée"],
         "hud_badge_locked": [.en: "Hands-Free", .zhHans: "连录传音", .ja: "連続録音", .ko: "연속 녹음", .fr: "Continu"],
@@ -326,7 +326,7 @@ public enum L10n {
         "confirm_clear_clip_t": [.en: "Clear clipboard history?", .zhHans: "确认清空剪贴板旧录？", .ja: "クリップボード履歴を消去しますか？", .ko: "클립보드 기록을 지울까요?", .fr: "Effacer l'historique du presse-papiers ?"],
         "confirm_delete_model_t": [.en: "Delete local Whisper model?", .zhHans: "确认删除该离线模型？", .ja: "このローカルモデルを削除しますか？", .ko: "이 로컬 모델을 삭제할까요?", .fr: "Supprimer ce modèle local ?"],
         "confirm_reset_profile_t": [.en: "Reset local voice profile?", .zhHans: "确认重置本机声纹与常用词记忆？", .ja: "ローカル音声プロファイルをリセットしますか？", .ko: "로컬 음성 프로필을 초기화할까요?", .fr: "Réinitialiser le profil vocal local ?"],
-        "confirm_erase_all_t": [.en: "Erase all JadeBamboo data?", .zhHans: "确认彻底清除所有本机数据与密钥？", .ja: "すべてのローカルデータとキーを削除しますか？", .ko: "모든 로컬 데이터와 API 키를 삭제할까요?", .fr: "Effacer toutes les données JadeBamboo ?"],
+        "confirm_erase_all_t": [.en: "Erase all Voice data?", .zhHans: "确认彻底清除所有本机数据与密钥？", .ja: "すべてのローカルデータとキーを削除しますか？", .ko: "모든 로컬 데이터와 API 키를 삭제할까요?", .fr: "Effacer toutes les données Voice ?"],
         "confirm_erase_all_m": [.en: "Deletes dictation history, clipboard history, voice profile, and Keychain API keys.", .zhHans: "将删除所有传音符笺、剪贴板旧录、声纹记忆与钥匙串 API 密钥，此操作不可撤销。", .ja: "履歴・クリップボード・音声プロファイル・キーチェーン内の API キーを削除します。", .ko: "받아쓰기 기록, 클립보드, 음성 프로필 및 키체인 API 키를 모두 삭제합니다.", .fr: "Supprime l'historique, le presse-papiers, le profil vocal et les clés du Trousseau."],
         "confirm_discard_unsaved_t": [.en: "Unsaved changes", .zhHans: "存在未保存的接口配置", .ja: "未保存の変更があります", .ko: "저장되지 않은 변경 사항", .fr: "Modifications non enregistrées"],
         "confirm_discard_unsaved_m": [.en: "You edited API settings without saving. Close anyway?", .zhHans: "您修改了语音或大模型接口配置但尚未点击保存，确定放弃并关闭吗？", .ja: "API 設定の変更が保存されていません。破棄して閉じますか？", .ko: "API 설정 변경 사항이 저장되지 않았습니다. 저장하지 않고 닫을까요?", .fr: "Vos réglages API ne sont pas enregistrés. Fermer quand même ?"],
@@ -439,7 +439,7 @@ public enum L10n {
         ],
         "delivery_eyebrow": [.en: "DELIVERY & BEHAVIOR", .zhHans: "落字与习惯", .ja: "入力と動作", .ko: "입력 및 동작", .fr: "INSERTION"],
         "pref_launch_login_t": [.en: "Launch at Login", .zhHans: "开机自动启动", .ja: "ログイン時に自動起動", .ko: "로그인 시 자동 실행", .fr: "Lancer à l'ouverture de session"],
-        "pref_launch_login_s": [.en: "Starts JadeBamboo quietly in your menu bar when you sign in.", .zhHans: "登录 macOS 时静默驻留菜单栏，随时待命。", .ja: "macOS ログイン時にメニューバーへ静かに常駐します。", .ko: "macOS 로그인 시 메뉴 막대에 조용히 자동 실행됩니다.", .fr: "Démarre discrètement dans la barre des menus à la connexion."],
+        "pref_launch_login_s": [.en: "Starts Voice quietly in your menu bar when you sign in.", .zhHans: "登录 macOS 时静默驻留菜单栏，随时待命。", .ja: "macOS ログイン時にメニューバーへ静かに常駐します。", .ko: "macOS 로그인 시 메뉴 막대에 조용히 자동 실행됩니다.", .fr: "Démarre discrètement dans la barre des menus à la connexion."],
         "pref_auto_enter_t": [.en: "Auto-Press Enter", .zhHans: "松手自动回车", .ja: "貼り付け後自動 Enter", .ko: "입력 후 자동 Enter", .fr: "Entrée automatique"],
         "pref_auto_enter_s": [.en: "Presses Return automatically after pasting into external fields.", .zhHans: "外部输入框落字后自动发送回车。", .ja: "外部入力欄への貼り付け後に自動で Enter。", .ko: "외부 입력창 붙여넣기 후 자동으로 Enter 전송.", .fr: "Appuie sur Entrée après collage externe."],
         "pref_smart_app_t": [.en: "Smart Per-App Safety", .zhHans: "按应用防误发", .ja: "アプリ別安全制御", .ko: "앱별 자동 안전 제어", .fr: "Sécurité par app"],
@@ -493,7 +493,7 @@ public enum L10n {
         "update_failed": [.en: "Unable to reach GitHub right now", .zhHans: "暂无法连接 GitHub，请稍后再试", .ja: "GitHub に接続できません", .ko: "GitHub에 연결할 수 없습니다", .fr: "Impossible de joindre GitHub"],
         "update_avail_title": [.en: "New Version Available", .zhHans: "发现新版本", .ja: "新しいバージョンがあります", .ko: "새 버전이 있습니다", .fr: "Nouvelle version disponible"],
         "update_sub": [.en: "Check GitHub Releases for new versions.", .zhHans: "从 GitHub Releases 检查最新安装包。", .ja: "GitHub Releases から最新版を確認。", .ko: "GitHub Releases에서 최신 버전을 확인합니다.", .fr: "Vérifier les nouvelles versions sur GitHub."],
-        "update_ax_hint": [.en: "Tip: After replacing the app on macOS, if hotkeys pause, toggle JadeBamboo off/on once in Accessibility.", .zhHans: "提示：若更新替换应用后热键暂未响应，请在「辅助功能」中重新勾选一次即可。", .ja: "ヒント：更新後にキーが反応しない場合は、アクセシビリティを再許可してください。", .ko: "팁: 업데이트 후 단축키가 멈추면 손쉬운 사용 권한을 껐다 켜주세요.", .fr: "Astuce : après mise à jour, réactivez JadeBamboo dans Accessibilité si besoin."],
+        "update_ax_hint": [.en: "Tip: After replacing the app on macOS, if hotkeys pause, toggle Voice (JadeBamboo) off/on once in Accessibility.", .zhHans: "提示：若更新替换应用后热键暂未响应，请在「辅助功能」中重新勾选一次即可。", .ja: "ヒント：更新後にキーが反応しない場合は、アクセシビリティを再許可してください。", .ko: "팁: 업데이트 후 단축키가 멈추면 손쉬운 사용 권한을 껐다 켜주세요.", .fr: "Astuce : après mise à jour, réactivez Voice (JadeBamboo) dans Accessibilité si besoin."],
         "diag_eyebrow": [.en: "PRIVACY & DIAGNOSTICS", .zhHans: "数据主权与诊断", .ja: "プライバシーと診断", .ko: "개인정보 및 진단", .fr: "CONFIDENTIALITÉ & DIAGNOSTIC"]
     ]
 }

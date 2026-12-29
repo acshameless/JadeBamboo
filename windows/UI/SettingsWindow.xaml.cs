@@ -500,7 +500,7 @@ public partial class SettingsWindow : Window
             case UpdateCheckKind.UpdateAvailable:
                 SetBanner(GeneralStatusBanner, $"Update available: v{res.LatestVersion} (current v{res.CurrentVersion}).", BannerKind.Success);
                 var open = System.Windows.MessageBox.Show(
-                    $"JadeBamboo v{res.LatestVersion} is available. Open the GitHub Releases page?",
+                    $"Voice v{res.LatestVersion} is available. Open the GitHub Releases page?",
                     "Update Available",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Information);

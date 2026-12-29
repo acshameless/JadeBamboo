@@ -1,2 +1,2 @@
-"NSMicrophoneUsageDescription" = "伝音符籙 (JadeBamboo) は音声入力のためにマイクへのアクセスを必要とします。";
+"NSMicrophoneUsageDescription" = "伝音符籙 (Voice) は音声入力のためにマイクへのアクセスを必要とします。";
 "NSSpeechRecognitionUsageDescription" = "Apple 音声認識エンジンを選択している場合、可能な限りオンデバイスで処理し、必要に応じて Apple のサーバーを使用することがあります。";

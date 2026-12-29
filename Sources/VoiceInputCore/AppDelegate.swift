@@ -403,7 +403,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                     NSWorkspace.shared.open(url)
                 } else if response == .alertSecondButtonReturn {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString("curl -fsSL https://jadebamboo.shameless.top/install.sh | bash", forType: .string)
+                    NSPasteboard.general.setString("curl -fsSL https://raw.githubusercontent.com/acshameless/JadeBamboo/main/install.sh | bash", forType: .string)
                     self.hudPanel.showTemporarySuccess(L10n.t("menu_copied_recent"))
                 }
             case .failed(let msg):
@@ -417,7 +417,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showAboutPanel() {
         NSApp.activate(ignoringOtherApps: true)
         let credits = NSAttributedString(
-            string: "\(L10n.t("brand_name")) · \(UpdateChecker.versionWithCommit)\n\(L10n.t("brand_sub"))\n\nhttps://jadebamboo.shameless.top\nhttps://github.com/acshameless/JadeBamboo",
+            string: "\(L10n.t("brand_name")) · \(UpdateChecker.versionWithCommit)\n\(L10n.t("brand_sub"))\n\nhttps://voice.shameless.top\nhttps://github.com/acshameless/JadeBamboo",
             attributes: [
                 .font: NSFont.systemFont(ofSize: 11),
                 .foregroundColor: NSColor.secondaryLabelColor

@@ -1,6 +1,6 @@
-# JadeBamboo for Windows 10 / 11
+# Voice for Windows 10 / 11
 
-Native **.NET 8 WPF** edition of **JadeBamboo (传音符箓)** with the Emerald & Gold design language and local-first architecture:
+Native **.NET 8 WPF** edition of **Voice (传音符箓)** with the Emerald & Gold design language and local-first architecture:
 
 - **Global Push-to-Talk Hotkey (`WH_KEYBOARD_LL`)**: Defaults to **`Right Ctrl`** (international AltGr-safe), plus `Right Alt` and `F13`, delivered via a FIFO `Channel` consumer with power-resume/session-unlock re-hooking and `Esc`/chord cancellation.
 - **Frameless Floating Capsule HUD (`WS_EX_NOACTIVATE`)**: Multi-monitor aware (tracks target foreground window), elapsed timer, GPU `ScaleTransform` 5-bar waveform honoring Windows `ClientAreaAnimation`, and UIA live-region announcements.

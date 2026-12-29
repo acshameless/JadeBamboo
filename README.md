@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# JadeBamboo · 传音符箓
+# Voice · 传音符箓
 
 Local-first, offline-capable multilingual push-to-talk voice input for **macOS 14+** (SwiftUI / AppKit) and **Windows 10/11** (.NET 8 WPF).
 
@@ -84,7 +84,7 @@ Get-FileHash -Algorithm SHA256 JadeBamboo-Windows-x64.zip
 > - **macOS**: Right-click `/Applications/JadeBamboo.app` → **Open**, or allow under **System Settings → Privacy & Security**.
 > - **Windows**: Click **More info → Run anyway** after verifying the SHA-256 checksum.
 
-> **Cost note (BYOK)**: JadeBamboo itself is 100% free and open source (MIT). On-device Whisper, Qwen3-ASR MLX, and Apple Speech cost **\$0**. Optional Cloud ASR or AI Refinement APIs use your own API key and are billed directly by your chosen provider.
+> **Cost note (BYOK)**: Voice itself is 100% free and open source (MIT). On-device Whisper, Qwen3-ASR MLX, and Apple Speech cost **\$0**. Optional Cloud ASR or AI Refinement APIs use your own API key and are billed directly by your chosen provider.
 
 ---
 
@@ -95,7 +95,7 @@ Get-FileHash -Algorithm SHA256 JadeBamboo-Windows-x64.zip
   tccutil reset Accessibility com.voiceinput.app
   ```
 - **External keyboard without `Fn` key**: Open **Preferences → General & Trigger** and pick **`Right ⌥`** or record any custom key (such as `F5` or `Right ⌃`).
-- **Windows international keyboard (AltGr)**: JadeBamboo defaults to **`Right Ctrl`** so European AltGr characters (`@`, `€`, `\`) are never intercepted.
+- **Windows international keyboard (AltGr)**: Voice defaults to **`Right Ctrl`** so European AltGr characters (`@`, `€`, `\`) are never intercepted.
 - **Uninstall**:
   - **macOS**: `bash uninstall.sh` (keeps local models/settings) or `bash uninstall.sh --purge` (erases app, preferences, history, models, Keychain keys, and resets Accessibility TCC).
   - **Windows**: Quit from the system tray, delete `JadeBamboo.exe`, and optionally remove `%LOCALAPPDATA%\JadeBamboo` (or click **Erase All Local Data** in Preferences).

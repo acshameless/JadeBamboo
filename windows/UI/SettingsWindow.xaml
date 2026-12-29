@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
-        Title="JadeBamboo · Settings"
+        Title="Voice · Settings"
         Width="820"
         Height="620"
         MinWidth="760"
@@ -31,7 +31,7 @@
                         </StackPanel>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="JadeBamboo" FontFamily="Georgia" FontSize="16" FontWeight="Bold" Foreground="#F8F3E8"/>
+                        <TextBlock Text="Voice" FontFamily="Georgia" FontSize="16" FontWeight="Bold" Foreground="#F8F3E8"/>
                         <TextBlock Text="FIVE-PILLAR · WIN" FontSize="9" FontWeight="SemiBold" Foreground="#D9E7C983"/>
                     </StackPanel>
                 </StackPanel>
@@ -304,7 +304,7 @@
                             <TextBox x:Name="VocabularyBox" Height="54" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,12"
                                      automation:AutomationProperties.Name="Custom Vocabulary"/>
 
-                            <CheckBox x:Name="LaunchAtLoginCheck" Content="Launch JadeBamboo automatically when Windows starts" Margin="0,0,0,8"/>
+                            <CheckBox x:Name="LaunchAtLoginCheck" Content="Launch Voice automatically when Windows starts" Margin="0,0,0,8"/>
                             <CheckBox x:Name="AutoEnterCheck" Content="Auto-press Enter after pasting into external input fields" Margin="0,0,0,8"/>
                             <CheckBox x:Name="SmartProfilesCheck" Content="Smart per-app safety (disable Auto-Enter in Terminals, IDEs &amp; Docs)" Margin="0,0,0,8"/>
                             <CheckBox x:Name="SmartPunctCheck" Content="Smart punctuation when AI Refinement is off (skipped in Terminals &amp; IDEs)" Margin="0,0,0,8"/>

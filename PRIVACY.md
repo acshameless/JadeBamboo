@@ -1,6 +1,6 @@
-# Privacy Policy & Data Flow Boundary — JadeBamboo
+# Privacy Policy & Data Flow Boundary — Voice
 
-JadeBamboo (**传音符箓**) is built as a **local-first, zero-telemetry** desktop voice input application for macOS and Windows. We do not operate any backend servers, analytics, telemetry pipelines, crash uploaders, or user accounts.
+Voice (**传音符箓**) is built as a **local-first, zero-telemetry** desktop voice input application for macOS and Windows. We do not operate any backend servers, analytics, telemetry pipelines, crash uploaders, or user accounts.
 
 ## 1. Where Your Data Goes (Exact Network Boundary)
 

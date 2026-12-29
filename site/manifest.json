@@ -1,6 +1,6 @@
 {
-  "name": "JadeBamboo (传音符箓)",
-  "short_name": "JadeBamboo",
+  "name": "Voice (传音符箓)",
+  "short_name": "Voice",
   "description": "Local-first, offline-capable multilingual push-to-talk voice dictation for macOS & Windows.",
   "start_url": "/",
   "display": "browser",

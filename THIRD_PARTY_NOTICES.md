@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-JadeBamboo (**传音符箓**) is licensed under the MIT License (see `LICENSE`). It uses or optionally downloads the following third-party open-source components:
+Voice (**传音符箓**) is licensed under the MIT License (see `LICENSE`). It uses or optionally downloads the following third-party open-source components:
 
 ## Bundled / Linked Dependencies
 

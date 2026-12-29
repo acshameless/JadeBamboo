@@ -558,7 +558,7 @@ public final class SettingsViewModel: ObservableObject {
     public func exportDictationHistory() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json, .plainText]
-        panel.nameFieldStringValue = "JadeBamboo-Transcripts.json"
+        panel.nameFieldStringValue = "Voice-Transcripts.json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             if url.pathExtension.lowercased() == "md" || url.pathExtension.lowercased() == "txt" {

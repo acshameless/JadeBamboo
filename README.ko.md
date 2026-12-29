@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# JadeBamboo · 전음부록
+# Voice · 전음부록
 
 **macOS 14+** (SwiftUI / AppKit) 및 **Windows 10/11** (.NET 8 WPF)을 위한 로컬 우선·오프라인 지원 다국어 푸시투토크 음성 입력 도구입니다.
 

@@ -6,7 +6,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-# JadeBamboo · 伝音符籙
+# Voice · 伝音符籙
 
 **macOS 14+**（SwiftUI / AppKit）および **Windows 10/11**（.NET 8 WPF）向けの、ローカル優先・オフライン対応・多言語プッシュトゥトーク音声入力アプリです。
 
