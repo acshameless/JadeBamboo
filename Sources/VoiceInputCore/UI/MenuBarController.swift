@@ -387,40 +387,50 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
 
         switch status {
         case .idle:
-            applySymbol("mic.fill", description: L10n.t("a11y_menubar_idle", lang: lang), tint: nil)
+            applySymbol("mic.fill", description: L10n.t("a11y_menubar_idle", lang: lang))
         case .recording, .stopping:
-            applySymbol("record.circle.fill", description: L10n.t("a11y_menubar_recording", lang: lang), tint: .systemRed)
+            applySymbol("record.circle.fill", description: L10n.t("a11y_menubar_recording", lang: lang), paletteColors: [.systemRed])
             if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
                 let timer = Timer(timeInterval: 0.55, repeats: true) { [weak self] _ in
                     Task { @MainActor [weak self] in
                         guard let self = self else { return }
                         self.pulsePhase.toggle()
                         let symbol = self.pulsePhase ? "waveform.circle.fill" : "record.circle.fill"
-                        self.applySymbol(symbol, description: L10n.t("a11y_menubar_recording", lang: self.settings.uiLanguage), tint: .systemRed)
+                        self.applySymbol(symbol, description: L10n.t("a11y_menubar_recording", lang: self.settings.uiLanguage), paletteColors: [.systemRed])
                     }
                 }
                 RunLoop.main.add(timer, forMode: .common)
                 pulseTimer = timer
             }
         case .refining:
-            applySymbol("sparkles", description: L10n.t("a11y_menubar_refining", lang: lang), tint: .systemBlue)
+            applySymbol("sparkles", description: L10n.t("a11y_menubar_refining", lang: lang), paletteColors: [.systemBlue])
         case .missingPermission:
-            let symbol = missingMicrophone ? "mic.slash" : "exclamationmark.triangle.fill"
-            applySymbol(symbol, description: L10n.t("a11y_menubar_permission", lang: lang), tint: .systemOrange)
+            if missingMicrophone {
+                applySymbol("mic.slash", description: L10n.t("a11y_menubar_permission", lang: lang), paletteColors: [.systemOrange])
+            } else {
+                // Two-layer SF Symbol palette: dark exclamation mark inside bright yellow warning triangle
+                let darkGlyph = NSColor(srgbRed: 0.10, green: 0.08, blue: 0.06, alpha: 1.0)
+                applySymbol(
+                    "exclamationmark.triangle.fill",
+                    description: L10n.t("a11y_menubar_permission", lang: lang),
+                    paletteColors: [darkGlyph, .systemYellow]
+                )
+            }
         }
     }
 
-    private func applySymbol(_ symbolName: String, description: String, tint: NSColor?) {
+    private func applySymbol(_ symbolName: String, description: String, paletteColors: [NSColor]? = nil) {
         guard let button = statusItem.button,
               let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: description) else {
             return
         }
-        if let tint = tint {
-            let config = NSImage.SymbolConfiguration(paletteColors: [tint])
+        if let colors = paletteColors, !colors.isEmpty {
+            let config = NSImage.SymbolConfiguration(paletteColors: colors)
             let tinted = image.withSymbolConfiguration(config) ?? image
             tinted.isTemplate = false
             button.image = tinted
-            button.contentTintColor = tint
+            // Never override multi-layer palette rendering with a flat contentTintColor
+            button.contentTintColor = (colors.count == 1) ? colors[0] : nil
         } else {
             image.isTemplate = true
             button.image = image

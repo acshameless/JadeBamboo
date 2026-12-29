@@ -184,6 +184,7 @@ public final class SettingsViewModel: ObservableObject {
     public var onSettingsChanged: (() -> Void)?
     public var onSelectHotkey: ((PushToTalkKey) -> Void)?
     public var onOpenPrivacy: ((String, Bool) -> Void)?
+    public var onPermissionsRefreshed: (() -> Void)?
 
     public let localModelCatalog = LocalWhisperModel.catalog
 
@@ -702,6 +703,7 @@ public final class SettingsViewModel: ObservableObject {
         let states = SpeechRecognizerService.currentPermissionStates()
         micGranted = (states.microphone == .authorized)
         speechGranted = (states.speech == .authorized)
+        onPermissionsRefreshed?()
     }
 
     public var activeEngineBadgeText: String {

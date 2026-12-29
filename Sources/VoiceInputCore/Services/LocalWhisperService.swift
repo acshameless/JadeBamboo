@@ -201,10 +201,12 @@ public final class LocalWhisperService: SpeechRecognizing, @unchecked Sendable {
         let voiceProfile = PersonalVoiceProfileStore.shared
         let enrolledPrint = voiceProfile.voiceprintFilterEnabled ? voiceProfile.enrolledVoiceprint : nil
 
-        // Split at natural pauses (>=280ms) for independent per-clause language detection (Auto-Detect)
-        // AND/OR on-device speaker voiceprint filtering to drop interrupting background speakers.
-        var clauses: [[Int16]] = (langCode == "auto" || enrolledPrint != nil)
-            ? FastPCMAudioRecorder.splitByPauses(samples: samples)
+        // Split at natural pauses (>=280ms) for independent per-clause language detection (Auto-Detect),
+        // long-speech chunking (>25s), AND/OR on-device speaker voiceprint filtering.
+        let durationSec = Double(samples.count) / FastPCMAudioRecorder.targetSampleRate
+        let dynamicMaxClauses = max(5, Int(ceil(durationSec / 25.0)) + 2)
+        var clauses: [[Int16]] = (langCode == "auto" || enrolledPrint != nil || durationSec > 28.0)
+            ? FastPCMAudioRecorder.splitByPauses(samples: samples, maxClauses: dynamicMaxClauses)
             : [samples]
 
         if let refPrint = enrolledPrint, clauses.count > 1 {

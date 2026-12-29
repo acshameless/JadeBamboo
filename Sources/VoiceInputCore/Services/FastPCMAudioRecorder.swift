@@ -53,10 +53,10 @@ public struct MultipartFormData {
 /// Shared across Local Whisper and Cloud Multilingual ASR so only one audio graph is ever maintained.
 public final class FastPCMAudioRecorder: @unchecked Sendable {
     public static let targetSampleRate: Double = 16_000
-    /// Hard cap (120s @ 16kHz = ~3.8 MB) so RAM never grows unbounded even on a stuck key.
-    public static let maxBufferedSamples: Int = 16_000 * 120
-    /// Warning threshold (110s @ 16kHz) so the user gets a 10-second heads-up before cap.
-    public static let warningBufferedSamples: Int = 16_000 * 110
+    /// Hard cap (300s / 5 min @ 16kHz = ~9.6 MB) so long dictation never clips while keeping RAM bounded.
+    public static let maxBufferedSamples: Int = 16_000 * 300
+    /// Warning threshold (285s @ 16kHz) so the user gets a 15-second heads-up before cap.
+    public static let warningBufferedSamples: Int = 16_000 * 285
     private static let maxStoppedBuffers = 4
 
     /// Invoked on main queue when a long recording hits the 110s warning threshold (passing remaining seconds).
@@ -284,12 +284,12 @@ public final class FastPCMAudioRecorder: @unchecked Sendable {
                             if !didWarnBufferCap && self.pcmSamples.count >= Self.warningBufferedSamples {
                                 didWarnBufferCap = true
                                 DispatchQueue.main.async { [weak self] in
-                                    self?.onDurationWarning?(10)
+                                    self?.onDurationWarning?(15)
                                 }
                             }
                         } else if !didLogBufferCap {
                             didLogBufferCap = true
-                            AppLogger.audio.warning("Reached 120s PCM buffer limit for session \(sessionID); capping further audio.")
+                            AppLogger.audio.warning("Reached 300s PCM buffer limit for session \(sessionID); capping further audio.")
                             DispatchQueue.main.async { [weak self] in
                                 self?.onBufferCapReached?()
                             }

@@ -21,6 +21,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private var sleepObserver: NSObjectProtocol?
     private var sessionResignObserver: NSObjectProtocol?
     private var screenLockObserver: NSObjectProtocol?
+    private var appActiveObserver: NSObjectProtocol?
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         AppLogger.markLaunchAndCheckPreviousCrash()
@@ -97,6 +98,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             DistributedNotificationCenter.default().removeObserver(observer)
             screenLockObserver = nil
         }
+        if let observer = appActiveObserver {
+            NotificationCenter.default.removeObserver(observer)
+            appActiveObserver = nil
+        }
         accessibilityPollTimer?.invalidate()
         accessibilityPollTimer = nil
         fnMonitor.stop()
@@ -135,6 +140,27 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             object: nil,
             queue: .main
         ) { _ in onSleepOrLock() }
+
+        appActiveObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.recheckPermissionsAndTap()
+            }
+        }
+    }
+
+    private func recheckPermissionsAndTap() {
+        if !fnMonitor.isTapActive && FnKeyMonitor.isAccessibilityGranted(prompt: false) {
+            if fnMonitor.start() {
+                accessibilityPollTimer?.invalidate()
+                accessibilityPollTimer = nil
+                accessibilityPollInterval = 2.0
+            }
+        }
+        refreshPermissionWarnings()
     }
 
     /// Provides standard Edit shortcuts (Cmd+A/C/V/X/Z) in LSUIElement windows such as Settings.
@@ -373,6 +399,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             controller.onOpenPrivacy = { [weak self] anchor, promptAX in
                 self?.openPrivacySettings(anchor: anchor, promptAccessibility: promptAX)
+            }
+            controller.onPermissionsRefreshed = { [weak self] in
+                self?.recheckPermissionsAndTap()
             }
             controller.onWindowClosed = { [weak self] in
                 self?.settingsWindowController = nil

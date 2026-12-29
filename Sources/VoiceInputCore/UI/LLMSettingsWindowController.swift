@@ -103,6 +103,9 @@ public final class LLMSettingsWindowController: NSWindowController, NSWindowDele
     public var onOpenPrivacy: ((String, Bool) -> Void)? {
         didSet { viewModel.onOpenPrivacy = onOpenPrivacy }
     }
+    public var onPermissionsRefreshed: (() -> Void)? {
+        didSet { viewModel.onPermissionsRefreshed = onPermissionsRefreshed }
+    }
     public var onWindowClosed: (() -> Void)?
 
     private let viewModel: SettingsViewModel

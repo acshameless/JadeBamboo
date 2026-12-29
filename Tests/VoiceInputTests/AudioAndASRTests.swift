@@ -103,6 +103,10 @@ final class AudioAndASRTests: XCTestCase {
         // Total samples preserved across merged clauses should stay close to original speech energy
         let mergedTotal = merged.reduce(0) { $0 + $1.count }
         XCTAssertGreaterThan(mergedTotal, clause1.count * 7)
+
+        // Long dictation supports up to 300s (5 min) with 285s early warning
+        XCTAssertEqual(FastPCMAudioRecorder.maxBufferedSamples, 16_000 * 300)
+        XCTAssertEqual(FastPCMAudioRecorder.warningBufferedSamples, 16_000 * 285)
     }
 
     func testSchmittHysteresisVADPreservesQuietEnding() {

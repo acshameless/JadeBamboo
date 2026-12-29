@@ -44,7 +44,7 @@ public final class WaveformView: NSView {
         case refining
     }
 
-    public static let preferredSize = NSSize(width: 72, height: 32)
+    public static let preferredSize = NSSize(width: 82, height: 36)
 
     /// Five-pillar embossed golden bamboo slices cached once per process; falls back to gold gradient in unit tests.
     private static let goldIvoryTop = NSColor(srgbRed: 248/255, green: 238/255, blue: 210/255, alpha: 1.0)
@@ -74,13 +74,14 @@ public final class WaveformView: NSView {
     private var mode: Mode = .recording
     private var displayTimer: Timer?
     private var barLayers: [CALayer] = []
+    private var recordingPhase: Double = 0.0
     private var refiningPhase: Double = 0.0
 
     private let barCount = 5
-    private let barWidth: CGFloat = 9.0
+    private let barWidth: CGFloat = 10.0
     private let barSpacing: CGFloat = 5.0
-    private let minBarHeight: CGFloat = 8.0
-    private let maxBarHeight: CGFloat = 30.0
+    private let minBarHeight: CGFloat = 7.0
+    private let maxBarHeight: CGFloat = 34.0
 
     private var currentAlpha: CGFloat = 0.92
 
@@ -173,6 +174,7 @@ public final class WaveformView: NSView {
         currentInputRMS = 0.0
         isClipping = false
         envelope.reset()
+        recordingPhase = 0.0
         refiningPhase = 0.0
         updateBarColors(alpha: 0.95)
 
@@ -211,8 +213,24 @@ public final class WaveformView: NSView {
     private func tick() {
         switch mode {
         case .recording:
-            envelope.update(targetLevel: currentInputRMS)
-            let levels = envelope.barLevels()
+            // Perceptual loudness boost so normal conversational speech drives rich, expressive pillar travel
+            let boosted = currentInputRMS > 0.008 ? min(1.0, pow(currentInputRMS, 0.56) * 1.22) : 0.0
+            let smoothed = envelope.update(targetLevel: boosted)
+            recordingPhase += 0.24
+
+            let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            let baseLevels = envelope.barLevels()
+            let levels: [Double] = (0..<barCount).map { idx in
+                let base = baseLevels[idx]
+                if reduceMotion {
+                    return max(0.10, base)
+                }
+                // Living subtle idle breath + organic traveling wave modulated by voice energy
+                let wave = 0.5 + 0.5 * sin(recordingPhase - Double(idx) * 0.95)
+                let idleBreath = 0.07 + 0.06 * wave
+                let dynamicWave = smoothed * (0.20 + 0.26 * wave)
+                return max(idleBreath, min(1.0, base * 0.92 + dynamicWave))
+            }
             let heights = levels.map { level -> CGFloat in
                 minBarHeight + CGFloat(level) * (maxBarHeight - minBarHeight)
             }
@@ -221,16 +239,16 @@ public final class WaveformView: NSView {
         case .refining:
             // Respect Reduce Motion: hold calm static Five-Element center-high silhouette
             if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-                let levels = WaveformEnvelope.barWeights.map { $0 * 0.55 }
+                let levels = WaveformEnvelope.barWeights.map { $0 * 0.58 }
                 let heights = levels.map { minBarHeight + CGFloat($0) * (maxBarHeight - minBarHeight) }
                 applyBarHeights(heights, levels: levels)
                 return
             }
             // 五行相生流转（金 → 木 → 水 → 火 → 土 依次亮起起伏）
-            refiningPhase += 0.12
+            refiningPhase += 0.14
             let levels: [Double] = (0..<barCount).map { idx in
                 let wave = 0.5 + 0.5 * sin(refiningPhase - Double(idx) * 0.85)
-                return 0.16 + wave * 0.72
+                return 0.18 + wave * 0.78
             }
             let heights = levels.map { minBarHeight + CGFloat($0) * (maxBarHeight - minBarHeight) }
             applyBarHeights(heights, levels: levels)

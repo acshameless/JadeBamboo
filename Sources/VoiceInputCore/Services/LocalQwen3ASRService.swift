@@ -113,8 +113,8 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
             let cfg = URLSessionConfiguration.ephemeral
             cfg.urlCache = nil
             cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
-            cfg.timeoutIntervalForRequest = 30
-            cfg.timeoutIntervalForResource = 45
+            cfg.timeoutIntervalForRequest = 90
+            cfg.timeoutIntervalForResource = 150
             self.session = URLSession(configuration: cfg)
         }
     }
@@ -620,7 +620,8 @@ public final class LocalQwen3ASRService: SpeechRecognizing, @unchecked Sendable 
                     try:
                         tmp.write(body); tmp.close()
                         with _INFER_LOCK:
-                            result = _MODEL.generate(tmp.name)
+                            # Chunk at ~28s low-energy pauses so long speech never truncates early tokens
+                            result = _MODEL.generate(tmp.name, chunk_duration=28.0)
                         text = getattr(result, "text", str(result)).strip()
                         payload = json.dumps({"text": text}, ensure_ascii=False).encode("utf-8")
                         self.send_response(200)

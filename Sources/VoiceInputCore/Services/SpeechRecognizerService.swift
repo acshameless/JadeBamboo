@@ -67,6 +67,8 @@ public final class SpeechRecognizerService: SpeechRecognizing {
 
     private var currentSessionID: UInt64 = 0
     private var latestTranscript: String = ""
+    private var committedPrefix: String = ""
+    private var latestSegment: String = ""
     private var isRecording = false
     private var latchedTerminalOutcome: SpeechRecognitionOutcome?
     private var finalResultContinuation: CheckedContinuation<SpeechRecognitionOutcome, Never>?
@@ -179,6 +181,8 @@ public final class SpeechRecognizerService: SpeechRecognizing {
             currentSessionID &+= 1
             if currentSessionID == 0 { currentSessionID = 1 }
             latestTranscript = ""
+            committedPrefix = ""
+            latestSegment = ""
             latchedTerminalOutcome = nil
             isRecording = true
             speechRecognizer = recognizer
@@ -265,21 +269,45 @@ public final class SpeechRecognizerService: SpeechRecognizing {
                     let text = result.bestTranscription.formattedString
                     let isFinal = result.isFinal
 
-                    let (isCurrent, contToResume, outcome): (Bool, CheckedContinuation<SpeechRecognitionOutcome, Never>?, SpeechRecognitionOutcome?) = self.stateQueue.sync {
+                    let (isCurrent, combinedText, contToResume, outcome): (Bool, String, CheckedContinuation<SpeechRecognitionOutcome, Never>?, SpeechRecognitionOutcome?) = self.stateQueue.sync {
                         guard self.currentSessionID == sessionID else {
-                            return (false, nil, nil)
+                            return (false, "", nil, nil)
                         }
-                        self.latestTranscript = text
+                        // Apple SFSpeechRecognizer occasionally resets formattedString after long pauses (~30-60s).
+                        // Preserve the previous segment into committedPrefix so the opening of long speech is never lost.
+                        let trimmedNew = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let prevSeg = self.latestSegment.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !trimmedNew.isEmpty && prevSeg.count >= 6 && trimmedNew.count < prevSeg.count / 2 {
+                            let prefixCheckLen = min(4, trimmedNew.count)
+                            let newHead = String(trimmedNew.prefix(prefixCheckLen)).lowercased()
+                            if !prevSeg.lowercased().hasPrefix(newHead) {
+                                self.committedPrefix = self.committedPrefix.isEmpty
+                                    ? prevSeg
+                                    : "\(self.committedPrefix) \(prevSeg)"
+                            }
+                        }
+                        if !trimmedNew.isEmpty {
+                            self.latestSegment = trimmedNew
+                        }
+                        let fullText: String
+                        if self.committedPrefix.isEmpty {
+                            fullText = self.latestSegment
+                        } else if self.latestSegment.isEmpty {
+                            fullText = self.committedPrefix
+                        } else {
+                            fullText = "\(self.committedPrefix) \(self.latestSegment)"
+                        }
+                        self.latestTranscript = fullText
                         if isFinal {
                             let finalOutcome = SpeechRecognitionOutcome(
-                                text: text.trimmingCharacters(in: .whitespacesAndNewlines),
+                                text: fullText.trimmingCharacters(in: .whitespacesAndNewlines),
                                 isFinal: true,
                                 timedOut: false
                             )
                             let cont = self.deliverOrLatchTerminalLocked(outcome: finalOutcome)
-                            return (true, cont, finalOutcome)
+                            return (true, fullText, cont, finalOutcome)
                         }
-                        return (true, nil, nil)
+                        return (true, fullText, nil, nil)
                     }
 
                     guard isCurrent else { return }
@@ -287,7 +315,7 @@ public final class SpeechRecognizerService: SpeechRecognizing {
                     if !isFinal {
                         DispatchQueue.main.async {
                             guard self.isActiveSession(sessionID) else { return }
-                            self.onPartialResult?(sessionID, text)
+                            self.onPartialResult?(sessionID, combinedText)
                         }
                     }
 
@@ -516,6 +544,8 @@ public final class SpeechRecognizerService: SpeechRecognizing {
         recognitionTask = nil
         speechRecognizer = nil
         latestTranscript = ""
+        committedPrefix = ""
+        latestSegment = ""
 
         return pendingCont
     }
