@@ -191,8 +191,8 @@
       color: var(--ivory); margin-bottom: 10px; text-wrap: balance;
     }
     .hero-sub {
-      max-width: 68ch; margin: 0 auto 20px;
-      font-size: 0.96rem; color: var(--ivory-muted); line-height: 1.55; text-wrap: balance;
+      max-width: 68ch; margin: 0 auto 22px;
+      font-size: 0.98rem; letter-spacing: 0.08em; color: var(--ivory-muted); line-height: 1.55; text-wrap: balance;
     }
     .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
     .btn-primary, .btn-secondary {
@@ -433,32 +433,6 @@
     }
     .root-card-motto { font-size: var(--text-sm); font-weight: 600; color: var(--gold-ink); margin-bottom: 8px; }
     .root-card p { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.6; }
-
-    /* Interlude Banner */
-    .interlude {
-      position: relative;
-      background: radial-gradient(ellipse at 50% 50%, #104036 0%, #07221C 68%, #041512 100%);
-      border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark);
-      padding: 58px 0; text-align: center; overflow: hidden;
-    }
-    .interlude-bg-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; opacity: 0.34;
-    }
-    .interlude-box {
-      position: relative; z-index: 2; max-width: 760px; margin: 0 auto;
-      padding: 32px 36px; border: 1px solid rgba(229, 200, 129, 0.34);
-      background: rgba(6, 26, 22, 0.56); backdrop-filter: blur(6px);
-    }
-    .interlude-tag {
-      display: inline-block; font-size: var(--text-sm); letter-spacing: 0.3em;
-      color: var(--gold-bright); margin-bottom: 12px;
-    }
-    .interlude-verse {
-      font-family: var(--font-display); font-size: clamp(1.45rem, 3vw, 2.2rem);
-      font-weight: 600; letter-spacing: 0.14em; color: var(--ivory); margin-bottom: 10px;
-    }
-    .interlude-sub { font-size: var(--text-body); letter-spacing: 0.07em; color: var(--ivory-muted); }
 
     /* Section 3: Five-Element Circular Orbit */
     .wuxing-orbit-stage {
@@ -767,9 +741,6 @@
       .hero-state-item { font-size: 0.92rem; letter-spacing: 0.14em; }
       .section { padding: 56px 0; }
       .roots-deck { grid-template-columns: 1fr; gap: 12px; }
-      .interlude { padding: 44px 0; }
-      .interlude-box { padding: 24px 18px; }
-      .interlude-verse { font-size: 1.12rem; letter-spacing: 0.04em; text-wrap: balance; }
       .ward-band, .download-band { padding: 56px 0; }
       .ward-medallion-frame { width: 268px; height: 268px; }
       .ward-art-img { width: 242px; height: 242px; }
@@ -833,7 +804,7 @@
     <section class="hero" id="heroSection">
       <div class="container">
         <h1 data-i18n="hero_title">青竹凝声，念起成章</h1>
-        <p class="hero-sub" data-i18n="hero_sub">按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。</p>
+        <p class="hero-sub" data-i18n="hero_sub">以声代笔，念起成章；虽凡人之器，自有洞府之妙。</p>
         <div class="cta-row">
           <a class="btn-primary" href="https://github.com/acshameless/voice/releases/latest/download/Voice-macOS.dmg" target="_blank" rel="noopener" data-i18n="btn_mac">下载 macOS 版 (.dmg)</a>
           <a class="btn-secondary" href="https://github.com/acshameless/voice/releases/latest/download/Voice-Windows-x64.zip" target="_blank" rel="noopener" data-i18n="btn_win">下载 Windows 版 (.zip)</a>
@@ -966,22 +937,6 @@
               <p data-i18n="rc_earth_d">macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；自定义热键与双击连录，聊天自动回车而终端与代码域止车防误。</p>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="interlude" data-i18n-aria="aria_interlude" aria-label="青竹剑意序章">
-      <svg class="interlude-bg-svg" viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="600" cy="140" r="220" stroke="#C69A4B" stroke-width="0.9" stroke-dasharray="8 8"/>
-        <circle cx="600" cy="140" r="160" stroke="#E5C881" stroke-width="0.7" stroke-opacity="0.65"/>
-        <line x1="80" y1="140" x2="360" y2="140" stroke="#C69A4B" stroke-width="0.8"/>
-        <line x1="840" y1="140" x2="1120" y2="140" stroke="#C69A4B" stroke-width="0.8"/>
-      </svg>
-      <div class="container">
-        <div class="interlude-box">
-          <span class="interlude-tag" data-i18n="interlude_tag">青竹蜂云 · 灵台传音</span>
-          <p class="interlude-verse" data-i18n="interlude_verse">青竹凝灵成剑意，一念生风字自来</p>
-          <p class="interlude-sub" data-i18n="interlude_sub">以声代笔，念起成章；虽凡人之器，自有洞府之妙。</p>
         </div>
       </div>
     </section>
@@ -1160,12 +1115,12 @@
           htmlLang: 'zh-CN', pageTitle: '传音符箓 (Voice) — 青竹凝声，念起成章',
           metaDesc: '按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。',
           skip_main: '跳至正文内容',
-          aria_nav: '主导航', aria_mobile_nav: '移动端导航', aria_lang: '界面语言', aria_menu: '菜单', aria_interlude: '青竹剑意序章',
+          aria_nav: '主导航', aria_mobile_nav: '移动端导航', aria_lang: '界面语言', aria_menu: '菜单',
           aria_gem_wood: '木灵根 · 传音法阵', aria_gem_fire: '火灵根 · 神识润色', aria_gem_water: '水灵根 · 传音符笺', aria_gem_earth: '土灵根 · 洞府御制',
           brand: '传音符箓', footer_brand: '传音符箓 (Voice) · MIT 开源协议', footer_privacy: '隐私声明',
           nav_roots: '四脉灵根', nav_wuxing: '五行流转', nav_privacy: '禁制护持', nav_download: '择器下载',
           hero_title: '青竹凝声，念起成章',
-          hero_sub: '按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。',
+          hero_sub: '以声代笔，念起成章；虽凡人之器，自有洞府之妙。',
           btn_mac: '下载 macOS 版 (.dmg)', btn_win: '下载 Windows 版 (.zip)',
           aria_five_tones: '移入五音柱体验清风拂竹律动',
           st_l0_t: '传音法阵', st_l1_t: '凝声成字', st_l2_t: '神识润色', st_l3_t: '落字成章',
@@ -1176,9 +1131,6 @@
           rc_fire_t: '神识润色', rc_fire_b: '去芜存菁 · 严守原意', rc_fire_d: '自动滤除口语废话、确定性规整 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意软件选中文字按 Tab 即可开口改写。',
           rc_water_t: '传音符笺', rc_water_b: '双轨留痕 · 滴水不漏', rc_water_d: '切窗失焦自动封存；顶栏一键展开 50–500 条传音符笺（原文/润色双轨留存）与 40 条剪贴板旧录，点即复制；支持目标语种自动转译。',
           rc_earth_t: '洞府御制', rc_earth_b: '双端原生 · 谨守分寸', rc_earth_d: 'macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；自定义热键与双击连录，聊天自动回车而终端与代码域止车防误。',
-          interlude_tag: '青竹蜂云 · 灵台传音',
-          interlude_verse: '青竹凝灵成剑意，一念生风字自来',
-          interlude_sub: '以声代笔，念起成章；虽凡人之器，自有洞府之妙。',
           wf_title: '五行流转，瞬息落字',
           wf_sub: '外环五阶沿圆阵相生流转，阵心五柱青竹节律随声共鸣，从按诀启阵到无痕落字一气呵成。',
           s1_t: '金 · 商音启阵', s1_b: '按诀瞬息唤出墨玉胶囊，ESC 随时收诀撤回。',
@@ -1203,12 +1155,12 @@
           htmlLang: 'en', pageTitle: 'Voice — Speak Naturally, Type Effortlessly',
           metaDesc: 'Hold a key to speak, release to type anywhere. Local-first, offline-capable push-to-talk voice input for macOS & Windows.',
           skip_main: 'Skip to main content',
-          aria_nav: 'Main navigation', aria_mobile_nav: 'Mobile navigation', aria_lang: 'Interface language', aria_menu: 'Menu', aria_interlude: 'Voice philosophy banner',
+          aria_nav: 'Main navigation', aria_mobile_nav: 'Mobile navigation', aria_lang: 'Interface language', aria_menu: 'Menu',
           aria_gem_wood: 'Wood Root — Voice Array', aria_gem_fire: 'Fire Root — AI Polish', aria_gem_water: 'Water Root — Voice Scroll', aria_gem_earth: 'Earth Root — Native Craft',
           brand: 'Voice', footer_brand: 'Voice · MIT License', footer_privacy: 'Privacy',
           nav_roots: 'Features', nav_wuxing: 'Pipeline', nav_privacy: 'Privacy', nav_download: 'Download',
           hero_title: 'Speak Naturally, Type Effortlessly',
-          hero_sub: 'Hold a key to speak, release to type anywhere. Local-first, offline-capable push-to-talk voice input for macOS & Windows.',
+          hero_sub: 'Speak instead of typing — calm as bamboo, swift as thought.',
           btn_mac: 'Download for macOS (.dmg)', btn_win: 'Download for Windows (.zip)',
           aria_five_tones: 'Hover over the five-tone pillars to feel the gentle breeze rhythm',
           st_l0_t: 'Voice Array', st_l1_t: 'Decoding', st_l2_t: 'AI Polish', st_l3_t: 'Committed',
@@ -1219,9 +1171,6 @@
           rc_fire_t: 'AI Polish', rc_fire_b: 'Clean · Faithful', rc_fire_d: 'Strips filler words and formats 100 MHz / 2 GB units deterministically while protecting 5G & CLI commands. Highlight text + Tab to rewrite by voice.',
           rc_water_t: 'Voice Scroll', rc_water_b: 'Dual Track · Zero Loss', rc_water_d: 'Auto-saves on focus loss; 50–500 raw/polished transcripts and 40 clipboard entries right in the menu bar, plus target-language translation.',
           rc_earth_t: 'Native Craft', rc_earth_b: 'macOS & Windows', rc_earth_d: 'Native SwiftUI & .NET 8 WPF idling at ~35 MB RAM. Custom hotkeys & double-tap lock; Auto-Enter in chat while suppressed in Terminals & IDEs.',
-          interlude_tag: 'VOICE · SPIRIT VOICE',
-          interlude_verse: 'Jade Spirit Condensed into Blade, Thought Flows into Words',
-          interlude_sub: 'Speak instead of typing — calm as bamboo, swift as thought.',
           wf_title: 'Five-Element Acoustic Pipeline',
           wf_sub: 'Five stages orbiting in seamless succession around the rhythmic bamboo core, from key-down to text commit.',
           s1_t: 'Metal · Capture', s1_b: 'Custom hotkey wakes the capsule instantly; ESC cancels anytime.',
@@ -1246,12 +1195,12 @@
           htmlLang: 'ja', pageTitle: '伝音符籙 (Voice) — 自然に話し、瞬時に入力',
           metaDesc: 'キーを押して話し、離すと即入力。オフライン優先・macOS & Windows 対応のプライベート音声入力。',
           skip_main: '本文へ移動',
-          aria_nav: 'メインナビゲーション', aria_mobile_nav: 'モバイルナビゲーション', aria_lang: '表示言語', aria_menu: 'メニュー', aria_interlude: 'Voice の理念',
+          aria_nav: 'メインナビゲーション', aria_mobile_nav: 'モバイルナビゲーション', aria_lang: '表示言語', aria_menu: 'メニュー',
           aria_gem_wood: '木霊根・音声エンジン', aria_gem_fire: '火霊根・AI 補正', aria_gem_water: '水霊根・履歴受信箱', aria_gem_earth: '土霊根・環境設定',
           brand: '伝音符籙', footer_brand: '伝音符籙 (Voice) · MIT ライセンス', footer_privacy: 'プライバシー',
           nav_roots: '機能', nav_wuxing: '仕組み', nav_privacy: 'プライバシー', nav_download: '導入',
           hero_title: '自然に話し、瞬時に入力',
-          hero_sub: 'キーを押して話し、離すと即入力。オフライン優先・macOS & Windows 対応のプライベート音声入力。',
+          hero_sub: '声で綴り、想いがそのまま文章になる。',
           btn_mac: 'macOS 版をダウンロード (.dmg)', btn_win: 'Windows 版をダウンロード (.zip)',
           aria_five_tones: '五音柱にカーソルを合わせて清風の律動を体験',
           st_l0_t: '伝音法陣', st_l1_t: '凝声成字', st_l2_t: '神識潤色', st_l3_t: '落字成章',
@@ -1262,9 +1211,6 @@
           rc_fire_t: '神識潤色', rc_fire_b: 'フィラー除去・単位整形', rc_fire_d: '口語の無駄語を除き 100 MHz / 2 GB を自動整形、5G や CLI は保護。テキスト選択＋Tab で音声改写。',
           rc_water_t: '伝音符箋', rc_water_b: '原文＆補正の二重保存', rc_water_d: 'フォーカス移動時も自動退避。50〜500件の履歴と 40件のクリップボード履歴を即コピー、自動翻訳対応。',
           rc_earth_t: '洞府御制', rc_earth_b: 'ネイティブ軽量', rc_earth_d: 'SwiftUI & WPF ネイティブで待機 ~35 MB。任意ホットキー、チャット自動 Enter・ターミナル誤送信防止。',
-          interlude_tag: '青竹蜂雲 · 霊台伝音',
-          interlude_verse: '青竹凝霊成剣意、一念生風字自来',
-          interlude_sub: '声で綴り、想いがそのまま文章になる。',
           wf_title: '五行流転、瞬時に落字',
           wf_sub: '5段階の音響パイプラインが円環のように連なり、キー押下から安全なペーストまで一気に完結。',
           s1_t: '金 · 即時起動', s1_b: 'キー押下で瞬時にカプセルを起動、ESC でいつでも中断。',
@@ -1289,12 +1235,12 @@
           htmlLang: 'ko', pageTitle: '전음부록 (Voice) — 자연스럽게 말하고, 즉시 입력',
           metaDesc: '키를 누르고 말한 뒤 놓으면 즉시 입력됩니다. 오프라인 우선 macOS & Windows 프라이빗 음성 입력기.',
           skip_main: '본문으로 건너뛰기',
-          aria_nav: '주 메뉴', aria_mobile_nav: '모바일 메뉴', aria_lang: '표시 언어', aria_menu: '메뉴', aria_interlude: 'Voice 소개 문구',
+          aria_nav: '주 메뉴', aria_mobile_nav: '모바일 메뉴', aria_lang: '표시 언어', aria_menu: '메뉴',
           aria_gem_wood: '목영근 · 음성 엔진', aria_gem_fire: '화영근 · AI 교정', aria_gem_water: '수영근 · 기록 인박스', aria_gem_earth: '토영근 · 환경설정',
           brand: '전음부록', footer_brand: '전음부록 (Voice) · MIT 라이선스', footer_privacy: '개인정보',
           nav_roots: '기능', nav_wuxing: '파이프라인', nav_privacy: '개인정보', nav_download: '다운로드',
           hero_title: '자연스럽게 말하고, 즉시 입력',
-          hero_sub: '키를 누르고 말한 뒤 놓으면 즉시 입력됩니다. 오프라인 우선 macOS & Windows 프라이빗 음성 입력기.',
+          hero_sub: '목소리로 쓰고 생각대로 완성하는 데스크톱 법기.',
           btn_mac: 'macOS용 다운로드 (.dmg)', btn_win: 'Windows용 다운로드 (.zip)',
           aria_five_tones: '오음 기둥에 마우스를 올려 잔잔한 청풍 리듬 체험',
           st_l0_t: '전음법진', st_l1_t: '응성성자', st_l2_t: '신식윤색', st_l3_t: '낙자성장',
@@ -1305,9 +1251,6 @@
           rc_fire_t: '신식윤색', rc_fire_b: '군더더기 제거', rc_fire_d: '말버릇을 정리하고 100 MHz / 2 GB 단위를 정규화하며 5G·CLI는 보호. 선택 후 Tab으로 음성 수정.',
           rc_water_t: '전음부전', rc_water_b: '원문·교정 보관', rc_water_d: '포커스 이동 시 자동 보존. 50~500개 기록과 40개 클립보드 내역을 메뉴바에서 원클릭 복사.',
           rc_earth_t: '동부어제', rc_earth_b: '네이티브 초경량', rc_earth_d: 'SwiftUI & WPF 네이티브, 대기 ~35 MB. 사용자 정의 단축키 및 터미널·IDE 오전송 방지.',
-          interlude_tag: '청죽봉운 · 영대전음',
-          interlude_verse: '청죽의 영기 검의로 맺혀, 한 생각에 글이 흐르네',
-          interlude_sub: '목소리로 쓰고 생각대로 완성하는 데스크톱 법기.',
           wf_title: '오행유전, 순식간에 낙자',
           wf_sub: '5단계 음향 파이프라인이 원진처럼 순환하며 키 입력부터 안전한 붙여넣기까지 이어집니다.',
           s1_t: '금 · 즉시 가동', s1_b: '키를 누르면 즉시 캡슐 실행, ESC로 언제든 취소.',
@@ -1332,12 +1275,12 @@
           htmlLang: 'fr', pageTitle: 'Voice — Parlez naturellement, écrivez sans effort',
           metaDesc: 'Maintenez une touche pour dicter, relâchez pour écrire partout. Dictée locale et privée pour macOS et Windows.',
           skip_main: 'Aller au contenu principal',
-          aria_nav: 'Navigation principale', aria_mobile_nav: 'Navigation mobile', aria_lang: 'Langue de l’interface', aria_menu: 'Menu', aria_interlude: 'Devise Voice',
+          aria_nav: 'Navigation principale', aria_mobile_nav: 'Navigation mobile', aria_lang: 'Langue de l’interface', aria_menu: 'Menu',
           aria_gem_wood: 'Racine Bois — Moteur vocal', aria_gem_fire: 'Racine Feu — Affinage IA', aria_gem_water: 'Racine Eau — Boîte vocale', aria_gem_earth: 'Racine Terre — Artisanat natif',
           brand: 'Voice', footer_brand: 'Voice · Licence MIT', footer_privacy: 'Confidentialité',
           nav_roots: 'Fonctions', nav_wuxing: 'Pipeline', nav_privacy: 'Vie privée', nav_download: 'Télécharger',
           hero_title: 'Parlez naturellement, écrivez sans effort',
-          hero_sub: 'Maintenez une touche pour dicter, relâchez pour écrire partout. Dictée locale et privée pour macOS et Windows.',
+          hero_sub: 'Parlez au lieu de frapper — calme, précis et immédiat.',
           btn_mac: 'Télécharger pour macOS (.dmg)', btn_win: 'Télécharger pour Windows (.zip)',
           aria_five_tones: 'Survolez les cinq piliers sonores pour sentir la brise sereine',
           st_l0_t: 'Dictée', st_l1_t: 'Décodage', st_l2_t: 'Affinage IA', st_l3_t: 'Inséré',
@@ -1348,9 +1291,6 @@
           rc_fire_t: 'Affinage IA', rc_fire_b: 'Fidèle au sens', rc_fire_d: 'Supprime les tics oraux et normalise 100 MHz / 2 GB tout en protégeant 5G et CLI. Sélection + Tab pour réécrire à la voix.',
           rc_water_t: 'Boîte vocale', rc_water_b: 'Zéro perte', rc_water_d: 'Sauvegarde auto si le focus change ; 50–500 dictées et 40 éléments du presse-papiers dans la barre de menus.',
           rc_earth_t: 'Artisanat natif', rc_earth_b: 'macOS & Windows', rc_earth_d: 'SwiftUI & WPF natifs (~35 Mo au repos). Raccourci libre, Entrée auto dans le chat et bloquée dans Terminal/IDE.',
-          interlude_tag: 'VOICE · VOIX D’ESPRIT',
-          interlude_verse: 'L’esprit du bambou fait lame, la pensée devient texte',
-          interlude_sub: 'Parlez au lieu de frapper — calme, précis et immédiat.',
           wf_title: 'Pipeline acoustique en cinq éléments',
           wf_sub: 'Cinq étapes en orbite fluide autour du cœur en bambou rythmé, de l’appui touche à l’insertion sûre.',
           s1_t: 'Métal · Capture', s1_b: 'Capsule ouverte instantanément ; Échap annule à tout moment.',
