@@ -253,35 +253,40 @@
     .hero-state-item {
       font-family: var(--font-display);
       font-size: 1.04rem; font-weight: 500; letter-spacing: 0.24em; line-height: 1.3;
-      color: rgba(229, 200, 129, 0.36);
+      color: rgba(229, 200, 129, 0.34);
       white-space: nowrap;
-      transition: color 680ms var(--ease), text-shadow 680ms var(--ease), transform 680ms var(--ease);
+      transition: color 720ms var(--ease), text-shadow 720ms var(--ease), transform 720ms var(--ease);
     }
     .hero-state-item.lit {
-      color: rgba(247, 234, 198, 0.90);
-      text-shadow: 0 0 14px rgba(229, 200, 129, 0.46);
+      color: rgba(244, 246, 238, 0.92);
+      text-shadow: 0 0 12px rgba(154, 232, 202, 0.38);
     }
 
-    /* Center Five-Tone (宫商角徵羽) Interactive Core */
+    /* Center Five-Tone (宫商角徵羽) Interactive Core: Each pillar & tone share one centered slot */
     .hero-center-zone {
       position: relative; z-index: 4;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 18px 20px 8px;
+      padding: 16px 18px 8px;
       cursor: pointer;
       user-select: none; -webkit-user-select: none; touch-action: manipulation;
     }
     .hero-pillars {
-      height: 218px;
-      display: flex; align-items: center; justify-content: center;
-      gap: clamp(10px, 1.4vw, 16px);
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: clamp(12px, 1.55vw, 18px);
       background: transparent; border: none; padding: 0; cursor: pointer;
     }
-    .hero-pillars picture {
-      height: var(--h); display: flex; align-items: center; pointer-events: none;
+    .pillar-slot {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 13px;
+      pointer-events: none;
     }
-    .hero-pillars picture:nth-child(1), .hero-pillars picture:nth-child(5) { --h: 46%; }
-    .hero-pillars picture:nth-child(2), .hero-pillars picture:nth-child(4) { --h: 74%; }
-    .hero-pillars picture:nth-child(3) { --h: 100%; }
+    .pillar-visual {
+      height: 214px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pillar-visual picture {
+      height: var(--h); display: flex; align-items: center;
+    }
     .hero-pillar {
       height: 100%; width: auto;
       object-fit: contain; display: block;
@@ -289,19 +294,12 @@
       transform-origin: center center;
       will-change: transform, filter;
     }
-
-    /* Subtle Five-Tone Seal Labels aligned beneath the 5 bamboo pillars */
-    .pentatonic-row {
-      margin-top: 14px;
-      display: flex; align-items: center; justify-content: center;
-      gap: clamp(17px, 2.4vw, 26px);
-      pointer-events: none;
-    }
     .pentatonic-tone {
       font-family: var(--font-display);
-      font-size: 0.84rem; font-weight: 500; letter-spacing: 0.08em;
-      color: rgba(229, 200, 129, 0.34);
-      will-change: color, text-shadow;
+      font-size: 0.86rem; font-weight: 500; line-height: 1;
+      color: rgba(226, 236, 228, 0.34);
+      display: block; text-align: center;
+      will-change: color, text-shadow, transform;
     }
 
     /* Serene Borderless Status Dot + Progressive-Disclosure Timer fused onto jade surface */
@@ -749,7 +747,7 @@
         gap: 18px 14px;
       }
       .hero-center-zone { grid-column: 1 / -1; order: -1; padding: 8px 0 4px; }
-      .hero-pillars { height: 174px; }
+      .pillar-visual { height: 170px; }
       .hero-col.left, .hero-col.right { align-items: center; text-align: center; padding: 0; gap: 16px; }
       .hero-state-item { font-size: 0.96rem; letter-spacing: 0.18em; }
       .hero-fused-telemetry { bottom: 22px; }
@@ -765,7 +763,7 @@
       .cta-row { flex-direction: column; align-items: center; }
       .btn-primary, .btn-secondary { width: 100%; max-width: 340px; }
       .hero-art-wrap { padding: 28px 20px 56px; }
-      .hero-pillars { height: 158px; }
+      .pillar-visual { height: 154px; }
       .hero-state-item { font-size: 0.92rem; letter-spacing: 0.14em; }
       .section { padding: 56px 0; }
       .roots-deck { grid-template-columns: 1fr; gap: 12px; }
@@ -859,21 +857,29 @@
               <div class="hero-state-item" id="inscrL3" data-i18n="st_l3_t">落字成章</div>
             </div>
 
-            <!-- Center Interactive Five-Tone (宫商角徵羽) Bamboo Pillars: Hover or Tap for Serene Tea-Breeze Resonance -->
+            <!-- Center Interactive Five-Tone (宫商角徵羽) Bamboo Pillars: 1:1 Aligned Column Slots -->
             <div class="hero-center-zone" id="heroCenterZone" role="button" tabindex="0" data-i18n-aria="aria_five_tones" aria-label="移入五音柱体验清风拂竹律动">
               <div class="hero-pillars" id="heroPillars" aria-hidden="true">
-                <picture><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture>
-                <picture><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture>
-                <picture><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
-                <picture><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-                <picture><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
-              </div>
-              <div class="pentatonic-row" id="pentatonicRow" aria-hidden="true">
-                <span class="pentatonic-tone">宫</span>
-                <span class="pentatonic-tone">商</span>
-                <span class="pentatonic-tone">角</span>
-                <span class="pentatonic-tone">徵</span>
-                <span class="pentatonic-tone">羽</span>
+                <div class="pillar-slot" style="--h: 43%;">
+                  <div class="pillar-visual"><picture><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture></div>
+                  <span class="pentatonic-tone">宫</span>
+                </div>
+                <div class="pillar-slot" style="--h: 71.5%;">
+                  <div class="pillar-visual"><picture><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture></div>
+                  <span class="pentatonic-tone">商</span>
+                </div>
+                <div class="pillar-slot" style="--h: 100%;">
+                  <div class="pillar-visual"><picture><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture></div>
+                  <span class="pentatonic-tone">角</span>
+                </div>
+                <div class="pillar-slot" style="--h: 71.5%;">
+                  <div class="pillar-visual"><picture><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture></div>
+                  <span class="pentatonic-tone">徵</span>
+                </div>
+                <div class="pillar-slot" style="--h: 43%;">
+                  <div class="pillar-visual"><picture><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img class="hero-pillar" src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture></div>
+                  <span class="pentatonic-tone">羽</span>
+                </div>
               </div>
             </div>
 
@@ -1385,7 +1391,7 @@
       const capBeaconRing = document.getElementById('capBeaconRing');
       const capTime = document.getElementById('capTime');
       const heroPillars = Array.from(document.querySelectorAll('#heroPillars .hero-pillar'));
-      const pentatonicTones = Array.from(document.querySelectorAll('#pentatonicRow .pentatonic-tone'));
+      const pentatonicTones = Array.from(document.querySelectorAll('#heroPillars .pentatonic-tone'));
       const orbitBars = Array.from(document.querySelectorAll('#orbitEq .orbit-bar'));
       const orbitBead = document.getElementById('orbitBead');
       const orbitArcs = Array.from(document.querySelectorAll('.orbit-arc'));
@@ -1402,6 +1408,7 @@
 
       const inscrL = [0, 1, 2, 3].map((i) => document.getElementById('inscrL' + i));
       const inscrR = [0, 1, 2, 3].map((i) => document.getElementById('inscrR' + i));
+      const inscrAll = [...inscrL, ...inscrR];
 
       let currentLang = 'zh';
       let currentTab = 'cli';
@@ -1667,7 +1674,7 @@
             pitchPhase: Math.random() * Math.PI * 2,
             pitchSpeed: 0.95 + Math.random() * 0.95,
             mass: 0.72 + Math.random() * 0.42,
-            isGold: Math.random() < 0.36,
+            isGold: Math.random() < 0.22,
             age: isInitial ? 1.5 + Math.random() * 2.5 : 0,
             maxAge: 8.5 + Math.random() * 4.5
           });
@@ -1699,7 +1706,7 @@
         ctx.beginPath();
         ctx.moveTo(len * 0.1, 0);
         ctx.lineTo(len * 0.88, -wid * 0.05);
-        ctx.strokeStyle = isGold ? 'rgba(255, 248, 224, 0.45)' : 'rgba(229, 200, 129, 0.32)';
+        ctx.strokeStyle = isGold ? 'rgba(255, 248, 224, 0.45)' : 'rgba(180, 236, 212, 0.36)';
         ctx.lineWidth = 0.55;
         ctx.stroke();
         ctx.restore();
@@ -1711,21 +1718,20 @@
         fxCtx.clearRect(0, 0, fxW, fxH);
 
         const cx = fxW * 0.5;
-        const cy = fxH * 0.47;
+        const cy = fxH * 0.46;
 
-        // 1. Soft breathing celadon-gold mist aura behind the 5 bamboo pillars
-        const glowR = 148 + energy * 68;
-        const aura = fxCtx.createRadialGradient(cx, cy, 14, cx, cy, glowR);
-        const goldMix = Math.min(1, energy * 0.85);
-        aura.addColorStop(0, `rgba(229, 200, 129, ${(0.07 + goldMix * 0.12).toFixed(3)})`);
-        aura.addColorStop(0.52, `rgba(56, 201, 126, ${(0.06 + (1 - goldMix * 0.35) * 0.05).toFixed(3)})`);
+        // 1. Pure luminous celadon-jade mist aura behind the 5 bamboo pillars (zero muddy yellow)
+        const glowR = 148 + energy * 62;
+        const aura = fxCtx.createRadialGradient(cx, cy, 12, cx, cy, glowR);
+        aura.addColorStop(0, `rgba(92, 214, 170, ${(0.06 + energy * 0.10).toFixed(3)})`);
+        aura.addColorStop(0.50, `rgba(42, 148, 114, ${(0.04 + energy * 0.06).toFixed(3)})`);
         aura.addColorStop(1, 'rgba(6, 33, 27, 0)');
         fxCtx.fillStyle = aura;
         fxCtx.beginPath();
         fxCtx.arc(cx, cy, glowR, 0, Math.PI * 2);
         fxCtx.fill();
 
-        // 2. Silken Tea-Surface Ripples gliding slowly LEFT & RIGHT (double-crest liquid surface tension)
+        // 2. Silken Moonlit Celadon Tea-Surface Ripples gliding slowly LEFT & RIGHT
         for (let i = waterWaves.length - 1; i >= 0; i--) {
           const w = waterWaves[i];
           w.dist += w.speed * dt;
@@ -1736,11 +1742,12 @@
           }
           const fadeIn = Math.sin(Math.min(1, progress * 3.8) * (Math.PI / 2));
           const fadeOut = Math.pow(1 - progress, 1.65);
-          const alpha = (0.11 + w.strength * 0.19) * fadeIn * fadeOut;
+          const alpha = (0.11 + w.strength * 0.18) * fadeIn * fadeOut;
           const halfH = w.halfHeight * (0.96 + progress * 0.38);
           const bow = 18 + progress * 30;
           const lineW = Math.max(0.5, 1.35 - progress * 0.72);
-          const cRgb = w.warmGold ? '229, 200, 129' : '116, 218, 172';
+          // Pure translucent moonlit celadon-jade (crisp pale mint on breeze, soft jade at rest)
+          const cRgb = w.warmGold ? '194, 240, 222' : '128, 220, 184';
 
           for (let dir = -1; dir <= 1; dir += 2) {
             for (let echo = 0; echo < 2; echo++) {
@@ -1827,9 +1834,13 @@
         return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0') + '.' + d;
       }
 
-      function setInscrLit(lIdx, rIdx) {
-        inscrL.forEach((el, i) => { if (el) el.classList.toggle('lit', i === lIdx); });
-        inscrR.forEach((el, i) => { if (el) el.classList.toggle('lit', i === rIdx); });
+      let rhythmClock = 0.0;
+      let lastLitAllIdx = -1;
+
+      function setInscrLitIndex(idx) {
+        if (idx === lastLitAllIdx) return;
+        lastLitAllIdx = idx;
+        inscrAll.forEach((el, i) => { if (el) el.classList.toggle('lit', i === idx); });
       }
 
       function setDockPhase(phase) {
@@ -1847,10 +1858,11 @@
       function startSimulatedDictation() {
         clearFinish();
         activeStart = performance.now();
+        rhythmClock = 0.0;
         setDockPhase('rec');
         capTime.className = 'cap-time live';
         capTime.textContent = '00:00.0';
-        setInscrLit(0, -1); // 传音法阵
+        setInscrLitIndex(0); // 传音法阵
         spawnTeaRipple(0.68, true);
         spawnTeaLeaves(0.65, false);
         ensureRafRunning();
@@ -1860,13 +1872,13 @@
         const elapsedMs = Math.max(200, performance.now() - activeStart);
         // Step 1: 凝声成字 (0.55s)
         setDockPhase('decode');
-        setInscrLit(1, -1);
+        setInscrLitIndex(1);
         spawnTeaRipple(0.56, true);
 
         // Step 2: 神识润色 (0.75s, serene pentatonic flow)
         finishTimers.push(setTimeout(() => {
           setDockPhase('ref');
-          setInscrLit(2, -1);
+          setInscrLitIndex(2);
           spawnTeaRipple(0.48, true);
         }, 550));
 
@@ -1875,18 +1887,19 @@
           setDockPhase('done');
           capTime.className = 'cap-time done';
           capTime.textContent = fmtTime(elapsedMs);
-          setInscrLit(3, -1);
+          setInscrLitIndex(3);
           spawnTeaRipple(0.42, false);
           spawnTeaLeaves(0.45, false);
         }, 1300));
 
-        // Dissolve gently back into pure serene jade-dot standby
+        // Hand smoothly back to calm sequential breathing rhythm (starting cleanly at 右列 灵识改写)
         finishTimers.push(setTimeout(() => {
           tapDemoRunning = false;
           if (!hovered) {
             setDockPhase('idle');
             capTime.className = 'cap-time';
-            setInscrLit(-1, -1);
+            rhythmClock = 4.0;
+            setInscrLitIndex(4);
           }
         }, 3100));
       }
@@ -1985,7 +1998,6 @@
           clearFinish();
           setDockPhase('idle');
           capTime.className = 'cap-time';
-          setInscrLit(-1, -1);
         }
         syncOrbitTimer();
         if (needsRaf()) ensureRafRunning();
@@ -2001,12 +2013,7 @@
         const isPolishing = demoPhase === 'decode' || demoPhase === 'ref';
 
         if (isListening) {
-          const elapsed = now - activeStart;
-          capTime.textContent = fmtTime(elapsed);
-          // Calm progression while hovering: 传音法阵 -> 凝声成字 (+ subtle right-side 念头通达)
-          if (elapsed > 3400) setInscrLit(1, 1);
-          else if (elapsed > 1900) setInscrLit(1, -1);
-          else setInscrLit(0, -1);
+          capTime.textContent = fmtTime(now - activeStart);
         }
 
         if (!reducedMotion) {
@@ -2017,8 +2024,15 @@
             breeze += (targetBreeze - breeze) * (1 - Math.exp(-dt * easeSpeed));
 
             // Advance continuous slow tidal breath & flowing pentatonic wave
-            breathPhase += (1.36 + breeze * 0.42) * dt;
-            wavePhase += (1.55 + breeze * 2.15) * dt;
+            breathPhase += (1.38 + breeze * 0.36) * dt;
+            wavePhase += (1.65 + breeze * 2.10) * dt;
+
+            // Synchronize left/right 8 inscriptions sequentially with the center wave cadence
+            // Idle: ~2.35s per inscription gliding 传音法阵 -> ... -> 禁制护持; Active breeze: ~1.18s per step
+            if (demoPhase === 'idle' || demoPhase === 'rec') {
+              rhythmClock = (rhythmClock + dt * (0.425 + breeze * 0.42)) % inscrAll.length;
+              setInscrLitIndex(Math.floor(rhythmClock));
+            }
 
             // Emit calm tea-surface water ripples & slow drifting leaves organically
             const waveInterval = 3600 - breeze * 2550; // 3.6s calm -> ~1.05s gentle breeze
@@ -2032,38 +2046,43 @@
               spawnTeaLeaves(0.22 + breeze * 0.65, false);
             }
 
-            // Sculpt graceful, undistorted bamboo breathing + flowing pentatonic wave (宫 → 商 → 角 → 徵 → 羽)
+            // Sculpt graceful bamboo pillars + exact 1:1 synchronized 宫商角徵羽 tones (zero muddy yellow glow!)
             for (let i = 0; i < 5; i++) {
               const w = TONE_WEIGHTS[i];
-              // Idle calm tide (~4.6s cycle): gentle 0.92..0.99 poise
-              const idleWave = Math.sin(breathPhase - i * 0.70);
-              const idleSy = 0.955 + idleWave * 0.036 * w;
-              const idleTy = -idleWave * 2.2 * w;
+              // Distinct left-to-right solo wave across 宫(0) → 商(1) → 角(2) → 徵(3) → 羽(4)
+              const idleWave = Math.sin(breathPhase - i * 1.05);
+              const idleSy = 0.955 + idleWave * 0.038 * w;
+              const idleTy = -idleWave * 2.4 * w;
 
-              // Active gentle tea-breeze swell: smooth harmonious 2-wave melody (zero random spikes!)
-              const primary = Math.sin(wavePhase - i * 0.82);
-              const harmonic = Math.sin(wavePhase * 0.48 - i * 0.44 + 1.15);
-              const breezeMotion = (primary * 0.68 + harmonic * 0.32) * w;
+              const primary = Math.sin(wavePhase - i * 1.08);
+              const harmonic = Math.sin(wavePhase * 0.52 - i * 0.55 + 1.1);
+              const breezeMotion = (primary * 0.78 + harmonic * 0.22) * w;
               const activeSy = 0.97 + breezeMotion * 0.115;
-              const activeTy = -breezeMotion * 5.2;
+              const activeTy = -breezeMotion * 5.6;
 
-              // Seamless cross-blend via continuous breeze scalar
               const sy = idleSy * (1 - breeze) + activeSy * breeze;
               const ty = idleTy * (1 - breeze) + activeTy * breeze;
-              const crest = Math.max(0, Math.min(1, 0.5 + 0.5 * (idleWave * (1 - breeze) + primary * breeze)));
+
+              // Sharpened per-pillar crest (0..1) so each bamboo pillar and its exact tone below peak together!
+              const rawCrest = 0.5 + 0.5 * (idleWave * (1 - breeze) + primary * breeze);
+              const pulse = Math.pow(Math.max(0, Math.min(1, rawCrest)), 2.2);
 
               heroPillars[i].style.transform = `translateY(${ty.toFixed(2)}px) scaleY(${sy.toFixed(4)})`;
 
-              const glowAlpha = 0.10 + breeze * 0.32 + crest * (0.12 + breeze * 0.28);
-              const glowRadius = 5 + breeze * 8 + crest * (5 + breeze * 7);
-              heroPillars[i].style.filter = `drop-shadow(0 0 ${glowRadius.toFixed(1)}px rgba(229, 200, 129, ${glowAlpha.toFixed(2)})) drop-shadow(0 8px 18px rgba(2, 16, 12, 0.56))`;
+              // Crisp moonlit celadon-jade rim lift + clean brightness accent (NO muddy yellow smudge!)
+              const rimAlpha = 0.06 + pulse * (0.14 + breeze * 0.28);
+              const rimRadius = 4 + pulse * (4 + breeze * 5);
+              const bright = 1.0 + pulse * (0.04 + breeze * 0.11);
+              heroPillars[i].style.filter = `brightness(${bright.toFixed(3)}) drop-shadow(0 0 ${rimRadius.toFixed(1)}px rgba(174, 240, 214, ${rimAlpha.toFixed(2)})) drop-shadow(0 8px 18px rgba(2, 16, 12, 0.56))`;
 
-              // Continuous soft candle-like luminescence on 宫 商 角 徵 羽
+              // Exact 1:1 lockstep response on 宫 / 商 / 角 / 徵 / 羽 directly beneath each bamboo pillar
               if (pentatonicTones[i]) {
-                const toneAlpha = 0.32 + breeze * 0.24 + crest * (0.14 + breeze * 0.26);
-                pentatonicTones[i].style.color = `rgba(246, 232, 194, ${toneAlpha.toFixed(2)})`;
-                pentatonicTones[i].style.textShadow = breeze > 0.08
-                  ? `0 0 ${(6 + crest * 8).toFixed(1)}px rgba(229, 200, 129, ${(breeze * crest * 0.65).toFixed(2)})`
+                const toneAlpha = 0.30 + pulse * (0.44 + breeze * 0.24);
+                const toneLift = -(pulse * (1.8 + breeze * 2.2));
+                pentatonicTones[i].style.transform = `translateY(${toneLift.toFixed(2)}px)`;
+                pentatonicTones[i].style.color = `rgba(240, 248, 242, ${toneAlpha.toFixed(2)})`;
+                pentatonicTones[i].style.textShadow = pulse > 0.15
+                  ? `0 0 ${(5 + pulse * 8).toFixed(1)}px rgba(154, 232, 202, ${(pulse * (0.34 + breeze * 0.42)).toFixed(2)})`
                   : 'none';
               }
             }
