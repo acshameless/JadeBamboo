@@ -181,21 +181,17 @@
         radial-gradient(64% 44% at 50% 8%, rgba(198, 154, 75, 0.14) 0%, rgba(11, 46, 38, 0) 70%),
         linear-gradient(180deg, #0D3930 0%, #092B24 58%, #061D18 100%);
       color: var(--ivory);
-      padding: 80px 0 54px;
+      padding: 86px 0 56px;
       text-align: center;
     }
     .hero h1 {
       font-family: var(--font-display);
-      font-size: clamp(2.15rem, 4.3vw, 3.35rem);
-      font-weight: 600; letter-spacing: 0.05em; line-height: 1.14;
-      color: var(--ivory); margin-bottom: 10px; text-wrap: balance;
-    }
-    .hero-sub {
-      max-width: 68ch; margin: 0 auto 16px;
-      font-size: 0.98rem; letter-spacing: 0.08em; color: var(--ivory-muted); line-height: 1.55; text-wrap: balance;
+      font-size: clamp(2.25rem, 4.4vw, 3.45rem);
+      font-weight: 600; letter-spacing: 0.06em; line-height: 1.14;
+      color: var(--ivory); margin-bottom: 6px; text-wrap: balance;
     }
     .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
-    .cta-row.hero-cta-bottom { margin: 28px auto 0; }
+    .cta-row.hero-cta-bottom { margin: 26px auto 0; }
     .btn-primary, .btn-secondary {
       display: inline-flex; align-items: center; justify-content: center;
       height: 44px; padding: 0 24px; border-radius: 999px;
@@ -466,20 +462,19 @@
     .root-card-motto { font-size: var(--text-sm); font-weight: 600; color: var(--gold-ink); margin-bottom: 8px; }
     .root-card p { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.6; }
 
-    /* Canonical Donghua Azure Bamboo Cloudswarm Sword + Bìxié Shénléi (青竹蜂云剑 · 辟邪神雷) in Hero */
+    /* Canonical Donghua Azure Bamboo Cloudswarm Sword + Bìxié Shénléi (青竹蜂云剑 · 辟邪神雷) suspended divider */
     .hero-sword-emblem {
       position: relative;
-      max-width: 860px; margin: 8px auto 26px;
-      padding: 4px 0 2px;
+      max-width: 820px; margin: 4px auto 18px;
       display: flex; flex-direction: column; align-items: center;
       cursor: pointer;
     }
     .sword-stage {
       position: relative;
-      width: min(820px, 94vw);
+      width: min(780px, 92vw);
       aspect-ratio: 960 / 136;
-      margin: 0 auto 6px;
-      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.52));
+      margin: 0 auto;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.50));
       animation: swordFloat 5.6s ease-in-out infinite;
     }
     @keyframes swordFloat {
@@ -493,17 +488,6 @@
     .sword-fx-canvas {
       position: absolute; inset: 0; width: 100%; height: 100%;
       display: block; pointer-events: none; z-index: 3;
-    }
-    .interlude-verse {
-      font-family: var(--font-display); font-size: clamp(1.22rem, 2.3vw, 1.66rem);
-      font-weight: 600; letter-spacing: 0.14em; line-height: 1.32;
-      color: var(--ivory); margin-bottom: 6px;
-      text-shadow: 0 2px 16px rgba(4, 21, 18, 0.72);
-      text-wrap: balance;
-    }
-    .interlude-sub {
-      font-size: 0.88rem; letter-spacing: 0.08em; color: rgba(232, 218, 184, 0.78);
-      max-width: 64ch; line-height: 1.55; text-wrap: balance;
     }
 
     /* Section 3: Five-Element Circular Orbit + Hemispherical Reversed Five-Element Glass Dome (颠倒五行阵) */
@@ -1001,10 +985,7 @@
       .hero-state-item { font-size: 0.92rem; letter-spacing: 0.14em; }
       .section { padding: 56px 0; }
       .roots-deck { grid-template-columns: 1fr; gap: 12px; }
-      .hero-sword-emblem { margin: 6px auto 20px; }
-      .sword-stage { margin-bottom: 8px; }
-      .interlude-verse { font-size: 1.10rem; letter-spacing: 0.06em; }
-      .interlude-sub { font-size: 0.82rem; letter-spacing: 0.04em; }
+      .hero-sword-emblem { margin: 2px auto 14px; }
       .cta-row.hero-cta-bottom { margin-top: 22px; }
       .download-band { padding: 56px 0; }
       .ward-floats { grid-template-columns: 1fr; }
@@ -1068,7 +1049,6 @@
     <section class="hero" id="heroSection">
       <div class="container">
         <h1 data-i18n="hero_title">青竹凝声，念起成章</h1>
-        <p class="hero-sub" data-i18n="hero_sub">以声代笔，念起成章；虽凡人之器，自有洞府之妙。</p>
 
         <!-- Canonical Donghua Qingzhu Fengyun Sword & Live Bìxié Shénléi Golden Lightning -->
         <div class="hero-sword-emblem" id="heroSwordEmblem" data-i18n-aria="aria_interlude" aria-label="青竹蜂云剑与辟邪神雷">
@@ -1248,8 +1228,6 @@
             <!-- Live 60fps Procedural Bìxié Shénléi (辟邪神雷) Golden Lightning Arcs & Sparks -->
             <canvas class="sword-fx-canvas" id="swordFxCanvas" aria-hidden="true"></canvas>
           </div>
-          <p class="interlude-verse" data-i18n="interlude_verse">青竹蜂云破空来，辟邪神雷一念生</p>
-          <p class="interlude-sub" data-i18n="interlude_sub">万年金雷竹淬锋，金弧绕刃涤尽杂音；声起刹那，落字如剑。</p>
         </div>
 
         <div class="hero-stage">
@@ -1786,7 +1764,6 @@
           brand: '传音符箓', footer_brand: '传音符箓 (Voice) · MIT 开源协议', footer_privacy: '隐私声明',
           nav_roots: '四脉灵根', nav_wuxing: '五行流转', nav_privacy: '禁制护持', nav_download: '择器下载',
           hero_title: '青竹凝声，念起成章',
-          hero_sub: '以声代笔，念起成章；虽凡人之器，自有洞府之妙。',
           btn_mac: '下载 macOS 版 (.dmg)', btn_win: '下载 Windows 版 (.zip)',
           aria_five_tones: '移入五音柱体验清风拂竹律动',
           st_l0_t: '传音法阵', st_l1_t: '凝声成字', st_l2_t: '神识润色', st_l3_t: '落字成章',
@@ -1796,8 +1773,6 @@
           rc_fire_t: '神识润色', rc_fire_b: '去芜存菁 · 严守原意', rc_fire_d: '自动滤除口语废话、确定性规整 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意软件选中文字按 Tab 即可开口改写。',
           rc_water_t: '传音符笺', rc_water_b: '双轨留痕 · 滴水不漏', rc_water_d: '切窗失焦自动封存；顶栏一键展开 50–500 条传音符笺（原文/润色双轨留存）与 40 条剪贴板旧录，点即复制；支持目标语种自动转译。',
           rc_earth_t: '御器法诀', rc_earth_b: '双端原生 · 谨守分寸', rc_earth_d: 'macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；自定义热键与双击连录，聊天自动回车而终端与代码域止车防误。',
-          interlude_verse: '青竹蜂云破空来，辟邪神雷一念生',
-          interlude_sub: '万年金雷竹淬锋，金弧绕刃涤尽杂音；声起刹那，落字如剑。',
           wf_title: '五行流转，瞬息落字',
           wf_sub: '外笼辛如音「颠倒五行阵」流光护罩，隔绝神识、寸息不泄；内演五音流转，悬停四方禁制可察护阵玄机。',
           s1_t: '金 · 商音启阵', s1_b: '按诀瞬息唤出墨玉胶囊，ESC 随时收诀撤回。',
@@ -1825,7 +1800,6 @@
           brand: 'Voice', footer_brand: 'Voice · MIT License', footer_privacy: 'Privacy',
           nav_roots: 'Features', nav_wuxing: 'Pipeline', nav_privacy: 'Privacy', nav_download: 'Download',
           hero_title: 'Speak Naturally, Type Effortlessly',
-          hero_sub: 'Speak instead of typing — calm as bamboo, swift as thought.',
           btn_mac: 'Download for macOS (.dmg)', btn_win: 'Download for Windows (.zip)',
           aria_five_tones: 'Hover over the five-tone pillars to feel the gentle breeze rhythm',
           st_l0_t: 'Voice Array', st_l1_t: 'Decoding', st_l2_t: 'AI Polish', st_l3_t: 'Committed',
@@ -1835,8 +1809,6 @@
           rc_fire_t: 'AI Polish', rc_fire_b: 'Clean · Faithful', rc_fire_d: 'Strips filler words and formats 100 MHz / 2 GB units deterministically while protecting 5G & CLI commands. Highlight text + Tab to rewrite by voice.',
           rc_water_t: 'Voice Scroll', rc_water_b: 'Dual Track · Zero Loss', rc_water_d: 'Auto-saves on focus loss; 50–500 raw/polished transcripts and 40 clipboard entries right in the menu bar, plus target-language translation.',
           rc_earth_t: 'Native Craft', rc_earth_b: 'macOS & Windows', rc_earth_d: 'Native SwiftUI & .NET 8 WPF idling at ~35 MB RAM. Custom hotkeys & double-tap lock; Auto-Enter in chat while suppressed in Terminals & IDEs.',
-          interlude_verse: 'Azure Bamboo Cloudswarm Splits the Air, Golden Lightning Wakes on Thought',
-          interlude_sub: 'Forged of Ten-Thousand-Year Golden Lightning Bamboo — electric gold arcs purge verbal noise so clean words strike like a sword.',
           wf_title: 'Five-Element Pipeline & Privacy Dome',
           wf_sub: 'Shielded under Xin Ruyin’s translucent Reversed Five-Element Dome — zero telemetry outside, five seamless stages inside. Hover the four floating wards to inspect.',
           s1_t: 'Metal · Capture', s1_b: 'Custom hotkey wakes the capsule instantly; ESC cancels anytime.',
@@ -1864,7 +1836,6 @@
           brand: '伝音符籙', footer_brand: '伝音符籙 (Voice) · MIT ライセンス', footer_privacy: 'プライバシー',
           nav_roots: '機能', nav_wuxing: '仕組み', nav_privacy: 'プライバシー', nav_download: '導入',
           hero_title: '自然に話し、瞬時に入力',
-          hero_sub: '声で綴り、想いがそのまま文章になる。',
           btn_mac: 'macOS 版をダウンロード (.dmg)', btn_win: 'Windows 版をダウンロード (.zip)',
           aria_five_tones: '五音柱にカーソルを合わせて清風の律動を体験',
           st_l0_t: '伝音法陣', st_l1_t: '凝声成字', st_l2_t: '神識潤色', st_l3_t: '落字成章',
@@ -1874,8 +1845,6 @@
           rc_fire_t: '神識潤色', rc_fire_b: 'フィラー除去・単位整形', rc_fire_d: '口語の無駄語を除き 100 MHz / 2 GB を自動整形、5G や CLI は保護。テキスト選択＋Tab で音声改写。',
           rc_water_t: '伝音符箋', rc_water_b: '原文＆補正の二重保存', rc_water_d: 'フォーカス移動時も自動退避。50〜500件の履歴と 40件のクリップボード履歴を即コピー、自動翻訳対応。',
           rc_earth_t: '御器法訣', rc_earth_b: 'ネイティブ軽量', rc_earth_d: 'SwiftUI & WPF ネイティブで待機 ~35 MB。任意ホットキー、チャット自動 Enter・ターミナル誤送信防止。',
-          interlude_verse: '青竹蜂雲、空を裂き、辟邪神雷、一念に生ず',
-          interlude_sub: '万年・金雷竹に鋒を淬ぎ、金弧が雑音を払い浄む——声起つ刹那、剣の如く落字す。',
           wf_title: '五行流転、瞬時に落字',
           wf_sub: '外に辛如音「顛倒五行陣」の半透明光罩を巡らせて神識探査を遮断し、内に5段階の音響流転を完結。周囲の四重符印にカーソルを合わせると詳細を表示。',
           s1_t: '金 · 即時起動', s1_b: 'キー押下で瞬時にカプセルを起動、ESC でいつでも中断。',
@@ -1903,7 +1872,6 @@
           brand: '전음부록', footer_brand: '전음부록 (Voice) · MIT 라이선스', footer_privacy: '개인정보',
           nav_roots: '기능', nav_wuxing: '파이프라인', nav_privacy: '개인정보', nav_download: '다운로드',
           hero_title: '자연스럽게 말하고, 즉시 입력',
-          hero_sub: '목소리로 쓰고 생각대로 완성하는 데스크톱 법기.',
           btn_mac: 'macOS용 다운로드 (.dmg)', btn_win: 'Windows용 다운로드 (.zip)',
           aria_five_tones: '오음 기둥에 마우스를 올려 잔잔한 청풍 리듬 체험',
           st_l0_t: '전음법진', st_l1_t: '응성성자', st_l2_t: '신식윤색', st_l3_t: '낙자성장',
@@ -1913,8 +1881,6 @@
           rc_fire_t: '신식윤색', rc_fire_b: '군더더기 제거', rc_fire_d: '말버릇을 정리하고 100 MHz / 2 GB 단위를 정규화하며 5G·CLI는 보호. 선택 후 Tab으로 음성 수정.',
           rc_water_t: '전음부전', rc_water_b: '원문·교정 보관', rc_water_d: '포커스 이동 시 자동 보존. 50~500개 기록과 40개 클립보드 내역을 메뉴바에서 원클릭 복사.',
           rc_earth_t: '어기법결', rc_earth_b: '네이티브 초경량', rc_earth_d: 'SwiftUI & WPF 네이티브, 대기 ~35 MB. 사용자 정의 단축키 및 터미널·IDE 오전송 방지.',
-          interlude_verse: '청죽봉운 허공을 가르고, 벽사신뢰 일념에 피어나네',
-          interlude_sub: '만년 금뢰죽으로 벼린 검신에 금빛 뇌호가 감돌아 잡음을 씻어내니, 목소리가 닿는 찰나 검처럼 낙자합니다.',
           wf_title: '오행유전, 순식간에 낙자',
           wf_sub: '바깥엔 신여음 「전도오행진」 반투명 보호막이 감싸 촌식도 새지 않고, 안으론 5단계 음향 파이프라인이 순환합니다. 주위 부인에 마우스를 올려 상세를 확인하세요.',
           s1_t: '금 · 즉시 가동', s1_b: '키를 누르면 즉시 캡슐 실행, ESC로 언제든 취소.',
@@ -1942,7 +1908,6 @@
           brand: 'Voice', footer_brand: 'Voice · Licence MIT', footer_privacy: 'Confidentialité',
           nav_roots: 'Fonctions', nav_wuxing: 'Pipeline', nav_privacy: 'Vie privée', nav_download: 'Télécharger',
           hero_title: 'Parlez naturellement, écrivez sans effort',
-          hero_sub: 'Parlez au lieu de frapper — calme, précis et immédiat.',
           btn_mac: 'Télécharger pour macOS (.dmg)', btn_win: 'Télécharger pour Windows (.zip)',
           aria_five_tones: 'Survolez les cinq piliers sonores pour sentir la brise sereine',
           st_l0_t: 'Dictée', st_l1_t: 'Décodage', st_l2_t: 'Affinage IA', st_l3_t: 'Inséré',
@@ -1952,8 +1917,6 @@
           rc_fire_t: 'Affinage IA', rc_fire_b: 'Fidèle au sens', rc_fire_d: 'Supprime les tics oraux et normalise 100 MHz / 2 GB tout en protégeant 5G et CLI. Sélection + Tab pour réécrire à la voix.',
           rc_water_t: 'Boîte vocale', rc_water_b: 'Zéro perte', rc_water_d: 'Sauvegarde auto si le focus change ; 50–500 dictées et 40 éléments du presse-papiers dans la barre de menus.',
           rc_earth_t: 'Artisanat natif', rc_earth_b: 'macOS & Windows', rc_earth_d: 'SwiftUI & WPF natifs (~35 Mo au repos). Raccourci libre, Entrée auto dans le chat et bloquée dans Terminal/IDE.',
-          interlude_verse: 'L’Épée de Bambou Azur Fend l’Air, l’Éclair d’Or Jaillit à la Pensée',
-          interlude_sub: 'Forgée en Bambou de Foudre d’Or — ses arcs dorés purgent le bruit oral pour que chaque mot tombe net comme une lame.',
           wf_title: 'Pipeline en cinq éléments & Dôme protecteur',
           wf_sub: 'Enveloppé sous le dôme translucide des Cinq Éléments Inversés — zéro fuite vers l’extérieur, cinq étapes fluides à l’intérieur. Survolez les quatre sceaux flottants.',
           s1_t: 'Métal · Capture', s1_b: 'Capsule ouverte instantanément ; Échap annule à tout moment.',
