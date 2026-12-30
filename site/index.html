@@ -363,7 +363,7 @@
       font-family: var(--font-display); font-size: var(--text-heading);
       font-weight: 600; color: var(--ink); margin-bottom: 10px; letter-spacing: 0.04em; line-height: 1.18;
     }
-    .section-head p { font-size: var(--text-body); color: var(--ink-muted); }
+    .section-head p { font-size: var(--text-body); color: var(--ink-muted); text-wrap: balance; }
 
     /* Section 2: Spirit Tree & Four Roots */
     .spirit-fusion { max-width: 1040px; margin: 0 auto; }
@@ -490,27 +490,30 @@
       max-width: 62ch; text-wrap: balance;
     }
 
-    /* Section 3: Five-Element Circular Orbit */
+    /* Section 3: Five-Element Circular Orbit + Hemispherical Reversed Five-Element Glass Dome (颠倒五行阵) */
     .wuxing-orbit-stage {
-      position: relative; max-width: 980px; height: 620px; margin: 0 auto;
+      position: relative; max-width: 1020px; height: 690px; margin: 0 auto;
+    }
+    .ward-anchor {
+      position: absolute; top: -88px; left: 0; width: 1px; height: 1px; pointer-events: none;
     }
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinRev  { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
     .orbit-track-svg {
-      position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%);
-      width: 520px; height: 520px; pointer-events: none; overflow: visible;
+      position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%);
+      width: 536px; height: 536px; pointer-events: none; overflow: visible; z-index: 1;
     }
     .orbit-arc {
-      fill: none; stroke: #C69A4B; stroke-opacity: 0.32; stroke-width: 1.5;
+      fill: none; stroke: #C69A4B; stroke-opacity: 0.30; stroke-width: 1.4;
       transition: stroke-opacity 220ms var(--ease), stroke-width 220ms var(--ease);
     }
-    .orbit-arc.lit { stroke: #9E7222; stroke-opacity: 0.88; stroke-width: 2.6; }
+    .orbit-arc.lit { stroke: #9E7222; stroke-opacity: 0.86; stroke-width: 2.5; }
     #orbitBead { will-change: transform; }
 
     .orbit-center {
-      position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%);
-      width: 292px; height: 292px;
+      position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%);
+      width: 300px; height: 300px; z-index: 2;
     }
     .orbit-ring-art {
       width: 100%; height: 100%; object-fit: contain;
@@ -519,7 +522,7 @@
     .orbit-bamboo-core {
       position: absolute; inset: 0;
       display: flex; align-items: center; justify-content: center; gap: 6px;
-      pointer-events: none;
+      pointer-events: none; z-index: 2;
     }
     .orbit-bamboo-core picture { display: flex; align-items: center; }
     .orbit-bar {
@@ -536,8 +539,164 @@
     .orbit-bamboo-core picture:nth-child(3) .orbit-bar { height: 78px; }
     .orbit-bar.lit { filter: drop-shadow(0 0 10px rgba(229, 200, 129, 0.95)); }
 
+    /* Translucent Flowing Hemispherical Glass-Membrane Formation Dome (动漫·颠倒五行阵半球玻璃光罩) */
+    .diandao-dome-wrap {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 404px; height: 392px;
+      transform: translate(-50%, -53%);
+      pointer-events: none;
+      z-index: 5;
+      transition: filter 420ms var(--ease);
+    }
+    .diandao-dome-wrap.resonant {
+      filter: drop-shadow(0 0 24px rgba(46, 174, 138, 0.44)) drop-shadow(0 0 12px rgba(214, 174, 92, 0.36));
+    }
+    .diandao-dome-svg {
+      width: 100%; height: 100%; display: block; overflow: visible;
+    }
+    @keyframes domeFlowA {
+      0%   { transform: translateX(-56px) translateY(8px); opacity: 0.46; }
+      50%  { transform: translateX(40px) translateY(-10px); opacity: 0.78; }
+      100% { transform: translateX(-56px) translateY(8px); opacity: 0.46; }
+    }
+    @keyframes domeFlowB {
+      0%   { transform: translateX(50px) translateY(-8px); opacity: 0.38; }
+      50%  { transform: translateX(-46px) translateY(10px); opacity: 0.72; }
+      100% { transform: translateX(50px) translateY(-8px); opacity: 0.38; }
+    }
+    @keyframes domeShimmer {
+      0%, 100% { opacity: 0.64; }
+      50%      { opacity: 0.94; }
+    }
+    @keyframes domeRipple {
+      0%   { transform: scale(0.78); opacity: 0.76; }
+      100% { transform: scale(1.06); opacity: 0; }
+    }
+    @keyframes runeDrift {
+      from { stroke-dashoffset: 0; }
+      to   { stroke-dashoffset: -120; }
+    }
+    .dome-caustic-a { animation: domeFlowA 9.5s ease-in-out infinite; }
+    .dome-caustic-b { animation: domeFlowB 12.2s ease-in-out infinite; }
+    .dome-spec-arc  { animation: domeShimmer 6.8s ease-in-out infinite; }
+    .dome-rune-ring { animation: runeDrift 16s linear infinite; }
+    .dome-pulse-ring {
+      transform-origin: 202px 214px;
+      opacity: 0;
+    }
+    .diandao-dome-wrap.resonant .dome-pulse-ring {
+      animation: domeRipple 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* Four Floating Frosted-Glass Ward Seals Around the Dome (浮动禁制符印 · 悬停显详) */
+    .ward-floats {
+      position: absolute; inset: 0; pointer-events: none; z-index: 8;
+    }
+    @keyframes sealFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-5px); }
+    }
+    .ward-seal-node {
+      position: absolute;
+      pointer-events: auto;
+      z-index: 8;
+      animation: sealFloat 5.6s ease-in-out infinite;
+    }
+    .ward-seal-node:hover,
+    .ward-seal-node:focus-within,
+    .ward-seal-node.open {
+      z-index: 30;
+      animation-play-state: paused;
+    }
+    .ward-seal-node.ws-tl { left: 174px; top: 132px; animation-delay: 0s; }
+    .ward-seal-node.ws-tr { right: 174px; top: 132px; animation-delay: -1.4s; }
+    .ward-seal-node.ws-bl { left: 158px; bottom: 134px; animation-delay: -2.8s; }
+    .ward-seal-node.ws-br { right: 158px; bottom: 134px; animation-delay: -4.1s; }
+
+    .ward-seal-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px 7px 11px; border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 253, 248, 0.84) 0%, rgba(232, 246, 239, 0.72) 100%);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(30, 128, 100, 0.36);
+      box-shadow: 0 8px 20px rgba(11, 46, 38, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      color: var(--emerald); font-family: var(--font-display);
+      font-size: 0.94rem; font-weight: 700; letter-spacing: 0.14em;
+      cursor: pointer; white-space: nowrap;
+      transition: transform 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease), background 220ms var(--ease), color 220ms var(--ease);
+    }
+    .ward-seal-btn:hover,
+    .ward-seal-node:focus-within .ward-seal-btn,
+    .ward-seal-node.open .ward-seal-btn {
+      color: #F7E8C3;
+      border-color: rgba(229, 200, 129, 0.76);
+      background: linear-gradient(135deg, rgba(13, 58, 47, 0.94) 0%, rgba(7, 34, 28, 0.96) 100%);
+      box-shadow: 0 12px 28px rgba(7, 34, 28, 0.28), 0 0 18px rgba(82, 209, 154, 0.32);
+      transform: translateY(-2px);
+    }
+    .ward-gem-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: #23A87D;
+      box-shadow: 0 0 8px rgba(35, 168, 125, 0.75);
+    }
+    .ward-seal-node.ws-tr .ward-gem-dot { background: #C69A4B; box-shadow: 0 0 8px rgba(198, 154, 75, 0.80); }
+    .ward-seal-node.ws-bl .ward-gem-dot { background: #2E8EB8; box-shadow: 0 0 8px rgba(46, 142, 184, 0.78); }
+    .ward-seal-node.ws-br .ward-gem-dot { background: #C86A42; box-shadow: 0 0 8px rgba(200, 106, 66, 0.78); }
+
+    .ward-seal-hint {
+      font-size: 0.68rem; color: rgba(16, 86, 68, 0.56); margin-left: 1px;
+      transition: color 200ms var(--ease);
+    }
+    .ward-seal-node:hover .ward-seal-hint,
+    .ward-seal-node:focus-within .ward-seal-hint,
+    .ward-seal-node.open .ward-seal-hint { color: #F5E0A6; }
+
+    /* Hover Detail Frosted-Glass Popover (鼠标滑入向外舒展，绝不遮挡中心阵法与标题) */
+    .ward-tooltip {
+      position: absolute;
+      bottom: calc(100% + 12px);
+      width: 304px;
+      padding: 15px 17px; border-radius: 12px;
+      background: linear-gradient(155deg, rgba(10, 44, 36, 0.96) 0%, rgba(5, 24, 20, 0.98) 100%);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(229, 200, 129, 0.58);
+      box-shadow: 0 18px 42px rgba(4, 20, 16, 0.42), inset 0 1px 0 rgba(255, 250, 232, 0.16);
+      text-align: left;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translateY(6px) scale(0.97);
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease), visibility 220ms var(--ease);
+    }
+    /* Outward alignment keeps top Metal card & section header completely unobstructed! */
+    .ward-seal-node.ws-tl .ward-tooltip,
+    .ward-seal-node.ws-bl .ward-tooltip { right: 0; }
+    .ward-seal-node.ws-tr .ward-tooltip,
+    .ward-seal-node.ws-br .ward-tooltip { left: 0; }
+
+    .ward-seal-node:hover .ward-tooltip,
+    .ward-seal-node:focus-within .ward-tooltip,
+    .ward-seal-node.open .ward-tooltip {
+      opacity: 1; visibility: visible; pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .ward-tt-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      padding-bottom: 8px; margin-bottom: 8px;
+      border-bottom: 1px solid rgba(229, 200, 129, 0.22);
+    }
+    .ward-tt-title {
+      font-family: var(--font-display); font-size: 1.04rem; font-weight: 700;
+      letter-spacing: 0.1em; color: #F7E8C3; white-space: nowrap;
+    }
+    .ward-tt-tag {
+      font-size: 0.72rem; letter-spacing: 0.06em; color: #7EE2B8; white-space: nowrap;
+    }
+    .ward-tt-body {
+      font-size: 0.83rem; line-height: 1.62; color: rgba(244, 240, 228, 0.90);
+    }
+
     .orbit-node {
-      position: absolute; width: 256px;
+      position: absolute; width: 248px;
       display: flex; align-items: flex-start; gap: 11px;
       padding: 13px 15px; border-radius: 10px;
       background: rgba(251, 248, 241, 0.96);
@@ -553,10 +712,10 @@
       background: var(--gold); color: var(--emerald-deep); border-color: var(--gold-ink);
     }
     .orbit-node[data-step="0"] { left: 50%; top: 0; transform: translateX(-50%); }
-    .orbit-node[data-step="1"] { right: 14px; top: 184px; }
-    .orbit-node[data-step="2"] { right: 48px; bottom: 8px; }
-    .orbit-node[data-step="3"] { left: 48px; bottom: 8px; }
-    .orbit-node[data-step="4"] { left: 14px; top: 184px; }
+    .orbit-node[data-step="1"] { right: 6px; top: 232px; }
+    .orbit-node[data-step="2"] { right: 42px; bottom: 8px; }
+    .orbit-node[data-step="3"] { left: 42px; bottom: 8px; }
+    .orbit-node[data-step="4"] { left: 6px; top: 232px; }
 
     .orbit-seal {
       width: 34px; height: 34px; border-radius: 50%;
@@ -568,99 +727,14 @@
     .orbit-node h3 { font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
     .orbit-node p { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.5; }
 
-    /* Unified Dark Emerald Sanctuary (#privacy + #download) */
+    /* Dark Emerald Download Sanctuary */
     .dark-sanctuary {
       background:
-        radial-gradient(ellipse 68% 36% at 50% 24%, rgba(20, 82, 68, 0.55) 0%, rgba(7, 34, 28, 0) 70%),
+        radial-gradient(ellipse 68% 42% at 50% 18%, rgba(20, 82, 68, 0.52) 0%, rgba(7, 34, 28, 0) 70%),
         linear-gradient(180deg, #07221C 0%, #092B23 52%, #061D18 100%);
       color: var(--ivory);
       border-top: 1px solid var(--line-dark);
     }
-    .sanctuary-divider {
-      max-width: 720px; margin: 0 auto; height: 1px;
-      background: linear-gradient(90deg, transparent 0%, rgba(229, 200, 129, 0.42) 50%, transparent 100%);
-      position: relative;
-    }
-    .sanctuary-divider::after {
-      content: "◆"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      background: #082720; padding: 0 12px; color: var(--gold-bright); font-size: 0.72rem;
-    }
-
-    /* Section 4: Sanctuary Ward */
-    .ward-band { padding: 88px 0 80px; }
-    .ward-band .section-head h2 { color: var(--ivory); }
-    .ward-band .section-head p { color: var(--ivory-muted); }
-
-    .ward-stage {
-      display: grid; grid-template-columns: 1fr 376px 1fr; grid-template-rows: auto auto;
-      gap: 28px 28px; align-items: center; max-width: 1060px; margin: 0 auto;
-    }
-    .ward-array-center {
-      grid-column: 2; grid-row: 1 / span 2;
-      position: relative; display: flex; flex-direction: column; align-items: center;
-    }
-    .ward-medallion-frame {
-      position: relative; width: 356px; height: 356px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .ward-ripples-svg {
-      position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px);
-      pointer-events: none; overflow: visible;
-    }
-    @keyframes taimiaoPulse {
-      0% { transform: scale(0.88); opacity: 0.72; }
-      72% { opacity: 0.16; }
-      100% { transform: scale(1.13); opacity: 0; }
-    }
-    .taimiao-r1 { transform-origin: 194px 194px; animation: taimiaoPulse 4.6s ease-out infinite; }
-    .taimiao-r2 { transform-origin: 194px 194px; animation: taimiaoPulse 4.6s ease-out 2.3s infinite; }
-    .ward-outer-compass { transform-origin: 194px 194px; animation: spinRev 72s linear infinite; }
-    .ward-art-img {
-      width: 318px; height: 318px; object-fit: contain;
-      animation: spinSlow 64s linear infinite;
-      filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
-      transition: filter 240ms var(--ease);
-    }
-    .ward-medallion-frame.boosted .ward-art-img {
-      filter: drop-shadow(0 0 24px rgba(229, 200, 129, 0.52)) drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
-    }
-    .ward-array-caption {
-      margin-top: 14px; font-family: var(--font-display); font-size: 0.9rem;
-      letter-spacing: 0.24em; color: var(--gold-bright);
-    }
-
-    .ward-decree {
-      position: relative; padding: 18px 20px; border-radius: 10px;
-      border: 1px solid rgba(229, 200, 129, 0.22);
-      border-top: 2px solid rgba(229, 200, 129, 0.45);
-      background: rgba(6, 26, 22, 0.52);
-      text-align: left;
-      align-self: stretch; display: flex; flex-direction: column; justify-content: flex-start;
-      transition: background-color 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease);
-    }
-    .ward-decree:hover {
-      background: rgba(14, 52, 44, 0.74);
-      border-color: rgba(229, 200, 129, 0.52);
-      border-top-color: var(--gold-bright);
-      transform: translateY(-2px);
-    }
-    .ward-decree::after {
-      content: ""; position: absolute; top: 50%; width: 28px; height: 1px;
-      background: linear-gradient(90deg, rgba(229, 200, 129, 0.16), rgba(229, 200, 129, 0.72));
-    }
-    .ward-decree.tl { grid-column: 1; grid-row: 1; }
-    .ward-decree.bl { grid-column: 1; grid-row: 2; }
-    .ward-decree.tl::after, .ward-decree.bl::after { right: -28px; }
-    .ward-decree.tr { grid-column: 3; grid-row: 1; }
-    .ward-decree.br { grid-column: 3; grid-row: 2; }
-    .ward-decree.tr::after, .ward-decree.br::after {
-      left: -28px; background: linear-gradient(270deg, rgba(229, 200, 129, 0.16), rgba(229, 200, 129, 0.72));
-    }
-    .ward-decree h3 {
-      font-family: var(--font-display); font-size: 1.12rem; font-weight: 700;
-      color: var(--gold-bright); margin-bottom: 6px; letter-spacing: 0.06em;
-    }
-    .ward-decree p { font-size: var(--text-sm); color: var(--ivory-muted); line-height: 1.6; }
 
     /* Section 5: Download */
     .download-band { padding: 78px 0 72px; text-align: center; }
@@ -741,31 +815,50 @@
     @media (max-width: 1080px) {
       .roots-deck { grid-template-columns: repeat(2, 1fr); }
       .root-veins-svg { display: none; }
-      .wuxing-orbit-stage { max-width: 920px; height: 610px; }
-      .orbit-node { width: 232px; padding: 11px 13px; }
+      .wuxing-orbit-stage { max-width: 940px; height: 660px; }
+      .orbit-node { width: 224px; padding: 11px 13px; }
       .orbit-node[data-step="0"] { top: 0; }
-      .orbit-node[data-step="1"] { right: 6px; top: 188px; }
-      .orbit-node[data-step="2"] { right: 32px; bottom: 8px; }
-      .orbit-node[data-step="3"] { left: 32px; bottom: 8px; }
-      .orbit-node[data-step="4"] { left: 6px; top: 188px; }
-      .orbit-center { width: 252px; height: 252px; top: 56%; }
-      .orbit-track-svg { width: 452px; height: 452px; top: 56%; }
-      .ward-stage { grid-template-columns: 1fr 310px 1fr; gap: 22px 20px; }
-      .ward-medallion-frame { width: 300px; height: 300px; }
-      .ward-art-img { width: 270px; height: 270px; }
+      .orbit-node[data-step="1"] { right: 4px; top: 228px; }
+      .orbit-node[data-step="2"] { right: 24px; bottom: 8px; }
+      .orbit-node[data-step="3"] { left: 24px; bottom: 8px; }
+      .orbit-node[data-step="4"] { left: 4px; top: 228px; }
+      .orbit-center { width: 262px; height: 262px; top: 56%; }
+      .diandao-dome-wrap { width: 332px; height: 328px; }
+      .orbit-track-svg { width: 468px; height: 468px; top: 56%; }
+      .ward-seal-node.ws-tl { left: 96px; top: 114px; }
+      .ward-seal-node.ws-tr { right: 96px; top: 114px; }
+      .ward-seal-node.ws-bl { left: 74px; bottom: 146px; }
+      .ward-seal-node.ws-br { right: 74px; bottom: 146px; }
     }
 
     @media (max-width: 880px) {
-      .wuxing-orbit-stage { height: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      .wuxing-orbit-stage { height: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
       .orbit-track-svg { display: none; }
-      .orbit-center { position: relative; left: auto; top: auto; transform: none; width: 256px; height: 256px; margin-bottom: 10px; }
+      .orbit-center { position: relative; left: auto; top: auto; transform: none; width: 264px; height: 264px; margin: 24px 0 8px; }
+      .diandao-dome-wrap { width: 330px; height: 326px; }
+      .ward-floats {
+        position: relative; inset: auto; width: 100%; max-width: 520px;
+        display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+        margin: 8px 0 6px;
+      }
+      .ward-seal-node,
+      .ward-seal-node.ws-tl, .ward-seal-node.ws-tr, .ward-seal-node.ws-bl, .ward-seal-node.ws-br {
+        position: relative; left: auto; right: auto; top: auto; bottom: auto;
+        animation: none; display: flex; flex-direction: column; align-items: stretch;
+      }
+      .ward-seal-btn { justify-content: center; width: 100%; font-size: 0.88rem; }
+      .ward-tooltip,
+      .ward-seal-node.ws-tl .ward-tooltip, .ward-seal-node.ws-tr .ward-tooltip,
+      .ward-seal-node.ws-bl .ward-tooltip, .ward-seal-node.ws-br .ward-tooltip {
+        position: static; width: 100%; margin-top: 8px;
+        display: none; opacity: 1; visibility: visible; transform: none;
+      }
+      .ward-seal-node:hover .ward-tooltip,
+      .ward-seal-node:focus-within .ward-tooltip,
+      .ward-seal-node.open .ward-tooltip { display: block; }
       .orbit-node, .orbit-node[data-step="0"], .orbit-node[data-step="1"], .orbit-node[data-step="2"], .orbit-node[data-step="3"], .orbit-node[data-step="4"] {
         position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; width: 100%; max-width: 520px;
       }
-      .ward-stage { grid-template-columns: 1fr; gap: 14px; }
-      .ward-array-center { grid-column: 1; grid-row: 1; margin-bottom: 12px; }
-      .ward-decree.tl, .ward-decree.tr, .ward-decree.bl, .ward-decree.br { grid-column: 1; grid-row: auto; }
-      .ward-decree::after { display: none; }
     }
 
     @media (max-width: 820px) {
@@ -801,9 +894,8 @@
       .sword-stage { margin-bottom: 14px; }
       .interlude-verse { font-size: 1.18rem; letter-spacing: 0.06em; }
       .interlude-sub { font-size: 0.84rem; letter-spacing: 0.04em; }
-      .ward-band, .download-band { padding: 56px 0; }
-      .ward-medallion-frame { width: 268px; height: 268px; }
-      .ward-art-img { width: 242px; height: 242px; }
+      .download-band { padding: 56px 0; }
+      .ward-floats { grid-template-columns: 1fr; }
       .install-bar { padding: 8px 10px; gap: 6px; }
       .tab-btn { font-size: 0.76rem; padding: 6px 9px; }
       .copy-btn { font-size: 0.76rem; padding: 6px 10px; }
@@ -814,7 +906,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .orbit-ring-art, .ward-art-img, .ward-outer-compass, .taimiao-r1, .taimiao-r2, .cap-dot, .dock-beacon-ring, .sword-stage, .bolt-pulse-a, .bolt-pulse-b { animation: none; }
+      .orbit-ring-art, .cap-dot, .dock-beacon-ring, .sword-stage, .bolt-pulse-a, .bolt-pulse-b, .dome-caustic-a, .dome-caustic-b, .dome-spec-arc, .dome-rune-ring, .ward-seal-node { animation: none; }
     }
   </style>
 </head>
@@ -1174,10 +1266,11 @@
       <div class="container">
         <div class="section-head">
           <h2 data-i18n="wf_title">五行流转，瞬息落字</h2>
-          <p data-i18n="wf_sub">外环五阶沿圆阵相生流转，阵心五柱青竹节律随声共鸣，从按诀启阵到无痕落字一气呵成。</p>
+          <p data-i18n="wf_sub">外笼辛如音「颠倒五行阵」流光护罩，隔绝神识、寸息不泄；内演五音流转，悬停四方禁制可察护阵玄机。</p>
         </div>
 
         <div class="wuxing-orbit-stage" id="orbitStage">
+          <span id="privacy" class="ward-anchor" aria-hidden="true"></span>
           <svg class="orbit-track-svg" viewBox="0 0 560 560" aria-hidden="true">
             <circle cx="280" cy="280" r="228" fill="none" stroke="#C69A4B" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="6 6"/>
             <circle cx="280" cy="280" r="196" fill="none" stroke="#0B2E26" stroke-opacity="0.1" stroke-width="1"/>
@@ -1200,6 +1293,165 @@
               <picture><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img class="orbit-bar" src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
               <picture><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img class="orbit-bar" src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
               <picture><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img class="orbit-bar" src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
+            </div>
+
+            <!-- Anime-Inspired Hemispherical Flowing Translucent Glass-Membrane Formation Dome (辛如音 · 颠倒五行阵光罩) -->
+            <div class="diandao-dome-wrap" id="diandaoDome" aria-hidden="true">
+              <svg class="diandao-dome-svg" viewBox="0 0 404 392" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <!-- True spherical glass Fresnel shading: clear core -> refractive celadon-gold curved glass rim -->
+                  <radialGradient id="domeGlass" cx="46%" cy="42%" r="54%" fx="37%" fy="32%">
+                    <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.14"/>
+                    <stop offset="38%"  stop-color="#A8F0D8" stop-opacity="0.04"/>
+                    <stop offset="70%"  stop-color="#229674" stop-opacity="0.12"/>
+                    <stop offset="87%"  stop-color="#17785E" stop-opacity="0.28"/>
+                    <stop offset="96%"  stop-color="#DEC074" stop-opacity="0.46"/>
+                    <stop offset="100%" stop-color="#FFFDF5" stop-opacity="0.80"/>
+                  </radialGradient>
+                  <!-- Glossy blown-glass curved shoulder specular crescent -->
+                  <linearGradient id="domeSpec" x1="82" y1="68" x2="216" y2="208" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.80"/>
+                    <stop offset="48%"  stop-color="#E2FCF2" stop-opacity="0.24"/>
+                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                  </linearGradient>
+                  <!-- Flowing iridescent five-element membrane caustics -->
+                  <linearGradient id="flowStreamA" x1="20" y1="120" x2="380" y2="280" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%"   stop-color="#52D19A" stop-opacity="0"/>
+                    <stop offset="28%"  stop-color="#48C996" stop-opacity="0.30"/>
+                    <stop offset="56%"  stop-color="#E5C881" stop-opacity="0.28"/>
+                    <stop offset="82%"  stop-color="#58B6DA" stop-opacity="0.24"/>
+                    <stop offset="100%" stop-color="#52D19A" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="flowStreamB" x1="370" y1="90" x2="30" y2="290" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%"   stop-color="#E5C881" stop-opacity="0"/>
+                    <stop offset="32%"  stop-color="#E5C881" stop-opacity="0.26"/>
+                    <stop offset="64%"  stop-color="#7EE8C0" stop-opacity="0.26"/>
+                    <stop offset="100%" stop-color="#E5C881" stop-opacity="0"/>
+                  </linearGradient>
+                  <!-- Ground-plane elliptical refraction glow under the full hemisphere -->
+                  <radialGradient id="domeBaseAura" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%"   stop-color="#2FA682" stop-opacity="0.01"/>
+                    <stop offset="70%"  stop-color="#228E70" stop-opacity="0.14"/>
+                    <stop offset="92%"  stop-color="#C69A4B" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#C69A4B" stop-opacity="0"/>
+                  </radialGradient>
+                  <!-- Full enclosing hemisphere (baseY=316, rx=184, top apex y=42 -> encloses 100% of wuxing-array!) -->
+                  <clipPath id="domeClip">
+                    <path d="M 18 316 A 184 274 0 0 1 386 316 A 184 52 0 0 1 18 316 Z"/>
+                  </clipPath>
+                  <filter id="domeSoftBlur" x="-15%" y="-15%" width="130%" height="130%">
+                    <feGaussianBlur stdDeviation="6"/>
+                  </filter>
+                </defs>
+
+                <!-- 1. Ground-plane refraction shadow & back half of formation base ellipse -->
+                <ellipse cx="202" cy="318" rx="192" ry="58" fill="url(#domeBaseAura)"/>
+                <path d="M 18 316 A 184 52 0 0 1 386 316" stroke="#C69A4B" stroke-opacity="0.26" stroke-width="1.2" stroke-dasharray="5 6"/>
+
+                <!-- 2. Translucent Hemispherical Glass Shell cleanly enclosing the entire Five-Element Array -->
+                <path d="M 18 316 A 184 274 0 0 1 386 316 A 184 52 0 0 1 18 316 Z" fill="url(#domeGlass)"/>
+
+                <!-- 3. Flowing Iridescent Five-Element Glass Membrane Currents clipped inside hemisphere -->
+                <g clip-path="url(#domeClip)">
+                  <g class="dome-caustic-a" filter="url(#domeSoftBlur)">
+                    <path d="M -20 226 C 68 128, 174 264, 282 152 C 338 96, 384 162, 434 136 L 434 196 C 368 226, 304 158, 240 222 C 154 308, 70 206, -20 282 Z" fill="url(#flowStreamA)"/>
+                  </g>
+                  <g class="dome-caustic-b" filter="url(#domeSoftBlur)">
+                    <path d="M -20 144 C 92 204, 188 96, 296 184 C 354 234, 392 174, 434 192 L 434 248 C 368 222, 310 282, 236 226 C 150 158, 66 254, -20 202 Z" fill="url(#flowStreamB)"/>
+                  </g>
+
+                  <!-- 3D Curved Spherical Energy Meridians & Floating Reversed Five-Element Runes -->
+                  <path d="M 202 42 C 118 118, 92 220, 100 356" stroke="#1D8066" stroke-opacity="0.20" stroke-width="0.95"/>
+                  <path d="M 202 42 C 286 118, 312 220, 304 356" stroke="#1D8066" stroke-opacity="0.20" stroke-width="0.95"/>
+                  <path d="M 202 42 C 158 124, 150 228, 156 364" stroke="#C69A4B" stroke-opacity="0.18" stroke-width="0.85" stroke-dasharray="3 6"/>
+                  <path d="M 202 42 C 246 124, 254 228, 248 364" stroke="#C69A4B" stroke-opacity="0.18" stroke-width="0.85" stroke-dasharray="3 6"/>
+                  <!-- Curved upper & equatorial rune rings drifting across the spherical shell -->
+                  <ellipse cx="202" cy="148" rx="152" ry="38" stroke="#C69A4B" stroke-opacity="0.34" stroke-width="1.05" stroke-dasharray="10 6 2 6" class="dome-rune-ring"/>
+                  <ellipse cx="202" cy="232" rx="178" ry="46" stroke="#248B70" stroke-opacity="0.24" stroke-width="0.95" stroke-dasharray="4 8"/>
+
+                  <!-- Glossy Blown-Glass Specular Crescent along upper-left shoulder -->
+                  <path class="dome-spec-arc" d="M 56 218 C 66 124, 128 60, 206 54 C 146 76, 96 136, 78 228 C 70 240, 54 234, 56 218 Z" fill="url(#domeSpec)"/>
+                  <!-- Secondary crisp glass reflection arc on upper-right edge -->
+                  <path d="M 294 82 C 330 112, 356 158, 368 214 C 354 176, 330 132, 290 92 Z" fill="#FFFFFF" fill-opacity="0.38"/>
+                </g>
+
+                <!-- 4. Crisp Glass Dome Edge & Foreground 3D Perspective Base Seal -->
+                <path d="M 18 316 A 184 274 0 0 1 386 316" stroke="#1B8A6C" stroke-opacity="0.50" stroke-width="2.1"/>
+                <path d="M 19.5 316 A 182.5 272.5 0 0 1 384.5 316" stroke="#FFFDF4" stroke-opacity="0.78" stroke-width="1.05"/>
+                <path d="M 18 316 A 184 52 0 0 0 386 316" stroke="#C69A4B" stroke-opacity="0.74" stroke-width="1.8"/>
+                <path d="M 28 318 A 174 47 0 0 0 376 318" stroke="#5ED4AA" stroke-opacity="0.44" stroke-width="0.95" stroke-dasharray="6 6"/>
+
+                <!-- Luminous formation horizon & apex spirit beads -->
+                <circle cx="18"  cy="316" r="3.4" fill="#E5C881" stroke="#0B2E26" stroke-width="0.9"/>
+                <circle cx="386" cy="316" r="3.4" fill="#E5C881" stroke="#0B2E26" stroke-width="0.9"/>
+                <circle cx="202" cy="42"  r="3.2" fill="#FFF8E2" stroke="#C69A4B" stroke-width="1.0"/>
+
+                <!-- Reactive defensive energy ripple when hovering any floating ward seal -->
+                <ellipse class="dome-pulse-ring" cx="202" cy="214" rx="180" ry="152" stroke="#48C996" stroke-width="2.2"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Four Floating Ward Seals Surrounding the Hemispherical Dome (悬停显现颠倒五行阵详注) -->
+          <div class="ward-floats" role="group" data-i18n-aria="aria_wards" aria-label="颠倒五行阵四重禁制">
+            <div class="ward-seal-node ws-tl" data-ward="0">
+              <button type="button" class="ward-seal-btn" aria-expanded="false">
+                <span class="ward-gem-dot" aria-hidden="true"></span>
+                <span data-i18n="p1_t">玄金隔神禁</span>
+                <span class="ward-seal-hint" aria-hidden="true">✦</span>
+              </button>
+              <div class="ward-tooltip" role="tooltip">
+                <div class="ward-tt-head">
+                  <span class="ward-tt-title" data-i18n="p1_t">玄金隔神禁</span>
+                  <span class="ward-tt-tag" data-i18n="p1_tag">隔绝神识 · 遇密即闭</span>
+                </div>
+                <p class="ward-tt-body" data-i18n="p1_b">取颠倒五行阵「隔绝神识」之法。凡遇 macOS 安全输入、Windows 密码框及 1Password、Bitwarden、钥匙串等密匣，阵门瞬息自闭、拒录分毫，不留丝毫残影。</p>
+              </div>
+            </div>
+
+            <div class="ward-seal-node ws-tr" data-ward="1">
+              <button type="button" class="ward-seal-btn" aria-expanded="false">
+                <span class="ward-gem-dot" aria-hidden="true"></span>
+                <span data-i18n="p2_t">颠倒隐息阵</span>
+                <span class="ward-seal-hint" aria-hidden="true">✦</span>
+              </button>
+              <div class="ward-tooltip" role="tooltip">
+                <div class="ward-tt-head">
+                  <span class="ward-tt-title" data-i18n="p2_t">颠倒隐息阵</span>
+                  <span class="ward-tt-tag" data-i18n="p2_tag">迷踪匿迹 · 闲即归眠</span>
+                </div>
+                <p class="ward-tt-body" data-i18n="p2_b">仿辛如音阵法「迷踪匿迹」之妙。临时落字自带无痕密印，绝不惊动剪贴板工具；平时敛息待机仅占 ~35 MB，本机模型闲置五分即自行归眠。</p>
+              </div>
+            </div>
+
+            <div class="ward-seal-node ws-bl" data-ward="2">
+              <button type="button" class="ward-seal-btn" aria-expanded="false">
+                <span class="ward-gem-dot" aria-hidden="true"></span>
+                <span data-i18n="p3_t">灵台封存禁</span>
+                <span class="ward-seal-hint" aria-hidden="true">✦</span>
+              </button>
+              <div class="ward-tooltip" role="tooltip">
+                <div class="ward-tt-head">
+                  <span class="ward-tt-title" data-i18n="p3_t">灵台封存禁</span>
+                  <span class="ward-tt-tag" data-i18n="p3_tag">独守本机 · 寸息不泄</span>
+                </div>
+                <p class="ward-tt-body" data-i18n="p3_b">效法韩立洞府闭关护阵，阵内自成一方天地。18 维本机声纹、个人词库与 15 种方言画像尽数封存于本机私匣（0600 权限），云端词库默认闭锁，外识难窥半分。</p>
+              </div>
+            </div>
+
+            <div class="ward-seal-node ws-br" data-ward="3">
+              <button type="button" class="ward-seal-btn" aria-expanded="false">
+                <span class="ward-gem-dot" aria-hidden="true"></span>
+                <span data-i18n="p4_t">阵盘验真诀</span>
+                <span class="ward-seal-hint" aria-hidden="true">✦</span>
+              </button>
+              <div class="ward-tooltip" role="tooltip">
+                <div class="ward-tt-head">
+                  <span class="ward-tt-title" data-i18n="p4_t">阵盘验真诀</span>
+                  <span class="ward-tt-tag" data-i18n="p4_tag">密匣藏钥 · 验印防伪</span>
+                </div>
+                <p class="ward-tt-body" data-i18n="p4_b">如古修布阵必先验阵盘旗幡之真伪。所有 API 密钥深锁系统钥匙串 / DPAPI 并强制 HTTPS 传讯；安装包、脚本与离线模型均以 SHA-256 逐一验真，绝不纳半点伪器。</p>
+              </div>
             </div>
           </div>
 
@@ -1228,57 +1480,6 @@
     </section>
 
     <div class="dark-sanctuary">
-      <section class="ward-band" id="privacy">
-        <div class="container">
-          <div class="section-head">
-            <h2 data-i18n="priv_title">禁制护持，寸息不泄</h2>
-            <p data-i18n="priv_sub">取意辛如音「颠倒五行阵」与苍坤遗迹「太妙神禁」：外御窥探、内守灵台，私语绝不越界半分。</p>
-          </div>
-
-          <div class="ward-stage">
-            <div class="ward-decree tl">
-              <h3 data-i18n="p1_t">玄金锁钥禁</h3>
-              <p data-i18n="p1_b">遇 macOS 安全输入、Windows 密码框、1Password、Bitwarden 与钥匙串自动闭阵拒录。</p>
-            </div>
-
-            <div class="ward-array-center" aria-hidden="true">
-              <div class="ward-medallion-frame" id="wardFrame">
-                <svg class="ward-ripples-svg" viewBox="0 0 388 388" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle class="taimiao-r1" cx="194" cy="194" r="168" stroke="#E5C881" stroke-width="1.4" stroke-opacity="0.72"/>
-                  <circle class="taimiao-r2" cx="194" cy="194" r="168" stroke="#52D19A" stroke-width="1.2" stroke-opacity="0.56"/>
-                  <g class="ward-outer-compass">
-                    <circle cx="194" cy="194" r="176" stroke="#C69A4B" stroke-width="1" stroke-dasharray="3 7" stroke-opacity="0.55"/>
-                    <circle cx="194" cy="194" r="164" stroke="#E5C881" stroke-width="0.9" stroke-opacity="0.38"/>
-                  </g>
-                </svg>
-                <picture>
-                  <source srcset="assets/xinruyin-ward.webp?v=2" type="image/webp">
-                  <img class="ward-art-img" src="assets/xinruyin-ward.png?v=2" width="640" height="640" alt="辛如音颠倒五行护府大阵" loading="lazy" decoding="async">
-                </picture>
-              </div>
-              <div class="ward-array-caption" data-i18n="ward_cap">辛如音 · 颠倒五行护府大阵</div>
-            </div>
-
-            <div class="ward-decree tr">
-              <h3 data-i18n="p2_t">无痕隐息阵</h3>
-              <p data-i18n="p2_b">临时粘贴自带无痕标记，不扰剪贴板工具；待机仅 ~35 MB，模型闲置五分自动归眠。</p>
-            </div>
-
-            <div class="ward-decree bl">
-              <h3 data-i18n="p3_t">灵识封存阵</h3>
-              <p data-i18n="p3_b">18 维本机声纹、个人词库与 15 种方言偏好皆独存本机（0600 权限），云端词库默认关闭。</p>
-            </div>
-
-            <div class="ward-decree br">
-              <h3 data-i18n="p4_t">双印验真诀</h3>
-              <p data-i18n="p4_b">API 密钥深锁钥匙串 / DPAPI 并强制 HTTPS；安装脚本与模型下载强制 SHA-256 验真。</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="sanctuary-divider" aria-hidden="true"></div>
-
       <section class="download-band" id="download">
         <div class="container">
           <h2 data-i18n="dl_title">择器而行，即装即用</h2>
@@ -1344,7 +1545,7 @@
           htmlLang: 'zh-CN', pageTitle: '传音符箓 (Voice) — 青竹凝声，念起成章',
           metaDesc: '按住热键说话，松手即刻落字。本地优先、断网可用，跨 macOS 与 Windows 的私密语音输入法器。',
           skip_main: '跳至正文内容',
-          aria_nav: '主导航', aria_mobile_nav: '移动端导航', aria_lang: '界面语言', aria_menu: '菜单', aria_interlude: '青竹蜂云剑意序章',
+          aria_nav: '主导航', aria_mobile_nav: '移动端导航', aria_lang: '界面语言', aria_menu: '菜单', aria_interlude: '青竹蜂云剑意序章', aria_wards: '颠倒五行阵四重禁制',
           aria_gem_wood: '木灵根 · 传音法阵', aria_gem_fire: '火灵根 · 神识润色', aria_gem_water: '水灵根 · 传音符笺', aria_gem_earth: '土灵根 · 御器法诀',
           brand: '传音符箓', footer_brand: '传音符箓 (Voice) · MIT 开源协议', footer_privacy: '隐私声明',
           nav_roots: '四脉灵根', nav_wuxing: '五行流转', nav_privacy: '禁制护持', nav_download: '择器下载',
@@ -1362,19 +1563,16 @@
           interlude_verse: '青竹凝灵成剑意，一念神雷字自来',
           interlude_sub: '金雷竹淬锋，辟邪神雷引意；声起刹那，落字如剑。',
           wf_title: '五行流转，瞬息落字',
-          wf_sub: '外环五阶沿圆阵相生流转，阵心五柱青竹节律随声共鸣，从按诀启阵到无痕落字一气呵成。',
+          wf_sub: '外笼辛如音「颠倒五行阵」流光护罩，隔绝神识、寸息不泄；内演五音流转，悬停四方禁制可察护阵玄机。',
           s1_t: '金 · 商音启阵', s1_b: '按诀瞬息唤出墨玉胶囊，ESC 随时收诀撤回。',
           s2_t: '木 · 角音滤声', s2_b: '16 kHz vDSP 净音增益，18 维本机声纹去噪。',
           s3_t: '水 · 羽音转译', s3_b: '千问 MLX 与离线 Whisper 流转，未就绪自动回退。',
           s4_t: '火 · 徵音淬炼', s4_b: '工程单位规整、去废话，可选目标语种转译。',
           s5_t: '土 · 宫音落字', s5_b: '密码框拦截、无痕剪贴板与按应用智能回车。',
-          priv_title: '禁制护持，寸息不泄',
-          priv_sub: '取意辛如音「颠倒五行阵」与苍坤遗迹「太妙神禁」：外御窥探、内守灵台，私语绝不越界半分。',
-          ward_cap: '辛如音 · 颠倒五行护府大阵',
-          p1_t: '玄金锁钥禁', p1_b: '遇 macOS 安全输入、Windows 密码框、1Password、Bitwarden 与钥匙串自动闭阵拒录。',
-          p2_t: '无痕隐息阵', p2_b: '临时粘贴自带无痕标记，不扰剪贴板工具；待机仅 ~35 MB，模型闲置五分自动归眠。',
-          p3_t: '灵识封存阵', p3_b: '18 维本机声纹、个人词库与 15 种方言偏好皆独存本机（0600 权限），云端词库默认关闭。',
-          p4_t: '双印验真诀', p4_b: 'API 密钥深锁钥匙串 / DPAPI 并强制 HTTPS；安装脚本与模型下载强制 SHA-256 验真。',
+          p1_t: '玄金隔神禁', p1_tag: '隔绝神识 · 遇密即闭', p1_b: '取颠倒五行阵「隔绝神识」之法。凡遇 macOS 安全输入、Windows 密码框及 1Password、Bitwarden、钥匙串等密匣，阵门瞬息自闭、拒录分毫，不留丝毫残影。',
+          p2_t: '颠倒隐息阵', p2_tag: '迷踪匿迹 · 闲即归眠', p2_b: '仿辛如音阵法「迷踪匿迹」之妙。临时落字自带无痕密印，绝不惊动剪贴板工具；平时敛息待机仅占 ~35 MB，本机模型闲置五分即自行归眠。',
+          p3_t: '灵台封存禁', p3_tag: '独守本机 · 寸息不泄', p3_b: '效法韩立洞府闭关护阵，阵内自成一方天地。18 维本机声纹、个人词库与 15 种方言画像尽数封存于本机私匣（0600 权限），云端词库默认闭锁，外识难窥半分。',
+          p4_t: '阵盘验真诀', p4_tag: '密匣藏钥 · 验印防伪', p4_b: '如古修布阵必先验阵盘旗幡之真伪。所有 API 密钥深锁系统钥匙串 / DPAPI 并强制 HTTPS 传讯；安装包、脚本与离线模型均以 SHA-256 逐一验真，绝不纳半点伪器。',
           dl_title: '择器而行，即装即用',
           dl_sub: '免费开源（MIT 协议）。macOS 拖入应用程序即成，Windows 解压即行，亦备一行灵诀或 AI Agent 自动安装。',
           tab_cli: 'macOS 终端安装', tab_agent: 'AI Agent 自动安装',
@@ -1385,7 +1583,7 @@
           htmlLang: 'en', pageTitle: 'Voice — Speak Naturally, Type Effortlessly',
           metaDesc: 'Hold a key to speak, release to type anywhere. Local-first, offline-capable push-to-talk voice input for macOS & Windows.',
           skip_main: 'Skip to main content',
-          aria_nav: 'Main navigation', aria_mobile_nav: 'Mobile navigation', aria_lang: 'Interface language', aria_menu: 'Menu', aria_interlude: 'Azure Bamboo Cloudswarm Sword Philosophy',
+          aria_nav: 'Main navigation', aria_mobile_nav: 'Mobile navigation', aria_lang: 'Interface language', aria_menu: 'Menu', aria_interlude: 'Azure Bamboo Cloudswarm Sword Philosophy', aria_wards: 'Reversed Five-Element Privacy Wards',
           aria_gem_wood: 'Wood Root — Voice Array', aria_gem_fire: 'Fire Root — AI Polish', aria_gem_water: 'Water Root — Voice Scroll', aria_gem_earth: 'Earth Root — Native Craft',
           brand: 'Voice', footer_brand: 'Voice · MIT License', footer_privacy: 'Privacy',
           nav_roots: 'Features', nav_wuxing: 'Pipeline', nav_privacy: 'Privacy', nav_download: 'Download',
@@ -1402,20 +1600,17 @@
           rc_earth_t: 'Native Craft', rc_earth_b: 'macOS & Windows', rc_earth_d: 'Native SwiftUI & .NET 8 WPF idling at ~35 MB RAM. Custom hotkeys & double-tap lock; Auto-Enter in chat while suppressed in Terminals & IDEs.',
           interlude_verse: 'Azure Bamboo Condensed to Blade, Divine Lightning Calls Words Forth',
           interlude_sub: 'Forged of Golden Lightning Bamboo — speak once, and clean words land like a flying sword.',
-          wf_title: 'Five-Element Acoustic Pipeline',
-          wf_sub: 'Five stages orbiting in seamless succession around the rhythmic bamboo core, from key-down to text commit.',
+          wf_title: 'Five-Element Pipeline & Privacy Dome',
+          wf_sub: 'Shielded under Xin Ruyin’s translucent Reversed Five-Element Dome — zero telemetry outside, five seamless stages inside. Hover the four floating wards to inspect.',
           s1_t: 'Metal · Capture', s1_b: 'Custom hotkey wakes the capsule instantly; ESC cancels anytime.',
           s2_t: 'Wood · Filter', s2_b: '16 kHz vDSP denoise & AGC + 18-D on-device voiceprint filter.',
           s3_t: 'Water · Decode', s3_b: 'Qwen3-ASR (MLX) & offline Whisper with automatic fallback.',
           s4_t: 'Fire · Refine', s4_b: 'Unit normalization, filler removal & optional translation.',
           s5_t: 'Earth · Deliver', s5_b: 'Password guard, transient paste & per-app smart Auto-Enter.',
-          priv_title: 'Strict Privacy & Sanctuary Ward',
-          priv_sub: 'Local-first by default with zero telemetry — every private whisper stays strictly inside your machine.',
-          ward_cap: 'REVERSED FIVE-ELEMENT SANCTUARY ARRAY',
-          p1_t: 'Password Vault Ward', p1_b: 'Hard-blocks macOS Secure Input, Windows password boxes, 1Password, Bitwarden & Keychain with zero caching.',
-          p2_t: 'Transient & Auto-Sleep', p2_b: 'Temporary pastes skip clipboard managers; ~35 MB idle RAM and 5-min local model auto-sleep.',
-          p3_t: 'On-Device Voiceprint', p3_b: '18-D speaker voiceprint, custom vocabulary & 15 accent profiles stay strictly local (0600 files).',
-          p4_t: 'Keychain & SHA-256', p4_b: 'API keys encrypted in OS Keychain / DPAPI over HTTPS; installer & model downloads verified by SHA-256.',
+          p1_t: 'Vault Barrier', p1_tag: 'Zero Prying · Auto-Lock', p1_b: 'Blocks all capture inside macOS Secure Input, Windows password boxes, 1Password, Bitwarden & Keychain with zero residual cache.',
+          p2_t: 'Veiled Trace', p2_tag: 'Transient · Auto-Sleep', p2_b: 'Temporary pastes carry transient markers invisible to clipboard managers; idles at ~35 MB RAM and puts local models to sleep after 5 minutes.',
+          p3_t: 'Sealed Sanctuary', p3_tag: '100% Local · Zero Leak', p3_b: 'Your 18-D speaker voiceprint, personal dictionary & 15 accent profiles stay strictly in local 0600 files; cloud lexicon sharing is off by default.',
+          p4_t: 'Verified Array', p4_tag: 'Keychain · SHA-256', p4_b: 'API keys stay encrypted inside OS Keychain / DPAPI over strict HTTPS; every installer, script & model download is verified with SHA-256.',
           dl_title: 'Choose Your Platform, Dictate in Seconds',
           dl_sub: 'Free & open source (MIT License). Drag to Applications on macOS, unzip on Windows, or install via CLI / AI Agent.',
           tab_cli: 'macOS Terminal', tab_agent: 'AI Agent Auto-Install',
@@ -1426,7 +1621,7 @@
           htmlLang: 'ja', pageTitle: '伝音符籙 (Voice) — 自然に話し、瞬時に入力',
           metaDesc: 'キーを押して話し、離すと即入力。オフライン優先・macOS & Windows 対応のプライベート音声入力。',
           skip_main: '本文へ移動',
-          aria_nav: 'メインナビゲーション', aria_mobile_nav: 'モバイルナビゲーション', aria_lang: '表示言語', aria_menu: 'メニュー', aria_interlude: '青竹蜂雲剣の意境',
+          aria_nav: 'メインナビゲーション', aria_mobile_nav: 'モバイルナビゲーション', aria_lang: '表示言語', aria_menu: 'メニュー', aria_interlude: '青竹蜂雲剣の意境', aria_wards: '顛倒五行陣の四重禁制',
           aria_gem_wood: '木霊根・音声エンジン', aria_gem_fire: '火霊根・AI 補正', aria_gem_water: '水霊根・履歴受信箱', aria_gem_earth: '土霊根・環境設定',
           brand: '伝音符籙', footer_brand: '伝音符籙 (Voice) · MIT ライセンス', footer_privacy: 'プライバシー',
           nav_roots: '機能', nav_wuxing: '仕組み', nav_privacy: 'プライバシー', nav_download: '導入',
@@ -1444,19 +1639,16 @@
           interlude_verse: '青竹凝霊して剣意と成り、一念神雷に字自ずから来たる',
           interlude_sub: '金雷竹に鋒を淬ぎ、辟邪神雷が意を導く——声起つ刹那、剣の如く落字す。',
           wf_title: '五行流転、瞬時に落字',
-          wf_sub: '5段階の音響パイプラインが円環のように連なり、キー押下から安全なペーストまで一気に完結。',
+          wf_sub: '外に辛如音「顛倒五行陣」の半透明光罩を巡らせて神識探査を遮断し、内に5段階の音響流転を完結。周囲の四重符印にカーソルを合わせると詳細を表示。',
           s1_t: '金 · 即時起動', s1_b: 'キー押下で瞬時にカプセルを起動、ESC でいつでも中断。',
           s2_t: '木 · vDSP 浄音', s2_b: '16 kHz 音声強化と 18 次元オンデバイス声紋フィルタ。',
           s3_t: '水 · 並列認識', s3_b: 'Qwen3-ASR (MLX) と Whisper が自動フォールバック連携。',
           s4_t: '火 · 保守補正', s4_b: '技術単位の正規化、フィラー除去、目標言語翻訳。',
           s5_t: '土 · 安全入力', s5_b: 'パスワード欄遮断、無痕ペースト、アプリ別 Enter 制御。',
-          priv_title: '禁制護持、寸息不泄',
-          priv_sub: 'テレメトリ一切なし。ローカル優先とハードウェア級のプライバシー保護。',
-          ward_cap: '辛如音 · 顛倒五行護府大陣',
-          p1_t: '玄金鎖鑰禁', p1_b: 'macOS セキュア入力・Windows パスワード欄・1Password / Keychain を自動遮断。',
-          p2_t: '無痕隠息陣', p2_b: '一時ペーストをクリップボード履歴から除外。待機 ~35 MB、5分無操作で自動スリープ。',
-          p3_t: '霊識封存陣', p3_b: '18次元声紋、個人辞書、15種のアクセント設定は端末内のみに保存（0600 権限）。',
-          p4_t: '双印験真訣', p4_b: 'API キーは Keychain / DPAPI 暗号化。導入スクリプトとモデルは SHA-256 検証。',
+          p1_t: '玄金隔神禁', p1_tag: '神識遮断 · 即時閉陣', p1_b: '顛倒五行陣「隔絶神識」に倣い、macOS セキュア入力・Windows パスワード欄・1Password・Bitwarden・Keychain を検知した瞬間に収録を完全遮断。',
+          p2_t: '顛倒隠息陣', p2_tag: '無痕匿跡 · 自動帰眠', p2_b: '一時ペーストへ無痕印を付与しクリップボード管理を乱さず、待機 ~35 MB・5分無操作でローカルモデルが静かに休眠。',
+          p3_t: '霊台封存禁', p3_tag: '端末完結 · 漏洩ゼロ', p3_b: '18次元声紋、個人辞書、15種のアクセント設定を端末内（0600 権限）のみに封存。クラウド辞書送信は標準で閉鎖。',
+          p4_t: '陣盤験真訣', p4_tag: '鍵匣保護 · SHA-256', p4_b: 'API キーは Keychain / DPAPI 暗号化＋HTTPS 通信を強制。導入スクリプトと全モデルは SHA-256 で真偽検証。',
           dl_title: '今すぐ選んで、すぐ使い始める',
           dl_sub: '無料オープンソース（MIT）。ドラッグ導入、ワンラインコマンド、AI Agent 自動導入に対応。',
           tab_cli: 'macOS ターミナル', tab_agent: 'AI Agent 自動導入',
@@ -1467,7 +1659,7 @@
           htmlLang: 'ko', pageTitle: '전음부록 (Voice) — 자연스럽게 말하고, 즉시 입력',
           metaDesc: '키를 누르고 말한 뒤 놓으면 즉시 입력됩니다. 오프라인 우선 macOS & Windows 프라이빗 음성 입력기.',
           skip_main: '본문으로 건너뛰기',
-          aria_nav: '주 메뉴', aria_mobile_nav: '모바일 메뉴', aria_lang: '표시 언어', aria_menu: '메뉴', aria_interlude: '청죽봉운검 의경',
+          aria_nav: '주 메뉴', aria_mobile_nav: '모바일 메뉴', aria_lang: '표시 언어', aria_menu: '메뉴', aria_interlude: '청죽봉운검 의경', aria_wards: '전도오행진 사중 금제',
           aria_gem_wood: '목영근 · 음성 엔진', aria_gem_fire: '화영근 · AI 교정', aria_gem_water: '수영근 · 기록 인박스', aria_gem_earth: '토영근 · 환경설정',
           brand: '전음부록', footer_brand: '전음부록 (Voice) · MIT 라이선스', footer_privacy: '개인정보',
           nav_roots: '기능', nav_wuxing: '파이프라인', nav_privacy: '개인정보', nav_download: '다운로드',
@@ -1485,19 +1677,16 @@
           interlude_verse: '청죽의 영기 검의로 맺히고, 일념 신뢰에 글이 절로 흐르네',
           interlude_sub: '금뢰죽으로 칼날을 벼리고 벽사신뢰로 뜻을 이끌어, 목소리가 닿는 찰나 검처럼 낙자합니다.',
           wf_title: '오행유전, 순식간에 낙자',
-          wf_sub: '5단계 음향 파이프라인이 원진처럼 순환하며 키 입력부터 안전한 붙여넣기까지 이어집니다.',
+          wf_sub: '바깥엔 신여음 「전도오행진」 반투명 보호막이 감싸 촌식도 새지 않고, 안으론 5단계 음향 파이프라인이 순환합니다. 주위 부인에 마우스를 올려 상세를 확인하세요.',
           s1_t: '금 · 즉시 가동', s1_b: '키를 누르면 즉시 캡슐 실행, ESC로 언제든 취소.',
           s2_t: '목 · vDSP 정음', s2_b: '16 kHz 오디오 향상 및 18차원 온디바이스 성문 필터.',
           s3_t: '수 · 병렬 전사', s3_b: 'Qwen3-ASR (MLX) & Whisper 오프라인 자동 폴백.',
           s4_t: '화 · 정밀 교정', s4_b: '단위 정규화, 군더더기 제거 및 목표 언어 번역.',
           s5_t: '토 · 안전 입력', s5_b: '비밀번호 칸 차단, 무흔 붙여넣기, 앱별 스마트 Enter.',
-          priv_title: '금제호지, 촌식불설',
-          priv_sub: '원격 측정 제로, 로컬 우선 — 모든 음성은 기기 안에서만 머뭅니다.',
-          ward_cap: '신여음 · 전도오행 호부대진',
-          p1_t: '현금쇄약금', p1_b: 'macOS 보안 입력, Windows 비밀번호 칸, 1Password·Keychain 자동 차단 및 캐시 제로.',
-          p2_t: '무흔은식진', p2_b: '임시 붙여넣기 기록 차단. 대기 ~35 MB, 5분 유휴 시 로컬 모델 자동 절전.',
-          p3_t: '영식봉존진', p3_b: '18차원 성문, 개인 사전, 15종 억양 설정은 오직 기기에만 저장됩니다(0600 권한).',
-          p4_t: '쌍인험진결', p4_b: 'API 키는 Keychain / DPAPI 암호화 저장, 설치 스크립트·모델 다운로드 SHA-256 검증.',
+          p1_t: '현금격신금', p1_tag: '신식 차단 · 즉시 봉쇄', p1_b: '전도오행진의 신식 격절 법리에 따라 macOS 보안 입력, Windows 비밀번호 칸, 1Password·Bitwarden·Keychain 감지 즉시 녹음을 차단합니다.',
+          p2_t: '전도은식진', p2_tag: '무흔 은신 · 자동 절전', p2_b: '임시 붙여넣기에 무흔 표식을 남겨 클립보드 기록을 흐리지 않으며, 대기 ~35 MB·5분 유휴 시 로컬 모델이 스스로 휴면합니다.',
+          p3_t: '영대봉존금', p3_tag: '기기 봉존 · 유출 제로', p3_b: '18차원 성문, 개인 사전, 15종 억양 프로필은 오직 로컬(0600 권한)에만 봉인되며 클라우드 사전 공유는 기본 차단됩니다.',
+          p4_t: '진반험진결', p4_tag: '금고 암호 · SHA-256', p4_b: 'API 키는 Keychain / DPAPI 암호화 및 HTTPS 통신을 강제하며, 설치 스크립트와 오프라인 모델은 SHA-256으로 진위를 검증합니다.',
           dl_title: '바로 선택하고 즉시 시작하세요',
           dl_sub: '무료 오픈소스(MIT). macOS 드래그 설치, Windows 압축 해제, 한 줄 명령 또는 AI Agent 설치 지원.',
           tab_cli: 'macOS 터미널', tab_agent: 'AI Agent 자동 설치',
@@ -1508,7 +1697,7 @@
           htmlLang: 'fr', pageTitle: 'Voice — Parlez naturellement, écrivez sans effort',
           metaDesc: 'Maintenez une touche pour dicter, relâchez pour écrire partout. Dictée locale et privée pour macOS et Windows.',
           skip_main: 'Aller au contenu principal',
-          aria_nav: 'Navigation principale', aria_mobile_nav: 'Navigation mobile', aria_lang: 'Langue de l’interface', aria_menu: 'Menu', aria_interlude: 'Lame du Bambou de Foudre d’Or',
+          aria_nav: 'Navigation principale', aria_mobile_nav: 'Navigation mobile', aria_lang: 'Langue de l’interface', aria_menu: 'Menu', aria_interlude: 'Lame du Bambou de Foudre d’Or', aria_wards: 'Quatre sceaux de protection',
           aria_gem_wood: 'Racine Bois — Moteur vocal', aria_gem_fire: 'Racine Feu — Affinage IA', aria_gem_water: 'Racine Eau — Boîte vocale', aria_gem_earth: 'Racine Terre — Artisanat natif',
           brand: 'Voice', footer_brand: 'Voice · Licence MIT', footer_privacy: 'Confidentialité',
           nav_roots: 'Fonctions', nav_wuxing: 'Pipeline', nav_privacy: 'Vie privée', nav_download: 'Télécharger',
@@ -1525,20 +1714,17 @@
           rc_earth_t: 'Artisanat natif', rc_earth_b: 'macOS & Windows', rc_earth_d: 'SwiftUI & WPF natifs (~35 Mo au repos). Raccourci libre, Entrée auto dans le chat et bloquée dans Terminal/IDE.',
           interlude_verse: 'L’esprit du bambou forge la lame, l’éclair divin fait naître les mots',
           interlude_sub: 'Trempée dans le Bambou de Foudre d’Or — à peine prononcé, chaque mot frappe avec justesse.',
-          wf_title: 'Pipeline acoustique en cinq éléments',
-          wf_sub: 'Cinq étapes en orbite fluide autour du cœur en bambou rythmé, de l’appui touche à l’insertion sûre.',
+          wf_title: 'Pipeline en cinq éléments & Dôme protecteur',
+          wf_sub: 'Enveloppé sous le dôme translucide des Cinq Éléments Inversés — zéro fuite vers l’extérieur, cinq étapes fluides à l’intérieur. Survolez les quatre sceaux flottants.',
           s1_t: 'Métal · Capture', s1_b: 'Capsule ouverte instantanément ; Échap annule à tout moment.',
           s2_t: 'Bois · Filtrage', s2_b: 'vDSP 16 kHz et filtre d’empreinte vocale locale 18-D.',
           s3_t: 'Eau · Décodage', s3_b: 'Qwen3-ASR (MLX) & Whisper hors-ligne avec secours auto.',
           s4_t: 'Feu · Affinage', s4_b: 'Unités techniques, nettoyage oral et traduction cible.',
           s5_t: 'Terre · Insertion', s5_b: 'Garde mot de passe, collage fugace et Entrée par app.',
-          priv_title: 'Confidentialité absolue et bouclier',
-          priv_sub: 'Zéro télémétrie, local par défaut — chaque mot reste strictement sur votre appareil.',
-          ward_cap: 'FORMATION SANCTUAIRE DES CINQ ÉLÉMENTS',
-          p1_t: 'Garde coffre-fort', p1_b: 'Bloque l’enregistrement dans les champs mot de passe macOS/Windows, 1Password, Bitwarden et Trousseau.',
-          p2_t: 'Fugace et veille', p2_b: 'Collage exclu des historiques ; ~35 Mo au repos et mise en veille modèle après 5 min.',
-          p3_t: 'Profil 100 % local', p3_b: 'Empreinte vocale 18-D, dictionnaire personnel et 15 accents restent sur votre machine (0600).',
-          p4_t: 'Trousseau et SHA-256', p4_b: 'Clés API chiffrées dans Trousseau / DPAPI ; script d’installation et modèles vérifiés par SHA-256.',
+          p1_t: 'Sceau Coffre-Fort', p1_tag: 'Hermétique · Blocage auto', p1_b: 'Coupe instantanément l’écoute dans les champs mot de passe macOS/Windows, 1Password, Bitwarden et Trousseau, sans aucun cache résiduel.',
+          p2_t: 'Voile Fugace', p2_tag: 'Sans trace · Veille auto', p2_b: 'Collage fugace invisible aux gestionnaires de presse-papiers ; ~35 Mo au repos et mise en veille du modèle local après 5 min.',
+          p3_t: 'Sanctuaire Local', p3_tag: '100 % local · Zéro fuite', p3_b: 'Empreinte vocale 18-D, lexique personnel et 15 accents scellés sur votre machine (0600) ; aucun partage de lexique cloud par défaut.',
+          p4_t: 'Matrice Vérifiée', p4_tag: 'Trousseau · SHA-256', p4_b: 'Clés API chiffrées dans Trousseau / DPAPI sur HTTPS strict ; scripts d’installation et modèles vérifiés un par un via SHA-256.',
           dl_title: 'Téléchargez et dictez en quelques secondes',
           dl_sub: 'Gratuit et open source (MIT). Installation glisser-déposer, commande terminal ou AI Agent.',
           tab_cli: 'Terminal macOS', tab_agent: 'Installation AI Agent',
@@ -1573,8 +1759,8 @@
       const rootGems = Array.from(document.querySelectorAll('.root-gem'));
       const rootVeins = Array.from(document.querySelectorAll('.root-vein'));
       const rootCards = Array.from(document.querySelectorAll('.root-card'));
-      const wardFrame = document.getElementById('wardFrame');
-      const wardDecrees = Array.from(document.querySelectorAll('.ward-decree'));
+      const diandaoDome = document.getElementById('diandaoDome');
+      const wardSealNodes = Array.from(document.querySelectorAll('.ward-seal-node'));
       const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
       const installPanel = document.getElementById('installPanel');
       const installCode = document.getElementById('installCode');
@@ -1730,10 +1916,59 @@
         }
       }
 
-      // Section 4: Ward decree hover
-      wardDecrees.forEach((d) => {
-        d.addEventListener('mouseenter', () => wardFrame.classList.add('boosted'));
-        d.addEventListener('mouseleave', () => wardFrame.classList.remove('boosted'));
+      // Hemispherical Reversed Five-Element Dome (颠倒五行阵) + Floating Ward Seal Hover/Tap Interaction
+      function closeAllWardSeals(except) {
+        wardSealNodes.forEach((node) => {
+          if (node !== except) {
+            node.classList.remove('open');
+            const btn = node.querySelector('.ward-seal-btn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      wardSealNodes.forEach((node) => {
+        const btn = node.querySelector('.ward-seal-btn');
+        node.addEventListener('mouseenter', () => {
+          if (diandaoDome) diandaoDome.classList.add('resonant');
+        });
+        node.addEventListener('mouseleave', () => {
+          if (diandaoDome && !wardSealNodes.some((n) => n.classList.contains('open'))) {
+            diandaoDome.classList.remove('resonant');
+          }
+        });
+        if (btn) {
+          btn.addEventListener('focus', () => {
+            if (diandaoDome) diandaoDome.classList.add('resonant');
+          });
+          btn.addEventListener('blur', () => {
+            if (diandaoDome && !wardSealNodes.some((n) => n.classList.contains('open'))) {
+              diandaoDome.classList.remove('resonant');
+            }
+          });
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const opening = !node.classList.contains('open');
+            closeAllWardSeals(opening ? node : null);
+            node.classList.toggle('open', opening);
+            btn.setAttribute('aria-expanded', String(opening));
+            if (diandaoDome) diandaoDome.classList.toggle('resonant', opening);
+          });
+        }
+      });
+      document.addEventListener('click', () => {
+        closeAllWardSeals(null);
+        if (diandaoDome) diandaoDome.classList.remove('resonant');
+      });
+      document.querySelectorAll('a[href="#privacy"]').forEach((link) => {
+        link.addEventListener('click', () => {
+          if (!diandaoDome) return;
+          diandaoDome.classList.add('resonant');
+          setTimeout(() => {
+            if (!wardSealNodes.some((n) => n.classList.contains('open'))) {
+              diandaoDome.classList.remove('resonant');
+            }
+          }, 2200);
+        });
       });
 
       // Section 5: Install Tabs (with WAI-ARIA arrow-key support) + Copy
