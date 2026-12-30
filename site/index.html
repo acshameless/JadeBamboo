@@ -285,54 +285,44 @@
       --jh: 59px;
       --rh: 5.6px;
       --ch: 3px;
+      --maxh: calc(var(--jh) * 3 + var(--rh) * 2 + var(--ch) * 2);
       position: relative;
       width: var(--bw);
-      height: calc(var(--jh) * 3 + var(--rh) * 2 + var(--ch) * 2);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      filter: drop-shadow(0 8px 18px rgba(2, 16, 12, 0.54));
-      will-change: filter;
+      height: var(--maxh);
+      display: block;
+      filter: drop-shadow(0 8px 18px rgba(2, 16, 12, 0.50));
+      contain: layout style;
     }
     .bamboo-stalk {
-      --g2: 0;
-      --g3: 0;
-      --r12: 0;
-      --r23: 0;
+      position: relative;
       width: var(--bw);
-      display: flex; flex-direction: column; align-items: center;
-      flex-shrink: 0;
+      height: var(--maxh);
+      will-change: opacity;
     }
     .bm-cap {
-      position: relative; z-index: 2;
+      position: absolute; left: 0; top: 0; z-index: 3;
       width: var(--bw); height: var(--ch);
-      display: block; flex-shrink: 0;
+      display: block;
+      will-change: transform;
     }
-    .bm-cap.top { margin-bottom: -0.5px; }
-    .bm-cap.bot { margin-top: -0.5px; }
     .bm-cap img { width: 100%; height: 100%; object-fit: fill; display: block; }
     .bm-seg {
-      position: relative; z-index: 1;
-      width: var(--bw); overflow: hidden; flex-shrink: 0;
-    }
-    .bm-seg.seg-1 { height: var(--jh); }
-    .bm-seg.seg-2 { height: calc(var(--g2) * var(--jh)); }
-    .bm-seg.seg-3 { height: calc(var(--g3) * var(--jh)); }
-    .bm-seg picture {
-      position: absolute; left: 0; top: 0;
+      position: absolute; left: 0; top: 0; z-index: 1;
       width: var(--bw); height: var(--jh);
-      display: block;
+      will-change: transform, clip-path;
+    }
+    .bm-seg picture {
+      width: 100%; height: 100%; display: block;
     }
     .bm-seg img { width: 100%; height: 100%; object-fit: fill; display: block; }
     .bm-ring {
-      position: relative; z-index: 2;
-      width: var(--bw); overflow: hidden; flex-shrink: 0;
-    }
-    .bm-ring.ring-12 { height: calc(var(--r12) * var(--rh)); opacity: var(--r12); margin: calc(var(--r12) * -0.5px) 0; }
-    .bm-ring.ring-23 { height: calc(var(--r23) * var(--rh)); opacity: var(--r23); margin: calc(var(--r23) * -0.5px) 0; }
-    .bm-ring picture {
-      position: absolute; left: 0; top: 50%;
-      transform: translateY(-50%);
+      position: absolute; left: 0; top: 0; z-index: 2;
       width: var(--bw); height: var(--rh);
-      display: block;
+      transform-origin: center top;
+      will-change: transform, opacity;
+    }
+    .bm-ring picture {
+      width: 100%; height: 100%; display: block;
     }
     .bm-ring img { width: 100%; height: 100%; object-fit: fill; display: block; }
     .pentatonic-tone {
@@ -570,12 +560,13 @@
       --jh: 21px;
       --rh: 2.2px;
       --ch: 1.2px;
+      --maxh: calc(var(--jh) * 3 + var(--rh) * 2 + var(--ch) * 2);
       position: relative;
       width: var(--bw);
-      height: calc(var(--jh) * 3 + var(--rh) * 2 + var(--ch) * 2);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: var(--maxh);
+      display: block;
       filter: drop-shadow(0 2px 6px rgba(2, 16, 12, 0.72));
-      will-change: filter;
+      contain: layout style;
     }
     .orbit-slot.lit { filter: drop-shadow(0 0 9px rgba(174, 240, 214, 0.78)) drop-shadow(0 2px 6px rgba(2, 16, 12, 0.72)); }
 
@@ -2007,15 +1998,23 @@
       const capDot = document.getElementById('capDot');
       const capBeaconRing = document.getElementById('capBeaconRing');
       const capTime = document.getElementById('capTime');
-      const heroPillarSlots = Array.from(document.querySelectorAll('#heroPillars .pillar-visual')).map((wrap) => ({
-        wrap,
-        stalk: wrap.querySelector('.bamboo-stalk')
-      }));
+      function bindStalkSlot(wrap) {
+        const stalk = wrap.querySelector('.bamboo-stalk');
+        return {
+          wrap,
+          stalk,
+          capTop: stalk.querySelector('.bm-cap.top'),
+          seg3: stalk.querySelector('.bm-seg.seg-3'),
+          ring23: stalk.querySelector('.bm-ring.ring-23'),
+          seg2: stalk.querySelector('.bm-seg.seg-2'),
+          ring12: stalk.querySelector('.bm-ring.ring-12'),
+          seg1: stalk.querySelector('.bm-seg.seg-1'),
+          capBot: stalk.querySelector('.bm-cap.bot')
+        };
+      }
+      const heroPillarSlots = Array.from(document.querySelectorAll('#heroPillars .pillar-visual')).map(bindStalkSlot);
       const pentatonicTones = Array.from(document.querySelectorAll('#heroPillars .pentatonic-tone'));
-      const orbitSlots = Array.from(document.querySelectorAll('#orbitEq .orbit-slot')).map((wrap) => ({
-        wrap,
-        stalk: wrap.querySelector('.bamboo-stalk')
-      }));
+      const orbitSlots = Array.from(document.querySelectorAll('#orbitEq .orbit-slot')).map(bindStalkSlot);
       const orbitBead = document.getElementById('orbitBead');
       const orbitArcs = Array.from(document.querySelectorAll('.orbit-arc'));
       const orbitNodes = Array.from(document.querySelectorAll('.orbit-node'));
@@ -2290,100 +2289,149 @@
         }
       });
 
-      // Natural Human Speech Acoustic Cadence + Uniform-Joint Modular 1 ↔ 2 ↔ 3 Bamboo Growth
-      // Models real spoken phrases (syllable bursts, vowel formant shifts across 宫商角徵羽, word dips & breath pauses)
-      // with asymmetric fast-attack / buoyant-release envelope physics matching real microphone speech response.
-      const SPEECH_SCRIPT = [
-        // Clause 1: Warm conversational phrasing ("青竹凝声，念起成章")
-        { dur: 0.21, e: [0.24, 0.48, 0.62, 0.44, 0.20] },
-        { dur: 0.29, e: [0.56, 0.84, 0.98, 0.80, 0.48] },
-        { dur: 0.23, e: [0.30, 0.56, 0.78, 0.94, 0.68] },
-        { dur: 0.14, e: [0.06, 0.12, 0.16, 0.10, 0.05] }, // word micro-gap
-        { dur: 0.27, e: [0.80, 0.94, 0.84, 0.56, 0.30] }, // resonant low-mid vowel
-        { dur: 0.31, e: [0.66, 0.76, 0.80, 0.76, 0.64] }, // balanced equal-height sustain
-        { dur: 0.24, e: [0.22, 0.40, 0.50, 0.38, 0.18] }, // gentle trailing syllable
-        { dur: 0.95, e: [0.00, 0.00, 0.00, 0.00, 0.00] }, // calm breath pause (uniform 1 节)
-        // Clause 2: Lively dictation cadence ("主频一百兆赫兹，占两 G 内存")
-        { dur: 0.19, e: [0.28, 0.56, 0.70, 0.82, 0.52] },
-        { dur: 0.25, e: [0.36, 0.60, 0.84, 0.98, 0.90] }, // bright front vowel / sibilant
-        { dur: 0.23, e: [0.54, 0.58, 0.60, 0.56, 0.52] }, // even 2-joint conversational beat
-        { dur: 0.16, e: [0.14, 0.28, 0.38, 0.26, 0.12] },
-        { dur: 0.30, e: [0.88, 0.98, 0.80, 0.48, 0.24] }, // emphasized stress
-        { dur: 0.26, e: [0.44, 0.74, 0.94, 0.72, 0.42] },
-        { dur: 0.22, e: [0.12, 0.24, 0.32, 0.22, 0.10] },
-        { dur: 1.08, e: [0.00, 0.00, 0.00, 0.00, 0.00] }, // calm breath pause (uniform 1 节)
-        // Clause 3: Expressive rising-falling phrase
-        { dur: 0.22, e: [0.46, 0.54, 0.58, 0.52, 0.44] },
-        { dur: 0.32, e: [0.84, 0.94, 1.00, 0.94, 0.82] }, // expressive unison climax (~3 节)
-        { dur: 0.15, e: [0.08, 0.15, 0.18, 0.14, 0.07] },
-        { dur: 0.24, e: [0.22, 0.44, 0.70, 0.90, 0.96] }, // high-frequency crest on 徵/羽
-        { dur: 0.25, e: [0.92, 0.86, 0.62, 0.38, 0.20] }, // warm bass cadence on 宫/商
-        { dur: 0.26, e: [0.26, 0.46, 0.56, 0.44, 0.24] },
-        { dur: 1.00, e: [0.00, 0.00, 0.00, 0.00, 0.00] }  // calm breath pause (uniform 1 节)
+      // Calm, Silky Capsule-Faithful Voice Envelope + 100% GPU Modular 1 ↔ 2 ↔ 3 Bamboo Growth
+      // Zero layout reflow (pure translate3d + clip-path + opacity), mirroring WaveformView.swift's smooth loudness envelope
+      // with varying phrase volumes (quiet / medium / expressive / breath pause) at unhurried natural speed.
+      const VOICE_CURVE = [
+        // Phrase 1: Calm gentle opening sentence (soft ~1.5–2.2 节)
+        { dur: 0.55, amp: 0.34, bias:  0.0 },
+        { dur: 0.70, amp: 0.56, bias:  0.2 },
+        { dur: 0.55, amp: 0.32, bias: -0.2 },
+        { dur: 0.65, amp: 0.48, bias:  0.1 },
+        { dur: 0.50, amp: 0.16, bias:  0.0 },
+        { dur: 1.15, amp: 0.00, bias:  0.0 }, // peaceful breath pause at uniform 1 节
+        // Phrase 2: Clear conversational sentence (medium-rich ~1.8–2.8 节)
+        { dur: 0.55, amp: 0.46, bias: -0.35 },
+        { dur: 0.75, amp: 0.80, bias:  0.0 },
+        { dur: 0.60, amp: 0.58, bias:  0.45 },
+        { dur: 0.45, amp: 0.22, bias:  0.1 }, // gentle word dip
+        { dur: 0.75, amp: 0.86, bias: -0.3 },
+        { dur: 0.65, amp: 0.52, bias:  0.2 },
+        { dur: 0.55, amp: 0.18, bias:  0.0 },
+        { dur: 1.30, amp: 0.00, bias:  0.0 }, // peaceful breath pause at uniform 1 节
+        // Phrase 3: Expressive full sentence (reaches crisp 3 节, then tapers smoothly)
+        { dur: 0.55, amp: 0.52, bias:  0.3 },
+        { dur: 0.80, amp: 0.96, bias:  0.0 }, // full 3-节 swell
+        { dur: 0.65, amp: 0.72, bias: -0.45 },
+        { dur: 0.75, amp: 0.92, bias:  0.40 },
+        { dur: 0.65, amp: 0.46, bias:  0.0 },
+        { dur: 0.55, amp: 0.15, bias:  0.0 },
+        { dur: 1.45, amp: 0.00, bias:  0.0 }  // peaceful breath pause at uniform 1 节
       ];
-      const SPEECH_TOTAL = SPEECH_SCRIPT.reduce((s, seg) => s + seg.dur, 0);
+      const VOICE_TOTAL = VOICE_CURVE.reduce((s, seg) => s + seg.dur, 0);
 
-      let breeze = 0.0;         // Continuous 0..1 calm breeze intensity (zero sudden jumps)
-      let speechClock = 0.26;   // Starts right at an expressive natural opening syllable
-      let refinePhase = 0.0;    // Calm pentatonic sweep used during 神识润色
-      let orbitClock = 0.0;     // Orderly rhythm for the WuXing orbit core
+      let breeze = 0.0;          // Continuous 0..1 calm breeze intensity
+      let voiceClock = 4.95;     // Starts gently inside Phrase 2 (clear conversational swell)
+      let smoothedVoice = 0.46;  // Mirrors WaveformView.swift single unified smoothed vocal envelope
+      let smoothedBias = 0.0;    // Smoothly drifting formant emphasis across 宫(-1) .. 角(0) .. 羽(+1)
+      let wavePhase = 0.6;       // Calm traveling vocal modulation (mirrors WaveformView recordingPhase)
+      let refinePhase = 0.0;     // Gentle pentatonic sweep during 神识润色
+      let orbitClock = 0.0;
+
+      // Cached layout metrics per viewport (read once on init & resize — ZERO layout reads during 60fps animation!)
+      let heroMetrics = { jh: 59, rh: 5.6, ch: 3.0, ov: 0.5, maxH: 194.2 };
+      const orbitMetrics = { jh: 21, rh: 2.2, ch: 1.2, ov: 0.25, maxH: 69.8 };
+
+      function updateHeroMetrics() {
+        const w = window.innerWidth || 1280;
+        if (w <= 640) {
+          heroMetrics = { jh: 41.0, rh: 4.0, ch: 2.1, ov: 0.4, maxH: 135.2 };
+        } else if (w <= 820) {
+          heroMetrics = { jh: 46.5, rh: 4.5, ch: 2.4, ov: 0.45, maxH: 153.3 };
+        } else {
+          heroMetrics = { jh: 59.0, rh: 5.6, ch: 3.0, ov: 0.5, maxH: 194.2 };
+        }
+      }
+      updateHeroMetrics();
 
       function smoothstep01(edge0, edge1, x) {
         const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
         return t * t * (3 - 2 * t);
       }
 
-      // Sample natural 5-band speech envelope at continuous clock t (smoothly blends syllable boundaries)
-      function sampleSpeechBands(tSec) {
-        let t = ((tSec % SPEECH_TOTAL) + SPEECH_TOTAL) % SPEECH_TOTAL;
+      // Smooth cosine interpolation along the natural spoken loudness contour (zero sudden steps!)
+      function sampleVoiceEnvelope(tSec) {
+        let t = ((tSec % VOICE_TOTAL) + VOICE_TOTAL) % VOICE_TOTAL;
         let idx = 0;
-        while (idx < SPEECH_SCRIPT.length - 1 && t >= SPEECH_SCRIPT[idx].dur) {
-          t -= SPEECH_SCRIPT[idx].dur;
+        while (idx < VOICE_CURVE.length - 1 && t >= VOICE_CURVE[idx].dur) {
+          t -= VOICE_CURVE[idx].dur;
           idx++;
         }
-        const cur = SPEECH_SCRIPT[idx];
-        const prev = SPEECH_SCRIPT[(idx - 1 + SPEECH_SCRIPT.length) % SPEECH_SCRIPT.length];
-        const frac = cur.dur > 0 ? (t / cur.dur) : 0;
-        // Brief 22% co-articulation blend at syllable entry + natural vowel contour bell
-        const entryMix = smoothstep01(0.0, 0.22, frac);
-        const vowelContour = cur.e[2] > 0.02 ? (0.88 + 0.16 * Math.sin(frac * Math.PI)) : 1.0;
-        const out = [0, 0, 0, 0, 0];
-        for (let i = 0; i < 5; i++) {
-          const base = prev.e[i] * (1 - entryMix) + cur.e[i] * entryMix;
-          out[i] = Math.max(0, Math.min(1, base * vowelContour));
-        }
-        return out;
+        const cur = VOICE_CURVE[idx];
+        const next = VOICE_CURVE[(idx + 1) % VOICE_CURVE.length];
+        const u = cur.dur > 0 ? (t / cur.dur) : 0;
+        const ease = 0.5 - 0.5 * Math.cos(u * Math.PI);
+        return {
+          amp: cur.amp + (next.amp - cur.amp) * ease,
+          bias: cur.bias + (next.bias - cur.bias) * ease
+        };
       }
 
-      // Render a modular bamboo stalk at continuous joint count `joints` ∈ [1.0, 3.0]
-      // Joint 1 stays fixed at exact uniform 1×U; Joint 2 & Joint 3 emerge cleanly out of their embossed golden node rings
-      function renderBambooStalk(slot, joints, breezeMix, applyFilter) {
+      // 100% GPU-composited modular 1 ↔ 2 ↔ 3 bamboo renderer (ZERO layout reflow, ZERO drop-shadow repaint!)
+      function renderBambooStalk(slot, joints, m, applyOpacity) {
         if (!slot || !slot.stalk) return;
         const g = Math.max(1.0, Math.min(3.0, joints));
         const g2 = Math.max(0, Math.min(1, g - 1.0));
         const g3 = Math.max(0, Math.min(1, g - 2.0));
-        // Ring unfolds smoothly once the emerging joint genuinely sprouts (zero stacked rim right under cap_top)
-        const r12 = smoothstep01(0.10, 0.30, g2);
-        const r23 = smoothstep01(0.10, 0.30, g3);
+        const h2 = g2 * m.jh;
+        const h3 = g3 * m.jh;
+        const r12 = smoothstep01(0.08, 0.28, g2);
+        const r23 = smoothstep01(0.08, 0.28, g3);
+        const rh12 = r12 * (m.rh - 2 * m.ov);
+        const rh23 = r23 * (m.rh - 2 * m.ov);
 
-        slot.stalk.style.setProperty('--g2', g2.toFixed(4));
-        slot.stalk.style.setProperty('--g3', g3.toFixed(4));
-        slot.stalk.style.setProperty('--r12', r12.toFixed(4));
-        slot.stalk.style.setProperty('--r23', r23.toFixed(4));
+        const capEff = m.ch - m.ov;
+        const totalH = capEff + h3 + rh23 + h2 + rh12 + m.jh + capEff;
+        const y0 = (m.maxH - totalH) * 0.5;
 
-        if (applyFilter) {
+        const ySeg3 = y0 + capEff;
+        const yRing23 = ySeg3 + h3 - m.ov;
+        const ySeg2 = ySeg3 + h3 + rh23;
+        const yRing12 = ySeg2 + h2 - m.ov;
+        const ySeg1 = ySeg2 + h2 + rh12;
+        const yCapBot = ySeg1 + m.jh - m.ov;
+
+        slot.capTop.style.transform = `translate3d(0,${y0.toFixed(2)}px,0)`;
+        slot.seg1.style.transform = `translate3d(0,${ySeg1.toFixed(2)}px,0)`;
+        slot.capBot.style.transform = `translate3d(0,${yCapBot.toFixed(2)}px,0)`;
+
+        if (h2 > 0.2) {
+          slot.seg2.style.opacity = '1';
+          slot.seg2.style.transform = `translate3d(0,${ySeg2.toFixed(2)}px,0)`;
+          slot.seg2.style.clipPath = `inset(0 0 ${(m.jh - h2).toFixed(2)}px 0)`;
+        } else {
+          slot.seg2.style.opacity = '0';
+        }
+        if (r12 > 0.01) {
+          slot.ring12.style.opacity = r12.toFixed(3);
+          slot.ring12.style.transform = `translate3d(0,${yRing12.toFixed(2)}px,0) scaleY(${r12.toFixed(3)})`;
+        } else {
+          slot.ring12.style.opacity = '0';
+        }
+
+        if (h3 > 0.2) {
+          slot.seg3.style.opacity = '1';
+          slot.seg3.style.transform = `translate3d(0,${ySeg3.toFixed(2)}px,0)`;
+          slot.seg3.style.clipPath = `inset(0 0 ${(m.jh - h3).toFixed(2)}px 0)`;
+        } else {
+          slot.seg3.style.opacity = '0';
+        }
+        if (r23 > 0.01) {
+          slot.ring23.style.opacity = r23.toFixed(3);
+          slot.ring23.style.transform = `translate3d(0,${yRing23.toFixed(2)}px,0) scaleY(${r23.toFixed(3)})`;
+        } else {
+          slot.ring23.style.opacity = '0';
+        }
+
+        if (applyOpacity) {
+          // Mirrors WaveformView.swift GPU luminance lift: calm 0.80 at rest -> luminous 1.00 on voice peaks
           const lv = (g - 1.0) * 0.5;
-          const pulse = Math.pow(lv, 1.55);
-          const rimAlpha = 0.06 + pulse * (0.14 + breezeMix * 0.28);
-          const rimRadius = 4 + pulse * (4 + breezeMix * 5);
-          const bright = 1.0 + pulse * (0.04 + breezeMix * 0.11);
-          slot.wrap.style.filter = `brightness(${bright.toFixed(3)}) drop-shadow(0 0 ${rimRadius.toFixed(1)}px rgba(174, 240, 214, ${rimAlpha.toFixed(2)})) drop-shadow(0 8px 18px rgba(2, 16, 12, 0.54))`;
+          slot.stalk.style.opacity = (0.80 + 0.20 * lv).toFixed(3);
         }
       }
 
-      const initBands = sampleSpeechBands(speechClock);
-      const barJoints = initBands.map((e) => 1.0 + e * 1.72);
-      const orbitJoints = [2.95, 2.05, 1.05, 2.05, 1.05];
+      const barJoints = [1.55, 1.92, 2.18, 1.92, 1.55];
+      const orbitJoints = [2.95, 2.02, 1.04, 2.02, 1.04];
 
       let hovered = false;
       let tapDemoRunning = false;
@@ -2725,7 +2773,7 @@
         }
       });
 
-      window.addEventListener('resize', measureFxCanvas, { passive: true });
+      window.addEventListener('resize', () => { updateHeroMetrics(); measureFxCanvas(); }, { passive: true });
       if ('ResizeObserver' in window && heroArtWrap) {
         new ResizeObserver(measureFxCanvas).observe(heroArtWrap);
       }
@@ -2800,68 +2848,75 @@
             const easeSpeed = targetBreeze > breeze ? 2.45 : 1.45;
             breeze += (targetBreeze - breeze) * (1 - Math.exp(-dt * easeSpeed));
 
-            // Advance natural human speech cadence clock (calm conversational pace at rest -> lively real-time dictation on hover)
-            const speechTempo = 0.76 + breeze * 0.34;
-            speechClock += dt * speechTempo;
-            refinePhase += dt * 3.4;
+            // Advance calm, unhurried capsule-faithful voice envelope (never frantic / 2x fast-forward!)
+            const voiceTempo = 0.85 + breeze * 0.30;
+            voiceClock += dt * voiceTempo;
+            wavePhase += dt * (1.75 + breeze * 1.55);
+            refinePhase += dt * 2.6;
 
-            // Synchronize left/right 8 inscriptions sequentially with the center wave cadence
+            // Synchronize left/right 8 inscriptions sequentially with the center cadence
             if (demoPhase === 'idle' || demoPhase === 'rec') {
-              rhythmClock = (rhythmClock + dt * (0.425 + breeze * 0.42)) % inscrAll.length;
+              rhythmClock = (rhythmClock + dt * (0.40 + breeze * 0.36)) % inscrAll.length;
               setInscrLitIndex(Math.floor(rhythmClock));
             }
 
-            const bands = sampleSpeechBands(speechClock);
-            const avgBand = (bands[0] + bands[1] + bands[2] + bands[3] + bands[4]) * 0.2;
+            // Sample unified voice loudness (varies organically across quiet / medium / expressive / breath pauses)
+            const env = sampleVoiceEnvelope(voiceClock);
+            const targetVoice = demoPhase === 'done' ? 0.0 : env.amp * (0.90 + breeze * 0.10);
+            // Asymmetric WaveformEnvelope smoothing: responsive yet poised rise, soft unhurried decay
+            const envRate = targetVoice > smoothedVoice ? (3.6 + breeze * 2.4) : (1.7 + breeze * 1.0);
+            smoothedVoice += (targetVoice - smoothedVoice) * (1 - Math.exp(-dt * envRate));
+            smoothedBias += (env.bias - smoothedBias) * (1 - Math.exp(-dt * 1.8));
 
-            // Trigger moonlit tea ripples organically on stressed spoken syllables (or calm idle interval)
-            const waveCooldown = isListening ? 780 : 2800;
-            if ((avgBand > 0.56 && now - lastWaveTime > waveCooldown) || now - lastWaveTime > (3900 - breeze * 2100)) {
+            // Trigger moonlit tea ripples naturally on spoken peaks
+            const waveCooldown = isListening ? 1100 : 3200;
+            if ((smoothedVoice > 0.60 && now - lastWaveTime > waveCooldown) || now - lastWaveTime > (4200 - breeze * 2200)) {
               lastWaveTime = now;
-              spawnTeaRipple(0.24 + avgBand * 0.44 + breeze * 0.24, isListening || isPolishing);
+              spawnTeaRipple(0.24 + smoothedVoice * 0.42 + breeze * 0.24, isListening || isPolishing);
             }
-            const leafInterval = 3400 - breeze * 2100;
+            const leafInterval = 3600 - breeze * 2100;
             if (now - lastLeafTime > leafInterval) {
               lastLeafTime = now;
-              spawnTeaLeaves(0.22 + breeze * 0.62, false);
+              spawnTeaLeaves(0.22 + breeze * 0.60, false);
             }
 
-            // Drive all 5 modular bamboo pillars with asymmetric human-speech attack/release envelope
-            // Fast crisp rise on syllable onset (~120-180ms), buoyant natural decay on vowel fade (~260-380ms)
-            const gain = 0.96 + breeze * 0.04;
-            const attackRate = 7.8 + breeze * 5.2;
-            const releaseRate = 3.5 + breeze * 1.9;
-
+            // Compute 5 correlated vocal bands directly inspired by WaveformView.swift:
+            // Whole group breathes cohesively via `smoothedVoice`, while gentle wave + slow formant drift
+            // lets every tone (宫商角徵羽) smoothly grow 1节 → 2节 → 3节 → 2节 → 1节 and align naturally!
+            const barFollow = 4.6 + breeze * 2.6;
             for (let i = 0; i < 5; i++) {
               let targetJoints;
               if (isPolishing) {
-                // Mirrors WaveformView.swift `.refining`: gentle pentatonic sweep across 宫 → 商 → 角 → 徵 → 羽
-                const refE = 0.5 + 0.5 * Math.sin(refinePhase - i * 0.82);
-                targetJoints = 1.0 + refE * 1.75;
+                // Mirrors WaveformView.swift `.refining`: calm pentatonic sweep (宫 → 商 → 角 → 徵 → 羽)
+                const refWave = 0.5 + 0.5 * Math.sin(refinePhase - i * 0.85);
+                targetJoints = 1.0 + (0.16 + refWave * 0.78) * 2.0;
               } else if (demoPhase === 'done') {
-                // Serene rest back at uniform 1 节 when dictation commits
                 targetJoints = 1.0;
               } else {
-                const e = bands[i];
-                // Subtle natural vocal cord micro-shimmer ONLY while speaking (completely calm during breath pauses)
-                const shimmer = e > 0.08 ? (0.035 * Math.sin(now * 0.015 + i * 2.1)) : 0.0;
-                const shaped = Math.max(0, Math.min(1, e * gain + shimmer));
-                targetJoints = 1.0 + shaped * 2.0; // uniform 1.0 节 .. 2.0 节 .. 3.0 节
+                const normPos = (i - 2) * 0.5; // -1 (宫) .. 0 (角) .. +1 (羽)
+                const wave = 0.5 + 0.5 * Math.sin(wavePhase - i * 0.90);
+                // Smoothly correlated vocal formant arch drifting organically with `smoothedBias`
+                const distFromFocus = Math.abs(normPos - smoothedBias);
+                const formantWeight = Math.max(0.58, 1.02 - distFromFocus * 0.28);
+                // Gentle living idle breath during quiet pauses (mirrors WaveformView idleBreath)
+                const idleBreath = 0.02 + 0.03 * wave;
+                const voiceContribution = smoothedVoice * (formantWeight * 0.74 + wave * 0.30);
+                const level = Math.max(idleBreath, Math.min(1.0, voiceContribution));
+                targetJoints = 1.0 + level * 2.0;
               }
 
-              const rate = targetJoints > barJoints[i] ? attackRate : releaseRate;
-              barJoints[i] += (targetJoints - barJoints[i]) * (1 - Math.exp(-dt * rate));
+              barJoints[i] += (targetJoints - barJoints[i]) * (1 - Math.exp(-dt * barFollow));
 
               const g = barJoints[i];
-              renderBambooStalk(heroPillarSlots[i], g, breeze, true);
+              renderBambooStalk(heroPillarSlots[i], g, heroMetrics, true);
 
-              // Exact 1:1 lockstep response on 宫 / 商 / 角 / 徵 / 羽 tied directly to live vocal joint height
+              // Exact 1:1 lockstep response on 宫 / 商 / 角 / 徵 / 羽 tied directly to live joint height
               if (pentatonicTones[i]) {
                 const lv = (g - 1.0) * 0.5;
                 const pulse = Math.pow(lv, 1.45);
                 const toneAlpha = 0.30 + pulse * (0.48 + breeze * 0.20);
-                const toneLift = -(pulse * (2.2 + breeze * 2.2));
-                pentatonicTones[i].style.transform = `translateY(${toneLift.toFixed(2)}px)`;
+                const toneLift = -(pulse * (2.0 + breeze * 2.0));
+                pentatonicTones[i].style.transform = `translate3d(0,${toneLift.toFixed(2)}px,0)`;
                 pentatonicTones[i].style.color = `rgba(240, 248, 242, ${toneAlpha.toFixed(2)})`;
                 pentatonicTones[i].style.textShadow = pulse > 0.18
                   ? `0 0 ${(5 + pulse * 8).toFixed(1)}px rgba(154, 232, 202, ${(pulse * (0.36 + breeze * 0.42)).toFixed(2)})`
@@ -2869,18 +2924,18 @@
               }
             }
 
-            drawHeroFx(now, dt, 0.12 + avgBand * 0.24 + breeze * 0.48);
+            drawHeroFx(now, dt, 0.12 + smoothedVoice * 0.26 + breeze * 0.44);
           }
 
           if (orbitVisible) {
-            orbitClock += 1.35 * dt;
+            orbitClock += 1.25 * dt;
             for (let i = 0; i < 5; i++) {
               const dist = Math.min(Math.abs(i - activeStep), 5 - Math.abs(i - activeStep));
               const stepJoints = dist === 0 ? 3.0 : dist === 1 ? 2.0 : 1.0;
-              const gentleBreath = 0.18 * Math.sin(orbitClock - i * 0.65);
+              const gentleBreath = 0.16 * Math.sin(orbitClock - i * 0.65);
               const targetG = Math.max(1.0, Math.min(3.0, stepJoints + gentleBreath));
-              orbitJoints[i] += (targetG - orbitJoints[i]) * (1 - Math.exp(-dt * 4.5));
-              renderBambooStalk(orbitSlots[i], orbitJoints[i], 0.35, false);
+              orbitJoints[i] += (targetG - orbitJoints[i]) * (1 - Math.exp(-dt * 4.0));
+              renderBambooStalk(orbitSlots[i], orbitJoints[i], orbitMetrics, false);
             }
             if (orbitBead) {
               const ang = ((now / 13000) * Math.PI * 2) - Math.PI / 2;
@@ -2900,8 +2955,8 @@
 
       // Paint initial uniform modular 1/2/3 joint geometry cleanly on first frame (including prefers-reduced-motion)
       for (let i = 0; i < 5; i++) {
-        renderBambooStalk(heroPillarSlots[i], barJoints[i], 0, true);
-        renderBambooStalk(orbitSlots[i], orbitJoints[i], 0, false);
+        renderBambooStalk(heroPillarSlots[i], barJoints[i], heroMetrics, true);
+        renderBambooStalk(orbitSlots[i], orbitJoints[i], orbitMetrics, false);
       }
 
       // Seed 3 serene mid-air drifting leaves & 1 gentle tea-surface ripple on first paint
