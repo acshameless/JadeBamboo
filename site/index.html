@@ -281,27 +281,60 @@
       pointer-events: none;
     }
     .pillar-visual {
+      --bw: 38px;
+      --jh: 68px;
+      --rh: 6.5px;
+      --ch: 3.5px;
       position: relative;
-      width: 38px; height: 228px;
-      display: block;
+      width: var(--bw);
+      height: calc(var(--jh) * 3 + var(--rh) * 2 + var(--ch) * 2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
       filter: drop-shadow(0 8px 18px rgba(2, 16, 12, 0.56));
       will-change: filter;
     }
-    .bamboo-tier {
-      position: absolute; left: 0; top: 50%;
-      width: 100%; height: var(--th);
+    .bamboo-stalk {
+      --g2: 0;
+      --g3: 0;
+      --r12: 0;
+      --r23: 0;
+      width: var(--bw);
+      display: flex; flex-direction: column; align-items: center;
+      flex-shrink: 0;
+    }
+    .bm-cap {
+      position: relative; z-index: 2;
+      width: var(--bw); height: var(--ch);
+      display: block; flex-shrink: 0;
+    }
+    .bm-cap.top { margin-bottom: -0.5px; }
+    .bm-cap.bot { margin-top: -0.5px; }
+    .bm-cap img { width: 100%; height: 100%; object-fit: fill; display: block; }
+    .bm-seg {
+      position: relative; z-index: 1;
+      width: var(--bw); overflow: hidden; flex-shrink: 0;
+    }
+    .bm-seg.seg-1 { height: var(--jh); }
+    .bm-seg.seg-2 { height: calc(var(--g2) * var(--jh)); }
+    .bm-seg.seg-3 { height: calc(var(--g3) * var(--jh)); }
+    .bm-seg picture {
+      position: absolute; left: 0; top: 0;
+      width: var(--bw); height: var(--jh);
       display: block;
+    }
+    .bm-seg img { width: 100%; height: 100%; object-fit: fill; display: block; }
+    .bm-ring {
+      position: relative; z-index: 2;
+      width: var(--bw); overflow: hidden; flex-shrink: 0;
+    }
+    .bm-ring.ring-12 { height: calc(var(--r12) * var(--rh)); opacity: var(--r12); margin: calc(var(--r12) * -0.5px) 0; }
+    .bm-ring.ring-23 { height: calc(var(--r23) * var(--rh)); opacity: var(--r23); margin: calc(var(--r23) * -0.5px) 0; }
+    .bm-ring picture {
+      position: absolute; left: 0; top: 50%;
       transform: translateY(-50%);
-      transform-origin: center center;
-      will-change: transform, opacity;
+      width: var(--bw); height: var(--rh);
+      display: block;
     }
-    .bamboo-tier.tier-1 { --th: 43%; }
-    .bamboo-tier.tier-2 { --th: 71.5%; }
-    .bamboo-tier.tier-3 { --th: 100%; }
-    .bamboo-tier img {
-      width: 100%; height: 100%;
-      object-fit: fill; display: block;
-    }
+    .bm-ring img { width: 100%; height: 100%; object-fit: fill; display: block; }
     .pentatonic-tone {
       font-family: var(--font-display);
       font-size: 0.86rem; font-weight: 500; line-height: 1;
@@ -533,9 +566,14 @@
       pointer-events: none; z-index: 2;
     }
     .orbit-slot {
+      --bw: 12px;
+      --jh: 21px;
+      --rh: 2.2px;
+      --ch: 1.2px;
       position: relative;
-      width: 11px; height: 68px;
-      display: block;
+      width: var(--bw);
+      height: calc(var(--jh) * 3 + var(--rh) * 2 + var(--ch) * 2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
       filter: drop-shadow(0 2px 6px rgba(2, 16, 12, 0.72));
       will-change: filter;
     }
@@ -964,7 +1002,7 @@
         gap: 18px 14px;
       }
       .hero-center-zone { grid-column: 1 / -1; order: -1; padding: 8px 0 4px; }
-      .pillar-visual { width: 28.5px; height: 171px; }
+      .pillar-visual { --bw: 29px; --jh: 52px; --rh: 5px; --ch: 2.7px; }
       .hero-col.left, .hero-col.right { align-items: center; text-align: center; padding: 0; gap: 16px; }
       .hero-state-item { font-size: 0.96rem; letter-spacing: 0.18em; }
       .hero-fused-telemetry { bottom: 22px; }
@@ -983,7 +1021,7 @@
       .cta-row { flex-direction: column; align-items: center; }
       .btn-primary, .btn-secondary { width: 100%; max-width: 340px; }
       .hero-art-wrap { padding: 28px 20px 56px; }
-      .pillar-visual { width: 25.5px; height: 153px; }
+      .pillar-visual { --bw: 26px; --jh: 46px; --rh: 4.5px; --ch: 2.4px; }
       .hero-state-item { font-size: 0.92rem; letter-spacing: 0.14em; }
       .section { padding: 56px 0; }
       .roots-deck { grid-template-columns: 1fr; gap: 12px; }
@@ -1077,46 +1115,76 @@
               <div class="hero-state-item" id="inscrL3" data-i18n="st_l3_t">落字成章</div>
             </div>
 
-            <!-- Center Interactive Five-Tone (宫商角徵羽) Bamboo Pillars: Every tone morphs freely across 1 ↔ 2 ↔ 3 authentic bamboo joints -->
+            <!-- Center Interactive Five-Tone (宫商角徵羽) Bamboo Pillars: Uniform-proportion modular 1 → 2 → 3 → 2 → 1 growth (zero image swap) -->
             <div class="hero-center-zone" id="heroCenterZone" role="button" tabindex="0" data-i18n-aria="aria_five_tones" aria-label="移入五音柱体验清风拂竹律动">
               <div class="hero-pillars" id="heroPillars" aria-hidden="true">
                 <div class="pillar-slot">
                   <div class="pillar-visual">
-                    <picture class="bamboo-tier tier-1"><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-2" style="opacity:0"><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-3" style="opacity:0"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                    <div class="bamboo-stalk">
+                      <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                      <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_5.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_5.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_2.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_2.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_1.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_1.png?v=1" alt="" decoding="async"></picture></div>
+                      <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                    </div>
                   </div>
                   <span class="pentatonic-tone">宫</span>
                 </div>
                 <div class="pillar-slot">
                   <div class="pillar-visual">
-                    <picture class="bamboo-tier tier-1" style="opacity:0"><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-2"><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-3" style="opacity:0"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                    <div class="bamboo-stalk">
+                      <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                      <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_3.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_3.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_4.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_4.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_2.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_2.png?v=1" alt="" decoding="async"></picture></div>
+                      <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                    </div>
                   </div>
                   <span class="pentatonic-tone">商</span>
                 </div>
                 <div class="pillar-slot">
                   <div class="pillar-visual">
-                    <picture class="bamboo-tier tier-1" style="opacity:0"><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-2" style="opacity:0"><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-3"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                    <div class="bamboo-stalk">
+                      <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                      <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_1.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_1.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_5.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_5.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_3.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_3.png?v=1" alt="" decoding="async"></picture></div>
+                      <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                    </div>
                   </div>
                   <span class="pentatonic-tone">角</span>
                 </div>
                 <div class="pillar-slot">
                   <div class="pillar-visual">
-                    <picture class="bamboo-tier tier-1" style="opacity:0"><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-2"><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-3" style="opacity:0"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                    <div class="bamboo-stalk">
+                      <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                      <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_2.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_2.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_3.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_3.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_4.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_4.png?v=1" alt="" decoding="async"></picture></div>
+                      <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                    </div>
                   </div>
                   <span class="pentatonic-tone">徵</span>
                 </div>
                 <div class="pillar-slot">
                   <div class="pillar-visual">
-                    <picture class="bamboo-tier tier-1"><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-2" style="opacity:0"><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-                    <picture class="bamboo-tier tier-3" style="opacity:0"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                    <div class="bamboo-stalk">
+                      <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                      <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_4.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_4.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_5.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_5.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                      <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_6.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_6.png?v=1" alt="" decoding="async"></picture></div>
+                      <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                    </div>
                   </div>
                   <span class="pentatonic-tone">羽</span>
                 </div>
@@ -1406,29 +1474,59 @@
             </picture>
             <div class="orbit-bamboo-core" id="orbitEq" aria-hidden="true">
               <div class="orbit-slot lit">
-                <picture class="bamboo-tier tier-1"><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-2" style="opacity:0"><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-3" style="opacity:0"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                <div class="bamboo-stalk">
+                  <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                  <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_5.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_5.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_2.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_2.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_1.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_1.png?v=1" alt="" decoding="async"></picture></div>
+                  <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                </div>
               </div>
               <div class="orbit-slot">
-                <picture class="bamboo-tier tier-1" style="opacity:0"><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-2"><source srcset="assets/bars/bamboo_2.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_2.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-3" style="opacity:0"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                <div class="bamboo-stalk">
+                  <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                  <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_3.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_3.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_4.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_4.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_2.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_2.png?v=1" alt="" decoding="async"></picture></div>
+                  <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                </div>
               </div>
               <div class="orbit-slot">
-                <picture class="bamboo-tier tier-1" style="opacity:0"><source srcset="assets/bars/bamboo_1.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_1.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-2" style="opacity:0"><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-3"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                <div class="bamboo-stalk">
+                  <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                  <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_1.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_1.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_5.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_5.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_3.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_3.png?v=1" alt="" decoding="async"></picture></div>
+                  <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                </div>
               </div>
               <div class="orbit-slot">
-                <picture class="bamboo-tier tier-1" style="opacity:0"><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-2"><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-3" style="opacity:0"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                <div class="bamboo-stalk">
+                  <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                  <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_2.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_2.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_3.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_3.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_4.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_4.png?v=1" alt="" decoding="async"></picture></div>
+                  <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                </div>
               </div>
               <div class="orbit-slot">
-                <picture class="bamboo-tier tier-1"><source srcset="assets/bars/bamboo_5.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_5.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-2" style="opacity:0"><source srcset="assets/bars/bamboo_4.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_4.png?v=1" alt="" decoding="async"></picture>
-                <picture class="bamboo-tier tier-3" style="opacity:0"><source srcset="assets/bars/bamboo_3.webp?v=2" type="image/webp"><img src="assets/bars/bamboo_3.png?v=1" alt="" decoding="async"></picture>
+                <div class="bamboo-stalk">
+                  <picture class="bm-cap top"><source srcset="assets/bars/modular/cap_top.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_top.png?v=1" alt="" decoding="async"></picture>
+                  <div class="bm-seg seg-3"><picture><source srcset="assets/bars/modular/joint_4.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_4.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-23"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-2"><picture><source srcset="assets/bars/modular/joint_5.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_5.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-ring ring-12"><picture><source srcset="assets/bars/modular/node_ring.webp?v=1" type="image/webp"><img src="assets/bars/modular/node_ring.png?v=1" alt="" decoding="async"></picture></div>
+                  <div class="bm-seg seg-1"><picture><source srcset="assets/bars/modular/joint_6.webp?v=1" type="image/webp"><img src="assets/bars/modular/joint_6.png?v=1" alt="" decoding="async"></picture></div>
+                  <picture class="bm-cap bot"><source srcset="assets/bars/modular/cap_bot.webp?v=1" type="image/webp"><img src="assets/bars/modular/cap_bot.png?v=1" alt="" decoding="async"></picture>
+                </div>
               </div>
             </div>
 
@@ -1911,16 +2009,12 @@
       const capTime = document.getElementById('capTime');
       const heroPillarSlots = Array.from(document.querySelectorAll('#heroPillars .pillar-visual')).map((wrap) => ({
         wrap,
-        t1: wrap.querySelector('.tier-1'),
-        t2: wrap.querySelector('.tier-2'),
-        t3: wrap.querySelector('.tier-3')
+        stalk: wrap.querySelector('.bamboo-stalk')
       }));
       const pentatonicTones = Array.from(document.querySelectorAll('#heroPillars .pentatonic-tone'));
       const orbitSlots = Array.from(document.querySelectorAll('#orbitEq .orbit-slot')).map((wrap) => ({
         wrap,
-        t1: wrap.querySelector('.tier-1'),
-        t2: wrap.querySelector('.tier-2'),
-        t3: wrap.querySelector('.tier-3')
+        stalk: wrap.querySelector('.bamboo-stalk')
       }));
       const orbitBead = document.getElementById('orbitBead');
       const orbitArcs = Array.from(document.querySelectorAll('.orbit-arc'));
@@ -2196,58 +2290,52 @@
         }
       });
 
-      // Serene "Song Yu Gently Blowing Spiritual Tea" Motion Engine + Equal-Range 1 ↔ 2 ↔ 3 Joint Bamboo Morphing
-      // Every one of the 5 tones (宫商角徵羽) freely rises to full 3 joints or recedes to 1 joint — mirroring the real capsule WaveformView
-      const barLevels = [0.16, 0.52, 0.94, 0.52, 0.16];
-      let breeze = 0.0;       // Continuous 0..1 calm breeze intensity (zero sudden jumps)
-      let breathPhase = 0.0;  // Slow serene polyphonic pentatonic tide
-      let wavePhase = 0.0;    // Smooth expressive vocal & refining sweep
+      // Serene "Song Yu Gently Blowing Spiritual Tea" Motion Engine + True Uniform Modular 1 → 2 → 3 → 2 → 1 Bamboo Growth
+      // Every tone shares the exact same 1-joint base length (U), growing seamlessly to 2U and 3U with zero image swapping
+      let breeze = 0.0;         // Continuous 0..1 calm breeze intensity (zero sudden jumps)
+      let waveClock = 3.14;     // Single clean ordered wave clock driving unbroken 1 → 2 → 3 → 2 → 1 cycles
+      let unisonClock = 0.0;    // Ultra-slow cadence alternating full 1-2-3 cascade and equal-height unison swells
+      let orbitClock = 0.0;     // Orderly 1 → 2 → 3 → 2 → 1 rhythm for the WuXing orbit core
 
       function smoothstep01(edge0, edge1, x) {
         const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
         return t * t * (3 - 2 * t);
       }
 
-      // Render a single bamboo pillar smoothly at normalized height hFrac ∈ [0.42..1.00]
-      // Uses an opaque under-layer crossfade so total alpha stays 100% solid on every frame (zero ghosting)
-      function renderBambooJoints(slot, level, breezeMix, applyFilter) {
-        if (!slot || !slot.t1 || !slot.t2 || !slot.t3) return;
-        const lv = Math.max(0, Math.min(1, level));
-        const hFrac = 0.42 + lv * 0.58; // 0.42 (1节) .. 0.715 (2节) .. 1.00 (3节)
+      // Strictly monotonic, poised 1 -> 2 -> 3 -> 2 -> 1 bamboo breath curve (gentle cadence at 1节, 2节, 3节)
+      function bambooJointCurve(theta) {
+        const u = 0.5 - 0.5 * Math.cos(theta); // 0 (1节) -> 0.5 (2节) -> 1 (3节) -> 0.5 (2节) -> 0 (1节)
+        const articulated = u - 0.026 * Math.sin(4 * Math.PI * u);
+        return 1.0 + 2.0 * Math.max(0, Math.min(1, articulated));
+      }
 
-        let o1 = 0, o2 = 0, o3 = 0;
-        if (hFrac < 0.715) {
-          const blend12 = smoothstep01(0.555, 0.595, hFrac);
-          o1 = blend12 < 0.996 ? 1.0 : 0.0;
-          o2 = blend12;
-        } else {
-          const blend23 = smoothstep01(0.84, 0.88, hFrac);
-          o2 = blend23 < 0.996 ? 1.0 : 0.0;
-          o3 = blend23;
-        }
+      // Render a modular bamboo stalk at continuous joint count `joints` ∈ [1.0, 3.0]
+      // Joint 1 stays fixed at exact uniform 1×U; Joint 2 & Joint 3 emerge cleanly out of their embossed golden node rings
+      function renderBambooStalk(slot, joints, breezeMix, applyFilter) {
+        if (!slot || !slot.stalk) return;
+        const g = Math.max(1.0, Math.min(3.0, joints));
+        const g2 = Math.max(0, Math.min(1, g - 1.0));
+        const g3 = Math.max(0, Math.min(1, g - 2.0));
+        const r12 = smoothstep01(0.0, 0.16, g2);
+        const r23 = smoothstep01(0.0, 0.16, g3);
 
-        const applyTier = (el, opacity, nativeFrac) => {
-          el.style.opacity = opacity.toFixed(3);
-          if (opacity > 0.004) {
-            const sy = hFrac / nativeFrac;
-            el.style.transform = `translateY(-50%) scaleY(${sy.toFixed(4)})`;
-          }
-        };
-        applyTier(slot.t1, o1, 0.43);
-        applyTier(slot.t2, o2, 0.715);
-        applyTier(slot.t3, o3, 1.0);
+        slot.stalk.style.setProperty('--g2', g2.toFixed(4));
+        slot.stalk.style.setProperty('--g3', g3.toFixed(4));
+        slot.stalk.style.setProperty('--r12', r12.toFixed(4));
+        slot.stalk.style.setProperty('--r23', r23.toFixed(4));
 
         if (applyFilter) {
-          // Single clean celadon-moonlight halo on the pillar container (zero double-shadow during crossfade!)
-          const pulse = Math.pow(lv, 1.85);
-          const rimAlpha = 0.06 + pulse * (0.15 + breezeMix * 0.28);
+          const lv = (g - 1.0) * 0.5; // 0 (1节) .. 0.5 (2节) .. 1 (3节)
+          const pulse = Math.pow(lv, 1.65);
+          const rimAlpha = 0.06 + pulse * (0.14 + breezeMix * 0.28);
           const rimRadius = 4 + pulse * (4 + breezeMix * 5);
           const bright = 1.0 + pulse * (0.04 + breezeMix * 0.11);
           slot.wrap.style.filter = `brightness(${bright.toFixed(3)}) drop-shadow(0 0 ${rimRadius.toFixed(1)}px rgba(174, 240, 214, ${rimAlpha.toFixed(2)})) drop-shadow(0 8px 18px rgba(2, 16, 12, 0.56))`;
         }
       }
 
-      const orbitLevels = [0.92, 0.50, 0.22, 0.50, 0.20];
+      const barJoints = [0, 1, 2, 3, 4].map((i) => bambooJointCurve(waveClock - i * 0.78));
+      const orbitJoints = [2.95, 2.05, 1.15, 2.05, 1.15];
 
       let hovered = false;
       let tapDemoRunning = false;
@@ -2664,69 +2752,52 @@
             const easeSpeed = targetBreeze > breeze ? 2.45 : 1.45;
             breeze += (targetBreeze - breeze) * (1 - Math.exp(-dt * easeSpeed));
 
-            // Advance continuous slow polyphonic tide & flowing pentatonic vocal wave
-            breathPhase += (1.18 + breeze * 0.32) * dt;
-            wavePhase += (1.75 + breeze * 2.15) * dt;
+            // Advance ONE clean, orderly pentatonic breath clock (zero chaotic multi-frequency jitter)
+            // Idle: ~5.5s serene cycle (1节 → 2节 → 3节 → 2节 → 1节); Hover/active: ~2.6s responsive cadence
+            const speed = isPolishing ? 2.15 : (1.14 + breeze * 1.28);
+            waveClock += speed * dt;
+            unisonClock += 0.26 * dt;
 
             // Synchronize left/right 8 inscriptions sequentially with the center wave cadence
-            // Idle: ~2.35s per inscription gliding 传音法阵 -> ... -> 禁制护持; Active breeze: ~1.18s per step
             if (demoPhase === 'idle' || demoPhase === 'rec') {
               rhythmClock = (rhythmClock + dt * (0.425 + breeze * 0.42)) % inscrAll.length;
               setInscrLitIndex(Math.floor(rhythmClock));
             }
 
             // Emit calm tea-surface water ripples & slow drifting leaves organically
-            const waveInterval = 3600 - breeze * 2550; // 3.6s calm -> ~1.05s gentle breeze
+            const waveInterval = 3600 - breeze * 2550;
             if (now - lastWaveTime > waveInterval) {
               lastWaveTime = now;
               spawnTeaRipple(0.24 + breeze * 0.58, isListening || isPolishing);
             }
-            const leafInterval = 3400 - breeze * 2250; // 3.4s idle -> ~1.15s gentle breeze
+            const leafInterval = 3400 - breeze * 2250;
             if (now - lastLeafTime > leafInterval) {
               lastLeafTime = now;
               spawnTeaLeaves(0.22 + breeze * 0.65, false);
             }
 
-            // Equal-range dynamic 1 ↔ 2 ↔ 3 joint bamboo motion across all 5 tones (宫商角徵羽)
-            // Every bar boldly spans 1 节 ↔ 2 节 ↔ 3 节 and freely aligns at matching heights — never locked to 1-2-3-2-1!
-            const idleUnison = Math.sin(breathPhase * 0.34);
-            const activeUnison = Math.sin(wavePhase * 0.41);
-            const vocalPhrase = 0.74 + 0.26 * Math.sin(wavePhase * 0.39 + 0.6);
+            // Orderly 1 节 → 2 节 → 3 节 → 2 节 → 1 节 pentatonic wave:
+            // Slowly breathes between full 1-2-3 cascade (spread ≈ 0.78) and calm equal-height unison swell (spread ≈ 0.04)
+            const idleSpread = 0.04 + 0.74 * (0.5 + 0.5 * Math.cos(unisonClock));
+            const spread = isPolishing ? 0.78 : (idleSpread * (1 - breeze) + 0.78 * breeze);
+
             for (let i = 0; i < 5; i++) {
-              // Expressive serene polyphonic idle tide + unison swells so adjacent or all tones periodically align in height
-              const wA = Math.sin(breathPhase - i * 0.96);
-              const wB = Math.sin(breathPhase * 0.63 + i * 1.68 + 0.7);
-              const idleMix = 0.44 * wA + 0.26 * wB + 0.30 * idleUnison;
-              const idleTarget = Math.max(0.01, Math.min(1.0, 0.50 + 0.52 * Math.tanh(1.75 * idleMix)));
+              const targetJoints = bambooJointCurve(waveClock - i * spread);
+              const followRate = 6.5 + breeze * 4.5;
+              barJoints[i] += (targetJoints - barJoints[i]) * (1 - Math.exp(-dt * followRate));
 
-              let activeTarget;
-              if (isPolishing) {
-                // Mirrors WaveformView.swift `.refining`: full equal-height pentatonic sweep (宫 → 商 → 角 → 徵 → 羽)
-                const refWave = Math.sin(wavePhase * 1.15 - i * 0.92);
-                activeTarget = Math.max(0.02, Math.min(1.0, 0.50 + 0.52 * Math.tanh(1.6 * refWave)));
-              } else {
-                // Expressive capsule-faithful vocal motion: every tone reaches full 3-joint peak, matches peers, or drops to 1 joint
-                const pWave = Math.sin(wavePhase - i * 0.95);
-                const pFormant = Math.sin(wavePhase * 0.71 + i * 1.96 + 0.45);
-                const activeMix = (0.44 * pWave + 0.26 * pFormant + 0.30 * activeUnison) * vocalPhrase;
-                activeTarget = Math.max(0.01, Math.min(1.0, 0.50 + 0.52 * Math.tanh(1.9 * activeMix)));
-              }
+              const g = barJoints[i];
+              renderBambooStalk(heroPillarSlots[i], g, breeze, true);
 
-              const targetLv = idleTarget * (1 - breeze) + activeTarget * breeze;
-              const followRate = targetLv > barLevels[i] ? (2.8 + breeze * 4.4) : (2.1 + breeze * 2.5);
-              barLevels[i] += (targetLv - barLevels[i]) * (1 - Math.exp(-dt * followRate));
-
-              const lv = barLevels[i];
-              renderBambooJoints(heroPillarSlots[i], lv, breeze, true);
-
-              // Exact 1:1 lockstep response on 宫 / 商 / 角 / 徵 / 羽 tied directly to that bar's live joint height!
+              // Exact 1:1 lockstep response on 宫 / 商 / 角 / 徵 / 羽 tied directly to that stalk's live joint growth
               if (pentatonicTones[i]) {
-                const pulse = Math.pow(lv, 1.7);
+                const lv = (g - 1.0) * 0.5;
+                const pulse = Math.pow(lv, 1.55);
                 const toneAlpha = 0.30 + pulse * (0.46 + breeze * 0.22);
                 const toneLift = -(pulse * (2.2 + breeze * 2.2));
                 pentatonicTones[i].style.transform = `translateY(${toneLift.toFixed(2)}px)`;
                 pentatonicTones[i].style.color = `rgba(240, 248, 242, ${toneAlpha.toFixed(2)})`;
-                pentatonicTones[i].style.textShadow = pulse > 0.22
+                pentatonicTones[i].style.textShadow = pulse > 0.20
                   ? `0 0 ${(5 + pulse * 8).toFixed(1)}px rgba(154, 232, 202, ${(pulse * (0.36 + breeze * 0.42)).toFixed(2)})`
                   : 'none';
               }
@@ -2736,13 +2807,14 @@
           }
 
           if (orbitVisible) {
+            orbitClock += 1.35 * dt;
             for (let i = 0; i < 5; i++) {
               const dist = Math.min(Math.abs(i - activeStep), 5 - Math.abs(i - activeStep));
-              const stepBias = dist === 0 ? 0.88 : dist === 1 ? 0.52 : 0.18;
-              const osc = 0.22 * Math.sin(now / 620 - i * 1.05) + 0.14 * Math.sin(now / 1180);
-              const target = Math.max(0.02, Math.min(1.0, stepBias + osc));
-              orbitLevels[i] += (target - orbitLevels[i]) * (1 - Math.exp(-dt * 4.2));
-              renderBambooJoints(orbitSlots[i], orbitLevels[i], 0.35, false);
+              const stepJoints = dist === 0 ? 3.0 : dist === 1 ? 2.0 : 1.0;
+              const gentleBreath = 0.18 * Math.sin(orbitClock - i * 0.65);
+              const targetG = Math.max(1.0, Math.min(3.0, stepJoints + gentleBreath));
+              orbitJoints[i] += (targetG - orbitJoints[i]) * (1 - Math.exp(-dt * 4.5));
+              renderBambooStalk(orbitSlots[i], orbitJoints[i], 0.35, false);
             }
             if (orbitBead) {
               const ang = ((now / 13000) * Math.PI * 2) - Math.PI / 2;
@@ -2760,10 +2832,10 @@
         }
       }
 
-      // Paint initial 1/2/3 joint geometry cleanly on first frame (including prefers-reduced-motion)
+      // Paint initial uniform modular 1/2/3 joint geometry cleanly on first frame (including prefers-reduced-motion)
       for (let i = 0; i < 5; i++) {
-        renderBambooJoints(heroPillarSlots[i], barLevels[i], 0, true);
-        renderBambooJoints(orbitSlots[i], orbitLevels[i], 0, false);
+        renderBambooStalk(heroPillarSlots[i], barJoints[i], 0, true);
+        renderBambooStalk(orbitSlots[i], orbitJoints[i], 0, false);
       }
 
       // Seed 3 serene mid-air drifting leaves & 1 gentle tea-surface ripple on first paint
