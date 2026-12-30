@@ -59,10 +59,10 @@ public enum L10n {
         "tab_engine": [.en: "Voice Engine", .zhHans: "传音法阵", .ja: "音声エンジン", .ko: "음성 엔진", .fr: "Moteur vocal"],
         "tab_ai": [.en: "AI & Commands", .zhHans: "神识润色", .ja: "AI 補正・指令", .ko: "AI 교정·명령", .fr: "IA & commandes"],
         "tab_inbox": [.en: "Inbox", .zhHans: "传音符笺", .ja: "受信箱", .ko: "인박스", .fr: "Boîte vocale"],
-        "tab_prefs": [.en: "Preferences", .zhHans: "洞府御制", .ja: "環境設定", .ko: "환경설정", .fr: "Préférences"],
+        "tab_prefs": [.en: "Preferences", .zhHans: "御器法诀", .ja: "環境設定", .ko: "환경설정", .fr: "Préférences"],
         "sidebar_ai_on": [.en: "AI On", .zhHans: "神识开启", .ja: "AI オン", .ko: "AI 켜짐", .fr: "IA active"],
         "sidebar_direct": [.en: "Direct", .zhHans: "直出", .ja: "直接入力", .ko: "직접 입력", .fr: "Direct"],
-        "settings_window_title": [.en: "Voice Settings", .zhHans: "传音符箓 · 洞府御制", .ja: "伝音符籙 設定", .ko: "전음부록 설정", .fr: "Réglages Voice"],
+        "settings_window_title": [.en: "Voice Settings", .zhHans: "传音符箓 · 御器法诀", .ja: "伝音符籙 設定", .ko: "전음부록 설정", .fr: "Réglages Voice"],
         "sidebar_search": [.en: "Find setting…", .zhHans: "查找设置…", .ja: "設定を検索…", .ko: "설정 검색…", .fr: "Chercher un réglage…"],
 
         // Localized Engine Badges
@@ -122,7 +122,7 @@ public enum L10n {
         "menu_inbox": [.en: "Inbox & Clipboard", .zhHans: "传音符笺（点即复制）", .ja: "履歴・クリップボード", .ko: "기록·클립보드", .fr: "Historique & copie"],
         "menu_clipboard_header": [.en: "Clipboard History", .zhHans: "── 剪贴板旧录（点即还原）──", .ja: "── クリップボード履歴 ──", .ko: "── 클립보드 기록 ──", .fr: "── Presse-papiers ──"],
         "menu_open_inbox": [.en: "Open Full Inbox…", .zhHans: "展开完整传音符笺…", .ja: "すべての履歴を開く…", .ko: "전체 기록 열기…", .fr: "Ouvrir tout…"],
-        "menu_settings": [.en: "Settings…", .zhHans: "洞府御制…", .ja: "設定…", .ko: "설정…", .fr: "Réglages…"],
+        "menu_settings": [.en: "Settings…", .zhHans: "御器法诀…", .ja: "設定…", .ko: "설정…", .fr: "Réglages…"],
         "menu_check_updates": [.en: "Check for Updates…", .zhHans: "查探新版…", .ja: "アップデート確認…", .ko: "업데이트 확인…", .fr: "Mises à jour…"],
         "menu_about": [.en: "About Voice", .zhHans: "关于传音符箓", .ja: "伝音符籙について", .ko: "전음부록 정보", .fr: "À propos de Voice"],
         "menu_quit": [.en: "Quit Voice", .zhHans: "收起退出", .ja: "終了", .ko: "종료", .fr: "Quitter Voice"],
@@ -197,7 +197,7 @@ public enum L10n {
         "status_duration_warn_fmt": [.en: "Recording limit approaching (%ds left)", .zhHans: "即将达到单次 120 秒上限（剩余 %d 秒）", .ja: "録音上限まであと %d 秒", .ko: "녹음 제한까지 %d초 남음", .fr: "Limite d'enregistrement dans %d s"],
         "status_fallback_fmt": [.en: "%@ warming up — using %@ for this turn", .zhHans: "%@ 准备中，本次暂用 %@ 传音", .ja: "%@ 準備中のため一時的に %@ を使用", .ko: "%@ 준비 중 — 이번 회차는 %@ 사용", .fr: "%@ en préparation — %@ utilisé"],
         "status_crash_recovered": [.en: "Recovered from an unexpected quit", .zhHans: "检测到上次异常退出，已自动恢复", .ja: "前回の異常終了から復旧しました", .ko: "이전 비정상 종료에서 복구되었습니다", .fr: "Récupéré après une fermeture inattendue"],
-        "onboard_first_launch": [.en: "Ready! Hold your hotkey to speak. Auto-Enter is off by default (enable in Preferences).", .zhHans: "传音符箓已就绪：按住热键即可说话，松手即落字（可在「洞府御制」开启自动回车）。", .ja: "準備完了！キー長押しで音声入力できます（自動 Enter は環境設定で変更可）。", .ko: "준비 완료! 단축키를 길게 눌러 말하세요(자동 Enter는 환경설정에서 변경).", .fr: "Prêt ! Maintenez la touche pour dicter (Entrée auto désactivée par défaut)."],
+        "onboard_first_launch": [.en: "Ready! Hold your hotkey to speak. Auto-Enter is off by default (enable in Preferences).", .zhHans: "传音符箓已就绪：按住热键即可说话，松手即落字（可在「御器法诀」开启自动回车）。", .ja: "準備完了！キー長押しで音声入力できます（自動 Enter は環境設定で変更可）。", .ko: "준비 완료! 단축키를 길게 눌러 말하세요(자동 Enter는 환경설정에서 변경).", .fr: "Prêt ! Maintenez la touche pour dicter (Entrée auto désactivée par défaut)."],
 
         // Localized Error Descriptions
         "err_keychain_encoding": [.en: "Unable to encode secret for Keychain storage.", .zhHans: "无法编码密钥数据以存入钥匙串。", .ja: "キーチェーン用データのエンコードに失敗しました。", .ko: "키체인 저장용 데이터 인코딩에 실패했습니다.", .fr: "Impossible d'encoder le secret pour le Trousseau."],
@@ -425,7 +425,7 @@ public enum L10n {
         "btn_raw": [.en: "Raw", .zhHans: "原文", .ja: "原文", .ko: "원본", .fr: "Brut"],
 
         // Preferences Tab
-        "prefs_eyebrow": [.en: "PREFERENCES", .zhHans: "洞府御制", .ja: "環境設定", .ko: "환경설정", .fr: "PRÉFÉRENCES"],
+        "prefs_eyebrow": [.en: "PREFERENCES", .zhHans: "御器法诀", .ja: "環境設定", .ko: "환경설정", .fr: "PRÉFÉRENCES"],
         "prefs_title": [.en: "Preferences", .zhHans: "偏好与权限", .ja: "環境設定", .ko: "환경설정", .fr: "Préférences"],
         "prefs_sub": [.en: "Interface language, hotkey, delivery rules, voice profile, and updates.", .zhHans: "界面语言、触发热键、输入习惯、本机声纹与版本更新。", .ja: "表示言語、キー、入力動作、音声プロファイル、更新設定。", .ko: "언어, 단축키, 입력 규칙, 음성 프로필 및 업데이트.", .fr: "Langue, raccourci, profil vocal, autorisations et mises à jour."],
         "seg_trigger": [.en: "General & Trigger", .zhHans: "通用与热键", .ja: "一般とキー", .ko: "일반·단축키", .fr: "Général"],

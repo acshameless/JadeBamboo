@@ -94,7 +94,7 @@ Get-FileHash -Algorithm SHA256 Voice-Windows-x64.zip
   ```bash
   tccutil reset Accessibility com.voiceinput.app
   ```
-- **外接键盘没有 `Fn` 键**：在「洞府御制 → 通用与热键」中切换为 **`Right ⌥`** 或录制任意自定义按键（如 `F5` / `Right ⌃`）。
+- **外接键盘没有 `Fn` 键**：在「御器法诀 → 通用与热键」中切换为 **`Right ⌥`** 或录制任意自定义按键（如 `F5` / `Right ⌃`）。
 - **彻底卸载**：
   - **macOS**：运行 `bash uninstall.sh`（仅移除应用，保留模型与配置），或 `bash uninstall.sh --purge`（一并清空本地配置、历史、模型、钥匙串密钥并重置辅助功能权限）。
   - **Windows**：从托盘退出后删除 `Voice.exe` 与 `%LOCALAPPDATA%\Voice`（或在偏好设置中点击 **Erase All Local Data**）。
