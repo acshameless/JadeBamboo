@@ -178,10 +178,10 @@
     /* Section 1: Hero */
     .hero {
       background:
-        radial-gradient(64% 48% at 50% 10%, rgba(198, 154, 75, 0.14) 0%, rgba(11, 46, 38, 0) 70%),
+        radial-gradient(64% 44% at 50% 8%, rgba(198, 154, 75, 0.14) 0%, rgba(11, 46, 38, 0) 70%),
         linear-gradient(180deg, #0D3930 0%, #092B24 58%, #061D18 100%);
       color: var(--ivory);
-      padding: 84px 0 46px;
+      padding: 80px 0 54px;
       text-align: center;
     }
     .hero h1 {
@@ -191,10 +191,11 @@
       color: var(--ivory); margin-bottom: 10px; text-wrap: balance;
     }
     .hero-sub {
-      max-width: 68ch; margin: 0 auto 22px;
+      max-width: 68ch; margin: 0 auto 16px;
       font-size: 0.98rem; letter-spacing: 0.08em; color: var(--ivory-muted); line-height: 1.55; text-wrap: balance;
     }
     .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .cta-row.hero-cta-bottom { margin: 28px auto 0; }
     .btn-primary, .btn-secondary {
       display: inline-flex; align-items: center; justify-content: center;
       height: 44px; padding: 0 24px; border-radius: 999px;
@@ -465,60 +466,44 @@
     .root-card-motto { font-size: var(--text-sm); font-weight: 600; color: var(--gold-ink); margin-bottom: 8px; }
     .root-card p { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.6; }
 
-    /* Interlude Sanctuary: Azure Bamboo Cloudswarm Sword (青竹蜂云剑) */
-    .interlude {
+    /* Canonical Donghua Azure Bamboo Cloudswarm Sword + Bìxié Shénléi (青竹蜂云剑 · 辟邪神雷) in Hero */
+    .hero-sword-emblem {
       position: relative;
-      background: radial-gradient(ellipse 68% 78% at 50% 45%, #11463A 0%, #07231D 62%, #041512 100%);
-      border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark);
-      padding: 50px 0 54px; text-align: center; overflow: hidden;
-    }
-    .interlude-bg-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; opacity: 0.28;
-    }
-    .interlude-inner {
-      position: relative; z-index: 2; max-width: 920px; margin: 0 auto;
+      max-width: 860px; margin: 8px auto 26px;
+      padding: 4px 0 2px;
       display: flex; flex-direction: column; align-items: center;
+      cursor: pointer;
     }
     .sword-stage {
-      width: min(840px, 94vw);
-      margin: 0 auto 20px;
-      filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.48));
+      position: relative;
+      width: min(820px, 94vw);
+      aspect-ratio: 960 / 136;
+      margin: 0 auto 6px;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.52));
       animation: swordFloat 5.6s ease-in-out infinite;
     }
     @keyframes swordFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
+      50% { transform: translateY(-2.5px); }
     }
-    .sword-svg { width: 100%; height: auto; display: block; overflow: visible; }
-    .bolt-pulse-a {
-      stroke-dasharray: 580;
-      animation: boltTravelA 4.2s ease-in-out infinite;
+    .sword-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; overflow: visible; z-index: 2;
     }
-    .bolt-pulse-b {
-      stroke-dasharray: 460;
-      animation: boltTravelB 5.4s ease-in-out infinite;
-    }
-    @keyframes boltTravelA {
-      0%, 100% { opacity: 0.72; }
-      45% { opacity: 1; }
-      65% { opacity: 0.62; }
-    }
-    @keyframes boltTravelB {
-      0%, 100% { opacity: 0.48; }
-      52% { opacity: 0.92; }
-      78% { opacity: 0.42; }
+    .sword-fx-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; pointer-events: none; z-index: 3;
     }
     .interlude-verse {
-      font-family: var(--font-display); font-size: clamp(1.38rem, 2.9vw, 2.08rem);
-      font-weight: 600; letter-spacing: 0.14em; line-height: 1.3;
-      color: var(--ivory); margin-bottom: 11px;
-      text-shadow: 0 2px 18px rgba(4, 21, 18, 0.72);
+      font-family: var(--font-display); font-size: clamp(1.22rem, 2.3vw, 1.66rem);
+      font-weight: 600; letter-spacing: 0.14em; line-height: 1.32;
+      color: var(--ivory); margin-bottom: 6px;
+      text-shadow: 0 2px 16px rgba(4, 21, 18, 0.72);
       text-wrap: balance;
     }
     .interlude-sub {
-      font-size: 0.94rem; letter-spacing: 0.1em; color: rgba(232, 218, 184, 0.76);
-      max-width: 62ch; text-wrap: balance;
+      font-size: 0.88rem; letter-spacing: 0.08em; color: rgba(232, 218, 184, 0.78);
+      max-width: 64ch; line-height: 1.55; text-wrap: balance;
     }
 
     /* Section 3: Five-Element Circular Orbit + Hemispherical Reversed Five-Element Glass Dome (颠倒五行阵) */
@@ -1016,10 +1001,11 @@
       .hero-state-item { font-size: 0.92rem; letter-spacing: 0.14em; }
       .section { padding: 56px 0; }
       .roots-deck { grid-template-columns: 1fr; gap: 12px; }
-      .interlude { padding: 38px 0 42px; }
-      .sword-stage { margin-bottom: 14px; }
-      .interlude-verse { font-size: 1.18rem; letter-spacing: 0.06em; }
-      .interlude-sub { font-size: 0.84rem; letter-spacing: 0.04em; }
+      .hero-sword-emblem { margin: 6px auto 20px; }
+      .sword-stage { margin-bottom: 8px; }
+      .interlude-verse { font-size: 1.10rem; letter-spacing: 0.06em; }
+      .interlude-sub { font-size: 0.82rem; letter-spacing: 0.04em; }
+      .cta-row.hero-cta-bottom { margin-top: 22px; }
       .download-band { padding: 56px 0; }
       .ward-floats { grid-template-columns: 1fr; }
       .install-slip, .install-slip.agent-mode { padding: 14px 15px; }
@@ -1032,7 +1018,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .orbit-ring-art, .cap-dot, .dock-beacon-ring, .sword-stage, .bolt-pulse-a, .bolt-pulse-b, .dome-caustic-a, .dome-caustic-b, .dome-spec-arc, .dome-rune-ring, .ward-seal-node { animation: none; }
+      .orbit-ring-art, .cap-dot, .dock-beacon-ring, .sword-stage, .dome-caustic-a, .dome-caustic-b, .dome-spec-arc, .dome-rune-ring, .ward-seal-node { animation: none; }
     }
   </style>
 </head>
@@ -1083,9 +1069,187 @@
       <div class="container">
         <h1 data-i18n="hero_title">青竹凝声，念起成章</h1>
         <p class="hero-sub" data-i18n="hero_sub">以声代笔，念起成章；虽凡人之器，自有洞府之妙。</p>
-        <div class="cta-row">
-          <a class="btn-primary" href="https://github.com/acshameless/voice/releases/latest/download/Voice-macOS.dmg" target="_blank" rel="noopener" data-i18n="btn_mac">下载 macOS 版 (.dmg)</a>
-          <a class="btn-secondary" href="https://github.com/acshameless/voice/releases/latest/download/Voice-Windows-x64.zip" target="_blank" rel="noopener" data-i18n="btn_win">下载 Windows 版 (.zip)</a>
+
+        <!-- Canonical Donghua Qingzhu Fengyun Sword & Live Bìxié Shénléi Golden Lightning -->
+        <div class="hero-sword-emblem" id="heroSwordEmblem" data-i18n-aria="aria_interlude" aria-label="青竹蜂云剑与辟邪神雷">
+          <div class="sword-stage" id="swordStage" aria-hidden="true">
+            <svg class="sword-svg" viewBox="0 0 960 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <!-- Soft emerald-gold spirit aura behind the blade -->
+                <radialGradient id="swordAura" cx="56%" cy="50%" r="48%">
+                  <stop offset="0%"   stop-color="#60E0AE" stop-opacity="0.22"/>
+                  <stop offset="46%"  stop-color="#E5C05C" stop-opacity="0.10"/>
+                  <stop offset="100%" stop-color="#06211B" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Realistic cylindrical dark bamboo-jade hilt shading -->
+                <linearGradient id="hiltBamboo" x1="0" y1="56" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#051812"/>
+                  <stop offset="22%"  stop-color="#1E6B50"/>
+                  <stop offset="42%"  stop-color="#2E8A68"/>
+                  <stop offset="68%"  stop-color="#0D3C2E"/>
+                  <stop offset="100%" stop-color="#041510"/>
+                </linearGradient>
+                <!-- Burnished metallic gold for circular disc guard, pommel rim & blade-root collar -->
+                <linearGradient id="donghuaGold" x1="0" y1="30" x2="0" y2="106" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#FFF5CC"/>
+                  <stop offset="22%"  stop-color="#E7C167"/>
+                  <stop offset="50%"  stop-color="#FBF0C4"/>
+                  <stop offset="76%"  stop-color="#9A7025"/>
+                  <stop offset="100%" stop-color="#D7AE57"/>
+                </linearGradient>
+                <linearGradient id="goldCollar" x1="0" y1="52" x2="0" y2="84" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#B08431"/>
+                  <stop offset="26%"  stop-color="#FFF3C4"/>
+                  <stop offset="52%"  stop-color="#DFB659"/>
+                  <stop offset="82%"  stop-color="#7E591A"/>
+                  <stop offset="100%" stop-color="#C89D46"/>
+                </linearGradient>
+                <!-- Concave dark jade interior of the iconic circular disc guard -->
+                <radialGradient id="guardBowl" cx="44%" cy="42%" r="60%">
+                  <stop offset="0%"   stop-color="#267A5C"/>
+                  <stop offset="55%"  stop-color="#0D4031"/>
+                  <stop offset="100%" stop-color="#051B14"/>
+                </radialGradient>
+                <!-- Noble double-edged jian blade: upper & lower 3D diamond bevel faces (deep metallic emerald-jade) -->
+                <linearGradient id="bladeBevelTop" x1="312" y1="52" x2="312" y2="68" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#9BF7D6"/>
+                  <stop offset="14%"  stop-color="#3DB389"/>
+                  <stop offset="56%"  stop-color="#176148"/>
+                  <stop offset="100%" stop-color="#0C3B2C"/>
+                </linearGradient>
+                <linearGradient id="bladeBevelBot" x1="312" y1="68" x2="312" y2="84" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#07281E"/>
+                  <stop offset="52%"  stop-color="#114C39"/>
+                  <stop offset="86%"  stop-color="#2F9571"/>
+                  <stop offset="100%" stop-color="#79E8C0"/>
+                </linearGradient>
+                <!-- Luminous golden-jade central ridge & lightning-bamboo spine vein -->
+                <linearGradient id="spineVein" x1="312" y1="68" x2="896" y2="68" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#E7C26B"/>
+                  <stop offset="35%"  stop-color="#FFF2B8"/>
+                  <stop offset="72%"  stop-color="#E4BE64"/>
+                  <stop offset="94%"  stop-color="#FFFBE4"/>
+                  <stop offset="100%" stop-color="#EAFFF7"/>
+                </linearGradient>
+                <linearGradient id="tipStreak" x1="858" y1="68" x2="946" y2="68" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#FFFCE6" stop-opacity="0.92"/>
+                  <stop offset="34%"  stop-color="#7CEAC1" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#7CEAC1" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="swordGlow" x="-30%" y="-80%" width="160%" height="260%">
+                  <feGaussianBlur stdDeviation="2.6" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <!-- Ambient Emerald-Gold Sword Qi Mist -->
+              <ellipse cx="556" cy="68" rx="386" ry="48" fill="url(#swordAura)"/>
+
+              <!-- 1. Flared Circular Bamboo-Cup Pommel (canonical donghua drum pommel, zero tassel) -->
+              <g>
+                <!-- Stepped dark-emerald collar flaring out from hilt to pommel rim -->
+                <path d="M 108 58.2 C 97 57.4, 88 52.8, 79 48.5 L 79 87.5 C 88 83.2, 97 78.6, 108 77.8 Z" fill="url(#hiltBamboo)" stroke="#041510" stroke-width="0.9"/>
+                <path d="M 99 57.4 C 95 62, 95 74, 99 78.6" stroke="#D8B05A" stroke-opacity="0.58" stroke-width="1.2"/>
+                <!-- Outer stepped metallic-gold circular rim (3/4 oval perspective) -->
+                <ellipse cx="78.5" cy="68" rx="8.2" ry="20.2" fill="url(#goldCollar)" stroke="#051711" stroke-width="1.0"/>
+                <!-- Recessed dark-emerald channel + gleaming flat gold end-medallion -->
+                <ellipse cx="76.2" cy="68" rx="6.0" ry="16.4" fill="#0A3326" stroke="#FFF1C2" stroke-opacity="0.55" stroke-width="0.7"/>
+                <ellipse cx="75.0" cy="68" rx="3.9" ry="11.6" fill="url(#donghuaGold)" stroke="#6E4E16" stroke-width="0.7"/>
+                <ellipse cx="74.4" cy="66.5" rx="1.6" ry="5.8" fill="#FFFBE6" fill-opacity="0.52"/>
+              </g>
+
+              <!-- 2. Dark-Jade Two-Node Bamboo Hilt Wrapped in Sculpted 3D Bamboo Leaves -->
+              <g>
+                <!-- Cylindrical bamboo grip shaft -->
+                <path d="M 107 58.0 L 264 57.2 L 264 78.8 L 107 78.0 Z" fill="url(#hiltBamboo)" stroke="#041510" stroke-width="0.9"/>
+                <!-- Subtle specular highlight ridge along upper bamboo grip -->
+                <line x1="110" y1="62.2" x2="258" y2="61.6" stroke="#6BD4AD" stroke-opacity="0.28" stroke-width="1.5"/>
+                <!-- Two canonical raised bamboo nodes (竹节) with fine gold grooves -->
+                <g>
+                  <path d="M 151 56.8 C 154 62, 154 74, 151 79.2" stroke="#041610" stroke-width="3.2"/>
+                  <path d="M 153.5 56.6 C 156.5 62, 156.5 74, 153.5 79.4" stroke="#2D8464" stroke-width="2.6"/>
+                  <path d="M 154.6 56.9 C 157.4 62, 157.4 74, 154.6 79.1" stroke="#E5C06A" stroke-opacity="0.74" stroke-width="0.95"/>
+                  <path d="M 205 56.5 C 208 62, 208 74, 205 79.5" stroke="#041610" stroke-width="3.2"/>
+                  <path d="M 207.5 56.3 C 210.5 62, 210.5 74, 207.5 79.7" stroke="#2D8464" stroke-width="2.6"/>
+                  <path d="M 208.6 56.6 C 211.4 62, 211.4 74, 208.6 79.4" stroke="#E5C06A" stroke-opacity="0.74" stroke-width="0.95"/>
+                </g>
+                <!-- Sculpted 3D dark-emerald bamboo leaves spiralling organically along the hilt -->
+                <g stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 114 75.5 C 124 72, 134 64, 146 59.5 C 138 68, 128 75, 114 75.5 Z" fill="#185C45" stroke="#5BC69E" stroke-opacity="0.52" stroke-width="0.75"/>
+                  <path d="M 122 59.2 C 133 63, 141 70, 149 76.2 C 137 74, 129 67, 122 59.2 Z" fill="#0E4231" stroke="#3FA37E" stroke-opacity="0.46" stroke-width="0.7"/>
+                  <path d="M 162 76.5 C 174 71, 186 63, 200 58.8 C 190 68.5, 178 75.5, 162 76.5 Z" fill="#1C684E" stroke="#68D4AC" stroke-opacity="0.55" stroke-width="0.75"/>
+                  <path d="M 168 59.4 C 180 63.5, 190 70.5, 199 76.8 C 186 73.5, 176 66.5, 168 59.4 Z" fill="#0C3B2C" stroke="#45AA84" stroke-opacity="0.45" stroke-width="0.7"/>
+                  <path d="M 215 76.4 C 228 70.5, 240 62.8, 254 58.6 C 244 68.2, 231 75.4, 215 76.4 Z" fill="#1B664C" stroke="#66D2AA" stroke-opacity="0.55" stroke-width="0.75"/>
+                  <path d="M 220 59.2 C 232 63.2, 242 69.8, 252 76.2 C 239 73.2, 229 66.8, 220 59.2 Z" fill="#0D3E2E" stroke="#42A680" stroke-opacity="0.42" stroke-width="0.7"/>
+                </g>
+              </g>
+
+              <!-- 3. Noble Double-Edged Straight Jian Blade (青竹直剑 · 四面起脊 · 金雷竹节脊纹) -->
+              <g>
+                <!-- Upper & lower diamond bevel faces -->
+                <path d="M 306 52.0 L 792 56.6 Q 848 58.6 898 68 L 306 68 Z" fill="url(#bladeBevelTop)"/>
+                <path d="M 306 84.0 L 792 79.4 Q 848 77.4 898 68 L 306 68 Z" fill="url(#bladeBevelBot)"/>
+                <!-- Subtle dark inner bevel shadow lines emphasizing true 3D hollow-ground jian geometry -->
+                <path d="M 314 57.6 L 786 60.8" stroke="#062219" stroke-opacity="0.46" stroke-width="0.9"/>
+                <path d="M 314 78.4 L 786 75.2" stroke="#041912" stroke-opacity="0.52" stroke-width="0.9"/>
+                <!-- Luminous sharpened jade-celadon cutting edges -->
+                <path d="M 306 52.0 L 792 56.6 Q 848 58.6 898 68" stroke="#C8FFE9" stroke-opacity="0.88" stroke-width="1.35"/>
+                <path d="M 306 84.0 L 792 79.4 Q 848 77.4 898 68" stroke="#6CE0B6" stroke-opacity="0.68" stroke-width="1.15"/>
+                <!-- Central glowing golden lightning-bamboo vein (金雷竹剑脊) -->
+                <path d="M 306 66.3 L 844 67.3 L 896 68 L 844 68.7 L 306 69.7 Z" fill="url(#spineVein)"/>
+                <line x1="312" y1="68" x2="884" y2="68" stroke="#FFFCE6" stroke-opacity="0.72" stroke-width="0.8"/>
+
+                <!-- 9 Canonical Stacked Bamboo-Shoot Ridge Segments (金雷竹节脊纹) sculpted into the 3D blade spine -->
+                <g stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 338 58.6 L 352 68 L 338 77.4 L 343 68 Z" fill="#062219" fill-opacity="0.44"/>
+                  <path d="M 341 59.2 L 354 68 L 341 76.8" stroke="#F4D782" stroke-width="1.3" stroke-opacity="0.86"/>
+                  <path d="M 392 59.2 L 405.5 68 L 392 76.8 L 397 68 Z" fill="#062219" fill-opacity="0.42"/>
+                  <path d="M 395 59.8 L 407.5 68 L 395 76.2" stroke="#F4D782" stroke-width="1.25" stroke-opacity="0.84"/>
+                  <path d="M 446 59.8 L 459 68 L 446 76.2 L 451 68 Z" fill="#062219" fill-opacity="0.40"/>
+                  <path d="M 449 60.4 L 461 68 L 449 75.6" stroke="#F4D782" stroke-width="1.2" stroke-opacity="0.82"/>
+                  <path d="M 500 60.4 L 512.5 68 L 500 75.6 L 504.5 68 Z" fill="#062219" fill-opacity="0.38"/>
+                  <path d="M 503 61.0 L 514.5 68 L 503 75.0" stroke="#F4D782" stroke-width="1.15" stroke-opacity="0.80"/>
+                  <path d="M 554 61.0 L 566 68 L 554 75.0 L 558.5 68 Z" fill="#062219" fill-opacity="0.36"/>
+                  <path d="M 557 61.5 L 568 68 L 557 74.5" stroke="#F4D782" stroke-width="1.1" stroke-opacity="0.76"/>
+                  <path d="M 608 61.6 L 619.5 68 L 608 74.4 L 612 68 Z" fill="#062219" fill-opacity="0.34"/>
+                  <path d="M 611 62.0 L 621.5 68 L 611 74.0" stroke="#F4D782" stroke-width="1.05" stroke-opacity="0.72"/>
+                  <path d="M 662 62.2 L 673 68 L 662 73.8 L 665.5 68 Z" fill="#062219" fill-opacity="0.30"/>
+                  <path d="M 665 62.6 L 675 68 L 665 73.4" stroke="#F4D782" stroke-width="1.0" stroke-opacity="0.68"/>
+                  <path d="M 716 62.8 L 726.5 68 L 716 73.2 L 719.5 68 Z" fill="#062219" fill-opacity="0.28"/>
+                  <path d="M 719 63.2 L 728.5 68 L 719 72.8" stroke="#F4D782" stroke-width="0.95" stroke-opacity="0.62"/>
+                  <path d="M 770 63.4 L 779.5 68 L 770 72.6 L 773 68 Z" fill="#062219" fill-opacity="0.24"/>
+                  <path d="M 773 63.7 L 781.5 68 L 773 72.3" stroke="#F4D782" stroke-width="0.9" stroke-opacity="0.56"/>
+                </g>
+
+                <!-- Razor-sharp sword-qi tip gleam -->
+                <path d="M 858 68 L 898 68 L 946 68" stroke="url(#tipStreak)" stroke-width="2.0" stroke-linecap="round"/>
+                <ellipse cx="898" cy="68" rx="7" ry="2.2" fill="#FFFDF0" fill-opacity="0.86" filter="url(#swordGlow)"/>
+              </g>
+
+              <!-- 4. Iconic Circular Disc Guard (圆盘金边护手) + Fluted Gold Bamboo Blade Collar (吞口) -->
+              <g>
+                <!-- Guard rear depth bevel (gives authentic 3D thickness to the circular disc) -->
+                <ellipse cx="268.5" cy="68" rx="13.2" ry="37.8" fill="#6E4E17" stroke="#041510" stroke-width="1.0"/>
+                <!-- Main circular disc face (dark concave jade bowl framed by gleaming metallic gold outer rim) -->
+                <ellipse cx="274.0" cy="68" rx="13.4" ry="37.4" fill="url(#guardBowl)" stroke="url(#donghuaGold)" stroke-width="4.2"/>
+                <!-- Fine bright specular rim highlight along forward edge of disc guard -->
+                <path d="M 275 31.4 A 13.4 37.4 0 0 1 275 104.6" stroke="#FFF8DC" stroke-opacity="0.76" stroke-width="1.15" fill="none"/>
+                <!-- Concentric recessed antique-gold inner circle motif inside the jade disc -->
+                <ellipse cx="275.5" cy="68" rx="8.4" ry="25.2" fill="none" stroke="#E8C670" stroke-opacity="0.78" stroke-width="1.45"/>
+                <ellipse cx="275.5" cy="68" rx="6.4" ry="19.6" fill="none" stroke="#051B14" stroke-opacity="0.65" stroke-width="1.0"/>
+                <!-- Fluted cylindrical gold bamboo-node blade collar (吞口) locking blade to disc guard -->
+                <path d="M 276 53.5 L 308 50.8 C 312 56.5, 312 79.5, 308 85.2 L 276 82.5 Z" fill="url(#goldCollar)" stroke="#051711" stroke-width="1.0" stroke-linejoin="round"/>
+                <!-- Dark emerald bamboo groove ringed in gold on the collar -->
+                <path d="M 290 52.5 C 293 60, 293 76, 290 83.5" stroke="#0A3B2C" stroke-width="3.4"/>
+                <path d="M 293.8 52.2 C 296.6 60, 296.6 76, 293.8 83.8" stroke="#FFF4C8" stroke-opacity="0.82" stroke-width="1.05"/>
+                <path d="M 303.5 51.4 C 306.5 60, 306.5 76, 303.5 84.6" stroke="#7A5618" stroke-opacity="0.72" stroke-width="1.1"/>
+              </g>
+            </svg>
+            <!-- Live 60fps Procedural Bìxié Shénléi (辟邪神雷) Golden Lightning Arcs & Sparks -->
+            <canvas class="sword-fx-canvas" id="swordFxCanvas" aria-hidden="true"></canvas>
+          </div>
+          <p class="interlude-verse" data-i18n="interlude_verse">青竹蜂云破空来，辟邪神雷一念生</p>
+          <p class="interlude-sub" data-i18n="interlude_sub">万年金雷竹淬锋，金弧绕刃涤尽杂音；声起刹那，落字如剑。</p>
         </div>
 
         <div class="hero-stage">
@@ -1200,6 +1364,11 @@
             </div>
           </div>
         </div>
+
+        <div class="cta-row hero-cta-bottom">
+          <a class="btn-primary" href="https://github.com/acshameless/voice/releases/latest/download/Voice-macOS.dmg" target="_blank" rel="noopener" data-i18n="btn_mac">下载 macOS 版 (.dmg)</a>
+          <a class="btn-secondary" href="https://github.com/acshameless/voice/releases/latest/download/Voice-Windows-x64.zip" target="_blank" rel="noopener" data-i18n="btn_win">下载 Windows 版 (.zip)</a>
+        </div>
       </div>
     </section>
 
@@ -1264,176 +1433,6 @@
               <p data-i18n="rc_earth_d">macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；自定义热键与双击连录，聊天自动回车而终端与代码域止车防误。</p>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="interlude" data-i18n-aria="aria_interlude" aria-label="青竹蜂云剑意序章">
-      <svg class="interlude-bg-svg" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="600" cy="142" r="248" stroke="#C69A4B" stroke-width="0.85" stroke-dasharray="6 10"/>
-        <circle cx="600" cy="142" r="186" stroke="#56C898" stroke-width="0.7" stroke-opacity="0.52"/>
-        <circle cx="600" cy="142" r="118" stroke="#E5C881" stroke-width="0.6" stroke-dasharray="2 8" stroke-opacity="0.46"/>
-        <line x1="40" y1="142" x2="280" y2="142" stroke="#C69A4B" stroke-width="0.7" stroke-opacity="0.42"/>
-        <line x1="920" y1="142" x2="1160" y2="142" stroke="#C69A4B" stroke-width="0.7" stroke-opacity="0.42"/>
-      </svg>
-      <div class="container">
-        <div class="interlude-inner">
-          <div class="sword-stage" aria-hidden="true">
-            <svg class="sword-svg" viewBox="0 0 920 126" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="swordAura" cx="54%" cy="50%" r="48%">
-                  <stop offset="0%" stop-color="#4FD09E" stop-opacity="0.24"/>
-                  <stop offset="52%" stop-color="#1E7B5D" stop-opacity="0.09"/>
-                  <stop offset="100%" stop-color="#06211B" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="bladeTop" x1="268" y1="53" x2="848" y2="63" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#227E60"/>
-                  <stop offset="22%" stop-color="#3CB389"/>
-                  <stop offset="62%" stop-color="#6DD6AF"/>
-                  <stop offset="88%" stop-color="#B7F4DD"/>
-                  <stop offset="100%" stop-color="#EBFFF7"/>
-                </linearGradient>
-                <linearGradient id="bladeBot" x1="268" y1="73" x2="848" y2="63" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#0B3B2E"/>
-                  <stop offset="32%" stop-color="#155D47"/>
-                  <stop offset="72%" stop-color="#298465"/>
-                  <stop offset="100%" stop-color="#76D6B2"/>
-                </linearGradient>
-                <linearGradient id="antiqueGold" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#F8E7B6"/>
-                  <stop offset="38%" stop-color="#D7AF60"/>
-                  <stop offset="74%" stop-color="#946B25"/>
-                  <stop offset="100%" stop-color="#CFA452"/>
-                </linearGradient>
-                <linearGradient id="spineGold" x1="268" y1="63" x2="824" y2="63" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#E6C67A"/>
-                  <stop offset="44%" stop-color="#FBF0CB"/>
-                  <stop offset="80%" stop-color="#D5AE5D"/>
-                  <stop offset="100%" stop-color="#EAFFF7"/>
-                </linearGradient>
-                <linearGradient id="hiltJade" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#2E8C6C"/>
-                  <stop offset="50%" stop-color="#144E3D"/>
-                  <stop offset="100%" stop-color="#092A21"/>
-                </linearGradient>
-                <linearGradient id="qiRibbon" x1="240" y1="63" x2="896" y2="63" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#6DD6AF" stop-opacity="0"/>
-                  <stop offset="22%" stop-color="#7AE4BC" stop-opacity="0.22"/>
-                  <stop offset="78%" stop-color="#B9F5DF" stop-opacity="0.32"/>
-                  <stop offset="100%" stop-color="#E9FFF6" stop-opacity="0"/>
-                </linearGradient>
-                <linearGradient id="tipQi" x1="816" y1="63" x2="906" y2="63" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#ECFFF8" stop-opacity="0.88"/>
-                  <stop offset="32%" stop-color="#7EE4BD" stop-opacity="0.42"/>
-                  <stop offset="100%" stop-color="#7EE4BD" stop-opacity="0"/>
-                </linearGradient>
-                <filter id="boltGlow" x="-12%" y="-90%" width="124%" height="280%">
-                  <feGaussianBlur stdDeviation="2.2" result="blur"/>
-                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-                <filter id="gemGlow" x="-60%" y="-60%" width="220%" height="220%">
-                  <feGaussianBlur stdDeviation="2.6" result="blur"/>
-                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-              </defs>
-
-              <ellipse cx="536" cy="63" rx="372" ry="44" fill="url(#swordAura)"/>
-              <path d="M 248 63 C 340 44, 446 78, 562 56 C 674 36, 772 74, 888 63" stroke="url(#qiRibbon)" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M 262 63 C 362 80, 470 48, 588 70 C 698 88, 788 52, 882 63" stroke="url(#qiRibbon)" stroke-width="1.3" stroke-linecap="round"/>
-
-              <!-- Pommel (剑首) -->
-              <g>
-                <path d="M 88 63 C 74 61.5, 62 58, 48 60.5" stroke="#D7AF60" stroke-opacity="0.34" stroke-width="0.95" stroke-linecap="round"/>
-                <path d="M 88 63 C 72 64.5, 60 68, 44 65.5" stroke="#7AE4BC" stroke-opacity="0.28" stroke-width="0.85" stroke-linecap="round"/>
-                <circle cx="92" cy="63" r="4.2" stroke="url(#antiqueGold)" stroke-width="1.5" fill="#0B332A"/>
-                <path d="M 96 63 L 109 54.5 L 126 57.5 L 128 63 L 126 68.5 L 109 71.5 Z" fill="url(#antiqueGold)" stroke="#07211B" stroke-width="0.85" stroke-linejoin="round"/>
-                <path d="M 103 63 L 111.5 58.2 L 121 63 L 111.5 67.8 Z" fill="#2FA880" stroke="#F8EBC2" stroke-width="0.65"/>
-              </g>
-
-              <!-- 3-Node Bamboo Hilt (金雷竹节剑柄) -->
-              <g>
-                <path d="M 127 58.2 L 244 57.2 L 244 68.8 L 127 67.8 Z" fill="url(#hiltJade)" stroke="#07211B" stroke-width="0.9"/>
-                <path d="M 134 58.5 L 143 67.5 M 145 58.5 L 154 67.5 M 156 58.5 L 165 67.5 M 176 58 L 185 68 M 187 58 L 196 68 M 198 58 L 207 68 M 218 57.6 L 227 68.4 M 229 57.6 L 238 68.4" stroke="#D7AF60" stroke-opacity="0.38" stroke-width="1.05"/>
-                <path d="M 143 58.5 L 134 67.5 M 154 58.5 L 145 67.5 M 165 58.5 L 156 67.5 M 185 58 L 176 68 M 196 58 L 187 68 M 207 58 L 198 68 M 227 57.6 L 218 68.4 M 238 57.6 L 229 68.4" stroke="#8F6722" stroke-opacity="0.32" stroke-width="0.95"/>
-                <rect x="167.5" y="55.8" width="4.8" height="14.4" rx="2" fill="url(#antiqueGold)" stroke="#07211B" stroke-width="0.7"/>
-                <line x1="169.9" y1="56.8" x2="169.9" y2="69.2" stroke="#FFF4CE" stroke-opacity="0.72" stroke-width="0.75"/>
-                <rect x="209.5" y="55.6" width="4.8" height="14.8" rx="2" fill="url(#antiqueGold)" stroke="#07211B" stroke-width="0.7"/>
-                <line x1="211.9" y1="56.6" x2="211.9" y2="69.4" stroke="#FFF4CE" stroke-opacity="0.72" stroke-width="0.75"/>
-                <rect x="242" y="54.8" width="6.5" height="16.4" rx="1.8" fill="url(#antiqueGold)" stroke="#07211B" stroke-width="0.8"/>
-              </g>
-
-              <!-- Translucent Emerald Bamboo-Node Blade (青碧竹节剑身) -->
-              <g>
-                <path d="M 272 52.2 L 758 55.6 C 792 56.4, 822 59.4, 850 63 L 272 63 Z" fill="url(#bladeTop)"/>
-                <path d="M 272 73.8 L 758 70.4 C 792 69.6, 822 66.6, 850 63 L 272 63 Z" fill="url(#bladeBot)"/>
-                <path d="M 272 52.2 L 758 55.6 C 792 56.4, 822 59.4, 850 63" stroke="#DCFFF2" stroke-opacity="0.88" stroke-width="1.15"/>
-                <path d="M 272 73.8 L 758 70.4 C 792 69.6, 822 66.6, 850 63" stroke="#62CBA4" stroke-opacity="0.62" stroke-width="1.0"/>
-                <path d="M 294 56.4 L 748 58.6" stroke="#0B382C" stroke-opacity="0.40" stroke-width="0.85"/>
-                <path d="M 294 69.6 L 748 67.4" stroke="#07201A" stroke-opacity="0.45" stroke-width="0.85"/>
-                <path d="M 272 61.8 L 824 62.6 L 848 63 L 824 63.4 L 272 64.2 Z" fill="url(#spineGold)"/>
-
-                <g stroke-linecap="round">
-                  <path d="M 358 53.5 C 361 58, 361 68, 358 72.5" stroke="#0A2E25" stroke-width="2.2" stroke-opacity="0.48"/>
-                  <path d="M 359 53.5 C 362 58, 362 68, 359 72.5" stroke="#E8CA82" stroke-width="1.25" stroke-opacity="0.86"/>
-                  <path d="M 362.5 55.2 C 364.5 59, 364.5 67, 362.5 70.8" stroke="#F8EBC2" stroke-width="0.7" stroke-opacity="0.54"/>
-                  <path d="M 458 54.2 C 460.8 58.5, 460.8 67.5, 458 71.8" stroke="#0A2E25" stroke-width="2.1" stroke-opacity="0.46"/>
-                  <path d="M 459 54.2 C 461.8 58.5, 461.8 67.5, 459 71.8" stroke="#E8CA82" stroke-width="1.2" stroke-opacity="0.84"/>
-                  <path d="M 462.5 55.8 C 464.3 59.2, 464.3 66.8, 462.5 70.2" stroke="#F8EBC2" stroke-width="0.68" stroke-opacity="0.50"/>
-                  <path d="M 558 54.8 C 560.5 59, 560.5 67, 558 71.2" stroke="#0A2E25" stroke-width="2.0" stroke-opacity="0.42"/>
-                  <path d="M 559 54.8 C 561.5 59, 561.5 67, 559 71.2" stroke="#E8CA82" stroke-width="1.15" stroke-opacity="0.80"/>
-                  <path d="M 562.2 56.5 C 563.8 59.5, 563.8 66.5, 562.2 69.5" stroke="#F8EBC2" stroke-width="0.65" stroke-opacity="0.46"/>
-                  <path d="M 656 55.4 C 658.2 59.2, 658.2 66.8, 656 70.6" stroke="#0A2E25" stroke-width="1.8" stroke-opacity="0.38"/>
-                  <path d="M 657 55.4 C 659.2 59.2, 659.2 66.8, 657 70.6" stroke="#E8CA82" stroke-width="1.05" stroke-opacity="0.72"/>
-                  <path d="M 744 56.2 C 745.8 59.5, 745.8 66.5, 744 69.8" stroke="#0A2E25" stroke-width="1.6" stroke-opacity="0.34"/>
-                  <path d="M 745 56.2 C 746.8 59.5, 746.8 66.5, 745 69.8" stroke="#E8CA82" stroke-width="0.95" stroke-opacity="0.64"/>
-                </g>
-
-                <g stroke="#F8E7B6" stroke-opacity="0.64" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M 308 59.2 h 10 v 1.8 h -5 M 327 59.2 h 11 l -3 1.8 h 8 M 308 66.8 h 10 v -1.8 h -5 M 327 66.8 h 11 l -3 -1.8 h 8"/>
-                  <path d="M 382 59.4 h 13 l -3.5 1.8 h 11 M 418 59.4 h 10 v 1.8 h 9 M 382 66.6 h 13 l -3.5 -1.8 h 11 M 418 66.6 h 10 v -1.8 h 9"/>
-                  <path d="M 482 59.6 h 11 v 1.6 h 8 M 514 59.6 h 13 l -3.5 1.6 h 9 M 482 66.4 h 11 v -1.6 h 8 M 514 66.4 h 13 l -3.5 -1.6 h 9"/>
-                  <path d="M 582 59.8 h 12 l -3 1.5 h 11 M 618 59.8 h 13 M 582 66.2 h 12 l -3 -1.5 h 11 M 618 66.2 h 13"/>
-                  <path d="M 680 60.2 h 16 l 6 1.0 M 680 65.8 h 16 l 6 -1.0"/>
-                </g>
-
-                <path d="M 818 63 L 850 63 L 904 63" stroke="url(#tipQi)" stroke-width="1.85" stroke-linecap="round"/>
-                <ellipse cx="850" cy="63" rx="6" ry="1.8" fill="#E8FFF6" fill-opacity="0.72" filter="url(#gemGlow)"/>
-              </g>
-
-              <!-- Sleek Forward-Swept Bamboo-Leaf Guard (流云双翼剑格) -->
-              <g>
-                <path d="M 248 56 C 254 41, 266 31, 294 28 C 282 35, 277 41, 286 45 C 276 47, 272 51, 276 54 L 266 56 Z" fill="url(#antiqueGold)" stroke="#07211B" stroke-width="1.0" stroke-linejoin="round"/>
-                <path d="M 248 70 C 254 85, 266 95, 294 98 C 282 91, 277 85, 286 81 C 276 79, 272 75, 276 72 L 266 70 Z" fill="url(#antiqueGold)" stroke="#07211B" stroke-width="1.0" stroke-linejoin="round"/>
-                <path d="M 256 50 C 262 41, 270 36, 281 33.5 C 274 39.5, 271 44, 274 47.5 Z" fill="#1E7B5E" stroke="#F8E7B6" stroke-width="0.6"/>
-                <path d="M 256 76 C 262 85, 270 90, 281 92.5 C 274 86.5, 271 82, 274 78.5 Z" fill="#1E7B5E" stroke="#F8E7B6" stroke-width="0.6"/>
-                <path d="M 245 53.5 L 268 46.5 L 298 56.5 L 308 63 L 298 69.5 L 268 79.5 L 245 72.5 Z" fill="url(#antiqueGold)" stroke="#07211B" stroke-width="1.05" stroke-linejoin="round"/>
-                <path d="M 252 57.2 L 268 52 L 290 59.2 L 296 63 L 290 66.8 L 268 74 L 252 68.8 Z" fill="#0C3A2E" stroke="#F8E7B6" stroke-width="0.75"/>
-                <polygon points="269,56.2 281,63 269,69.8 258,63" fill="#4AD2A1" stroke="#FFF6D8" stroke-width="0.85" filter="url(#gemGlow)"/>
-                <polygon points="269,59.2 275.5,63 269,66.8 263,63" fill="#DFFFF2"/>
-              </g>
-
-              <!-- Bìxié Shénléi Golden Lightning Arcs (辟邪神雷) -->
-              <g filter="url(#boltGlow)" stroke-linecap="round" stroke-linejoin="round">
-                <g class="bolt-pulse-a">
-                  <path d="M 294 55 L 311 49 L 321 53 L 336 44 L 348 48 L 362 59 L 378 69 L 395 66 L 414 76 L 432 69 L 448 56 L 463 46 L 478 51 L 496 42 L 512 52 L 527 65 L 548 73 L 569 68 L 588 57 L 609 48 L 626 55 L 646 47 L 664 58 L 685 69 L 708 64 L 729 56 L 754 52 L 774 61 L 798 58 L 824 63 L 844 63" stroke="#E5C474" stroke-opacity="0.76" stroke-width="1.65"/>
-                  <path d="M 294 55 L 311 49 L 321 53 L 336 44 L 348 48 L 362 59 L 378 69 L 395 66 L 414 76 L 432 69 L 448 56 L 463 46 L 478 51 L 496 42 L 512 52 L 527 65 L 548 73 L 569 68 L 588 57 L 609 48 L 626 55 L 646 47 L 664 58 L 685 69 L 708 64 L 729 56 L 754 52 L 774 61 L 798 58 L 824 63 L 844 63" stroke="#FFF9DF" stroke-opacity="0.96" stroke-width="0.75"/>
-                </g>
-                <g class="bolt-pulse-b">
-                  <path d="M 332 72 L 350 78 L 368 72 L 386 60 L 407 51 L 424 55 L 444 68 L 466 77 L 486 72 L 506 62 L 528 52 L 552 57 L 574 64 L 596 74 L 620 71 L 642 62 L 668 54 L 692 58 L 718 68 L 748 66 L 780 62" stroke="#D8B35B" stroke-opacity="0.54" stroke-width="1.15"/>
-                  <path d="M 332 72 L 350 78 L 368 72 L 386 60 L 407 51 L 424 55 L 444 68 L 466 77 L 486 72 L 506 62 L 528 52 L 552 57 L 574 64 L 596 74 L 620 71 L 642 62 L 668 54 L 692 58 L 718 68 L 748 66 L 780 62" stroke="#FFF5CF" stroke-opacity="0.82" stroke-width="0.5"/>
-                  <path d="M 336 44 L 343 37 L 351 38 M 414 76 L 422 84 L 419 88 M 496 42 L 504 34 L 513 36 M 548 73 L 555 81 M 609 48 L 617 40 L 623 41 M 685 69 L 694 76 M 754 52 L 764 46" stroke="#FFF6D2" stroke-opacity="0.72" stroke-width="0.75"/>
-                  <circle cx="351" cy="38" r="1.2" fill="#FFF8DD"/>
-                  <circle cx="422" cy="84" r="1.1" fill="#FFF8DD"/>
-                  <circle cx="513" cy="36" r="1.25" fill="#FFF8DD"/>
-                  <circle cx="617" cy="40" r="1.1" fill="#FFF8DD"/>
-                  <circle cx="694" cy="76" r="1.05" fill="#FFF8DD"/>
-                  <circle cx="764" cy="46" r="1.15" fill="#FFF8DD"/>
-                </g>
-              </g>
-            </svg>
-          </div>
-          <p class="interlude-verse" data-i18n="interlude_verse">青竹凝灵成剑意，一念神雷字自来</p>
-          <p class="interlude-sub" data-i18n="interlude_sub">金雷竹淬锋，辟邪神雷引意；声起刹那，落字如剑。</p>
         </div>
       </div>
     </section>
@@ -1797,8 +1796,8 @@
           rc_fire_t: '神识润色', rc_fire_b: '去芜存菁 · 严守原意', rc_fire_d: '自动滤除口语废话、确定性规整 100 MHz / 2 GB 工程单位，严守 5G 与代码命令不误改；任意软件选中文字按 Tab 即可开口改写。',
           rc_water_t: '传音符笺', rc_water_b: '双轨留痕 · 滴水不漏', rc_water_d: '切窗失焦自动封存；顶栏一键展开 50–500 条传音符笺（原文/润色双轨留存）与 40 条剪贴板旧录，点即复制；支持目标语种自动转译。',
           rc_earth_t: '御器法诀', rc_earth_b: '双端原生 · 谨守分寸', rc_earth_d: 'macOS 原生 SwiftUI 与 Windows 原生 WPF 同源炼制，待机仅 ~35 MB；自定义热键与双击连录，聊天自动回车而终端与代码域止车防误。',
-          interlude_verse: '青竹凝灵成剑意，一念神雷字自来',
-          interlude_sub: '金雷竹淬锋，辟邪神雷引意；声起刹那，落字如剑。',
+          interlude_verse: '青竹蜂云破空来，辟邪神雷一念生',
+          interlude_sub: '万年金雷竹淬锋，金弧绕刃涤尽杂音；声起刹那，落字如剑。',
           wf_title: '五行流转，瞬息落字',
           wf_sub: '外笼辛如音「颠倒五行阵」流光护罩，隔绝神识、寸息不泄；内演五音流转，悬停四方禁制可察护阵玄机。',
           s1_t: '金 · 商音启阵', s1_b: '按诀瞬息唤出墨玉胶囊，ESC 随时收诀撤回。',
@@ -1836,8 +1835,8 @@
           rc_fire_t: 'AI Polish', rc_fire_b: 'Clean · Faithful', rc_fire_d: 'Strips filler words and formats 100 MHz / 2 GB units deterministically while protecting 5G & CLI commands. Highlight text + Tab to rewrite by voice.',
           rc_water_t: 'Voice Scroll', rc_water_b: 'Dual Track · Zero Loss', rc_water_d: 'Auto-saves on focus loss; 50–500 raw/polished transcripts and 40 clipboard entries right in the menu bar, plus target-language translation.',
           rc_earth_t: 'Native Craft', rc_earth_b: 'macOS & Windows', rc_earth_d: 'Native SwiftUI & .NET 8 WPF idling at ~35 MB RAM. Custom hotkeys & double-tap lock; Auto-Enter in chat while suppressed in Terminals & IDEs.',
-          interlude_verse: 'Azure Bamboo Condensed to Blade, Divine Lightning Calls Words Forth',
-          interlude_sub: 'Forged of Golden Lightning Bamboo — speak once, and clean words land like a flying sword.',
+          interlude_verse: 'Azure Bamboo Cloudswarm Splits the Air, Golden Lightning Wakes on Thought',
+          interlude_sub: 'Forged of Ten-Thousand-Year Golden Lightning Bamboo — electric gold arcs purge verbal noise so clean words strike like a sword.',
           wf_title: 'Five-Element Pipeline & Privacy Dome',
           wf_sub: 'Shielded under Xin Ruyin’s translucent Reversed Five-Element Dome — zero telemetry outside, five seamless stages inside. Hover the four floating wards to inspect.',
           s1_t: 'Metal · Capture', s1_b: 'Custom hotkey wakes the capsule instantly; ESC cancels anytime.',
@@ -1875,8 +1874,8 @@
           rc_fire_t: '神識潤色', rc_fire_b: 'フィラー除去・単位整形', rc_fire_d: '口語の無駄語を除き 100 MHz / 2 GB を自動整形、5G や CLI は保護。テキスト選択＋Tab で音声改写。',
           rc_water_t: '伝音符箋', rc_water_b: '原文＆補正の二重保存', rc_water_d: 'フォーカス移動時も自動退避。50〜500件の履歴と 40件のクリップボード履歴を即コピー、自動翻訳対応。',
           rc_earth_t: '御器法訣', rc_earth_b: 'ネイティブ軽量', rc_earth_d: 'SwiftUI & WPF ネイティブで待機 ~35 MB。任意ホットキー、チャット自動 Enter・ターミナル誤送信防止。',
-          interlude_verse: '青竹凝霊して剣意と成り、一念神雷に字自ずから来たる',
-          interlude_sub: '金雷竹に鋒を淬ぎ、辟邪神雷が意を導く——声起つ刹那、剣の如く落字す。',
+          interlude_verse: '青竹蜂雲、空を裂き、辟邪神雷、一念に生ず',
+          interlude_sub: '万年・金雷竹に鋒を淬ぎ、金弧が雑音を払い浄む——声起つ刹那、剣の如く落字す。',
           wf_title: '五行流転、瞬時に落字',
           wf_sub: '外に辛如音「顛倒五行陣」の半透明光罩を巡らせて神識探査を遮断し、内に5段階の音響流転を完結。周囲の四重符印にカーソルを合わせると詳細を表示。',
           s1_t: '金 · 即時起動', s1_b: 'キー押下で瞬時にカプセルを起動、ESC でいつでも中断。',
@@ -1914,8 +1913,8 @@
           rc_fire_t: '신식윤색', rc_fire_b: '군더더기 제거', rc_fire_d: '말버릇을 정리하고 100 MHz / 2 GB 단위를 정규화하며 5G·CLI는 보호. 선택 후 Tab으로 음성 수정.',
           rc_water_t: '전음부전', rc_water_b: '원문·교정 보관', rc_water_d: '포커스 이동 시 자동 보존. 50~500개 기록과 40개 클립보드 내역을 메뉴바에서 원클릭 복사.',
           rc_earth_t: '어기법결', rc_earth_b: '네이티브 초경량', rc_earth_d: 'SwiftUI & WPF 네이티브, 대기 ~35 MB. 사용자 정의 단축키 및 터미널·IDE 오전송 방지.',
-          interlude_verse: '청죽의 영기 검의로 맺히고, 일념 신뢰에 글이 절로 흐르네',
-          interlude_sub: '금뢰죽으로 칼날을 벼리고 벽사신뢰로 뜻을 이끌어, 목소리가 닿는 찰나 검처럼 낙자합니다.',
+          interlude_verse: '청죽봉운 허공을 가르고, 벽사신뢰 일념에 피어나네',
+          interlude_sub: '만년 금뢰죽으로 벼린 검신에 금빛 뇌호가 감돌아 잡음을 씻어내니, 목소리가 닿는 찰나 검처럼 낙자합니다.',
           wf_title: '오행유전, 순식간에 낙자',
           wf_sub: '바깥엔 신여음 「전도오행진」 반투명 보호막이 감싸 촌식도 새지 않고, 안으론 5단계 음향 파이프라인이 순환합니다. 주위 부인에 마우스를 올려 상세를 확인하세요.',
           s1_t: '금 · 즉시 가동', s1_b: '키를 누르면 즉시 캡슐 실행, ESC로 언제든 취소.',
@@ -1953,8 +1952,8 @@
           rc_fire_t: 'Affinage IA', rc_fire_b: 'Fidèle au sens', rc_fire_d: 'Supprime les tics oraux et normalise 100 MHz / 2 GB tout en protégeant 5G et CLI. Sélection + Tab pour réécrire à la voix.',
           rc_water_t: 'Boîte vocale', rc_water_b: 'Zéro perte', rc_water_d: 'Sauvegarde auto si le focus change ; 50–500 dictées et 40 éléments du presse-papiers dans la barre de menus.',
           rc_earth_t: 'Artisanat natif', rc_earth_b: 'macOS & Windows', rc_earth_d: 'SwiftUI & WPF natifs (~35 Mo au repos). Raccourci libre, Entrée auto dans le chat et bloquée dans Terminal/IDE.',
-          interlude_verse: 'L’esprit du bambou forge la lame, l’éclair divin fait naître les mots',
-          interlude_sub: 'Trempée dans le Bambou de Foudre d’Or — à peine prononcé, chaque mot frappe avec justesse.',
+          interlude_verse: 'L’Épée de Bambou Azur Fend l’Air, l’Éclair d’Or Jaillit à la Pensée',
+          interlude_sub: 'Forgée en Bambou de Foudre d’Or — ses arcs dorés purgent le bruit oral pour que chaque mot tombe net comme une lame.',
           wf_title: 'Pipeline en cinq éléments & Dôme protecteur',
           wf_sub: 'Enveloppé sous le dôme translucide des Cinq Éléments Inversés — zéro fuite vers l’extérieur, cinq étapes fluides à l’intérieur. Survolez les quatre sceaux flottants.',
           s1_t: 'Métal · Capture', s1_b: 'Capsule ouverte instantanément ; Échap annule à tout moment.',
@@ -1987,6 +1986,9 @@
       const mobileDrawer = document.getElementById('mobileDrawer');
       const heroArtWrap = document.getElementById('heroArtWrap');
       const heroFxCanvas = document.getElementById('heroFxCanvas');
+      const heroSwordEmblem = document.getElementById('heroSwordEmblem');
+      const swordStage = document.getElementById('swordStage');
+      const swordFxCanvas = document.getElementById('swordFxCanvas');
       const heroCenterZone = document.getElementById('heroCenterZone');
       const heroTelemetry = document.getElementById('heroTelemetry');
       const capDot = document.getElementById('capDot');
@@ -2441,6 +2443,195 @@
       let lastWaveTime = 0;
       let lastLeafTime = 0;
 
+      // Live Procedural Bìxié Shénléi (辟邪神雷) Golden Lightning Canvas Engine
+      const swCtx = swordFxCanvas ? swordFxCanvas.getContext('2d') : null;
+      let swW = 0, swH = 0, swDpr = 1;
+      let swordHovered = false;
+      let swordSurge = 0.0;
+      const thunderBolts = [];
+      const thunderSparks = [];
+      let lastBoltSpawn = 0;
+
+      function measureSwordCanvas() {
+        if (!swordStage || !swordFxCanvas) return;
+        const r = swordStage.getBoundingClientRect();
+        swW = Math.max(1, Math.round(r.width));
+        swH = Math.max(1, Math.round(r.height));
+        swDpr = Math.min(window.devicePixelRatio || 1, 2);
+        swordFxCanvas.width = Math.round(swW * swDpr);
+        swordFxCanvas.height = Math.round(swH * swDpr);
+      }
+
+      if (heroSwordEmblem) {
+        heroSwordEmblem.addEventListener('pointerenter', () => { swordHovered = true; ensureRafRunning(); });
+        heroSwordEmblem.addEventListener('pointerleave', () => { swordHovered = false; });
+      }
+
+      // Generate jagged midpoint-displacement golden lightning path hugging the sword blade (x ∈ [298..896], y ≈ 68)
+      function buildLightningSegment(x0, y0, x1, y1, jitter, depth) {
+        if (depth <= 0) return [[x0, y0], [x1, y1]];
+        const mx = (x0 + x1) * 0.5 + (Math.random() - 0.5) * jitter * 0.42;
+        const my = (y0 + y1) * 0.5 + (Math.random() - 0.5) * jitter;
+        const left = buildLightningSegment(x0, y0, mx, my, jitter * 0.54, depth - 1);
+        const right = buildLightningSegment(mx, my, x1, y1, jitter * 0.54, depth - 1);
+        return left.concat(right.slice(1));
+      }
+
+      function spawnBixieBolt(intensity, isStatic) {
+        const startX = isStatic ? 306 : (304 + Math.random() * 88);
+        const endX = isStatic ? 892 : Math.min(898, startX + 380 + Math.random() * 240);
+        const startY = 68 + (Math.random() - 0.5) * 14;
+        const endY = 68 + (Math.random() - 0.5) * 8;
+        const pts = buildLightningSegment(startX, startY, endX, endY, 22 + intensity * 14, 4);
+        // Clamp lightning vertices comfortably inside canvas bounds (zero edge clipping)
+        for (let p = 0; p < pts.length; p++) {
+          pts[p][1] = Math.max(18, Math.min(118, pts[p][1]));
+        }
+        // Generate 3–5 jagged branching golden tendrils snapping off the blade edges
+        const forks = [];
+        const forkCount = isStatic ? 5 : (3 + Math.floor(Math.random() * (2 + intensity * 2)));
+        for (let f = 0; f < forkCount; f++) {
+          const idx = 2 + Math.floor(Math.random() * Math.max(1, pts.length - 4));
+          const origin = pts[idx];
+          const dirY = origin[1] <= 68 ? -1 : 1;
+          const fx = Math.min(922, origin[0] + 18 + Math.random() * 48);
+          const fy = Math.max(14, Math.min(122, origin[1] + dirY * (14 + Math.random() * 22)));
+          forks.push(buildLightningSegment(origin[0], origin[1], fx, fy, 10, 2));
+        }
+        thunderBolts.push({
+          pts,
+          forks,
+          age: 0,
+          life: isStatic ? 99 : (0.26 + Math.random() * 0.16),
+          strength: 0.86 + Math.random() * 0.24 + intensity * 0.22
+        });
+        if (thunderBolts.length > 5) thunderBolts.shift();
+
+        // Emit crisp electric gold sparks snapping off the blade
+        const sparkN = isStatic ? 10 : (2 + Math.floor(intensity * 3));
+        for (let k = 0; k < sparkN; k++) {
+          if (thunderSparks.length >= 24) break;
+          const sx = 315 + Math.random() * 580;
+          const side = Math.random() < 0.5 ? -1 : 1;
+          thunderSparks.push({
+            x: sx,
+            y: 68 + side * (6 + Math.random() * 14),
+            vx: 14 + Math.random() * 34,
+            vy: side * (8 + Math.random() * 22),
+            r: 0.9 + Math.random() * 1.35,
+            age: 0,
+            life: isStatic ? 99 : (0.48 + Math.random() * 0.52)
+          });
+        }
+      }
+
+      function strokeBoltPath(ctx, pts, scaleX, scaleY) {
+        if (!pts || pts.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0] * scaleX, pts[0][1] * scaleY);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i][0] * scaleX, pts[i][1] * scaleY);
+        }
+        ctx.stroke();
+      }
+
+      function drawSwordFx(now, dt) {
+        if (!swCtx || !swW || !swH) return;
+        const targetSurge = swordHovered ? 1.0 : 0.0;
+        swordSurge += (targetSurge - swordSurge) * (1 - Math.exp(-dt * 4.5));
+
+        swCtx.setTransform(swDpr, 0, 0, swDpr, 0, 0);
+        swCtx.clearRect(0, 0, swW, swH);
+        const sx = swW / 960;
+        const sy = swH / 136;
+
+        // Spawn crackling Bìxié Shénléi golden bolts continuously (vivid crackling presence at rest, fierce surge on hover)
+        const spawnGap = 150 - swordSurge * 75;
+        if (!reducedMotion && now - lastBoltSpawn > spawnGap) {
+          lastBoltSpawn = now;
+          spawnBixieBolt(0.45 + swordSurge * 0.55, false);
+        }
+
+        swCtx.save();
+        swCtx.globalCompositeOperation = 'lighter';
+
+        // 1. Soft elliptical golden-jade plasma pulse racing along blade spine (fades completely to 0 inside canvas — ZERO rectangle edge!)
+        const pulseX = 330 + ((now * (0.24 + swordSurge * 0.20)) % 560);
+        swCtx.save();
+        swCtx.translate(pulseX * sx, 68 * sy);
+        swCtx.scale(2.4, 0.72);
+        const rad = 52 * sy;
+        const coreGlow = swCtx.createRadialGradient(0, 0, 2, 0, 0, rad);
+        coreGlow.addColorStop(0, `rgba(255, 250, 206, ${(0.24 + swordSurge * 0.18).toFixed(3)})`);
+        coreGlow.addColorStop(0.45, `rgba(245, 198, 72, ${(0.11 + swordSurge * 0.11).toFixed(3)})`);
+        coreGlow.addColorStop(1, 'rgba(60, 200, 150, 0)');
+        swCtx.fillStyle = coreGlow;
+        swCtx.beginPath();
+        swCtx.arc(0, 0, rad, 0, Math.PI * 2);
+        swCtx.fill();
+        swCtx.restore();
+
+        // 2. Three-pass incandescent golden lightning bolts (amber plasma halo -> vivid electric gold -> white-hot filament)
+        swCtx.lineCap = 'round';
+        swCtx.lineJoin = 'round';
+        for (let i = thunderBolts.length - 1; i >= 0; i--) {
+          const b = thunderBolts[i];
+          if (!reducedMotion) b.age += dt;
+          if (b.age >= b.life) { thunderBolts.splice(i, 1); continue; }
+          const env = reducedMotion ? 0.96 : Math.pow(Math.sin(Math.min(1, b.age / b.life) * Math.PI), 0.65);
+          const a = Math.min(1, env * b.strength);
+
+          // Pass A: Wide electric amber-gold outer bloom
+          swCtx.strokeStyle = `rgba(245, 186, 46, ${(0.42 * a).toFixed(3)})`;
+          swCtx.lineWidth = (7.2 + swordSurge * 2.4) * sy;
+          strokeBoltPath(swCtx, b.pts, sx, sy);
+
+          // Pass B: Bright electric gold lightning arc
+          swCtx.strokeStyle = `rgba(255, 228, 108, ${(0.95 * a).toFixed(3)})`;
+          swCtx.lineWidth = 2.6 * sy;
+          strokeBoltPath(swCtx, b.pts, sx, sy);
+
+          // Pass C: Incandescent white-gold hot core
+          swCtx.strokeStyle = `rgba(255, 254, 240, ${(1.0 * a).toFixed(3)})`;
+          swCtx.lineWidth = 1.15 * sy;
+          strokeBoltPath(swCtx, b.pts, sx, sy);
+
+          // Branching golden forks crackling off cutting edges
+          for (let f = 0; f < b.forks.length; f++) {
+            swCtx.strokeStyle = `rgba(255, 214, 84, ${(0.74 * a).toFixed(3)})`;
+            swCtx.lineWidth = 2.5 * sy;
+            strokeBoltPath(swCtx, b.forks[f], sx, sy);
+            swCtx.strokeStyle = `rgba(255, 253, 236, ${(0.96 * a).toFixed(3)})`;
+            swCtx.lineWidth = 0.95 * sy;
+            strokeBoltPath(swCtx, b.forks[f], sx, sy);
+          }
+        }
+
+        // 3. Snapping golden electric sparks drifting off the sword edges
+        for (let i = thunderSparks.length - 1; i >= 0; i--) {
+          const sp = thunderSparks[i];
+          if (!reducedMotion) {
+            sp.age += dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.vx *= Math.max(0.85, 1 - 1.4 * dt);
+            sp.vy *= Math.max(0.85, 1 - 1.4 * dt);
+          }
+          if (sp.age >= sp.life) { thunderSparks.splice(i, 1); continue; }
+          const sa = reducedMotion ? 0.8 : Math.pow(1 - sp.age / sp.life, 1.3);
+          const gx = sp.x * sx, gy = sp.y * sy, gr = sp.r * 3.2 * sy;
+          const sg = swCtx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+          sg.addColorStop(0, `rgba(255, 253, 232, ${sa.toFixed(3)})`);
+          sg.addColorStop(0.45, `rgba(255, 214, 92, ${(sa * 0.65).toFixed(3)})`);
+          sg.addColorStop(1, 'rgba(245, 184, 46, 0)');
+          swCtx.fillStyle = sg;
+          swCtx.beginPath();
+          swCtx.arc(gx, gy, gr, 0, Math.PI * 2);
+          swCtx.fill();
+        }
+        swCtx.restore();
+      }
+
       function measureFxCanvas() {
         if (!heroArtWrap || !heroFxCanvas) return;
         const r = heroArtWrap.getBoundingClientRect();
@@ -2767,11 +2958,15 @@
         }
       });
 
-      window.addEventListener('resize', () => { updateHeroMetrics(); measureFxCanvas(); }, { passive: true });
+      window.addEventListener('resize', () => { updateHeroMetrics(); measureFxCanvas(); measureSwordCanvas(); }, { passive: true });
       if ('ResizeObserver' in window && heroArtWrap) {
         new ResizeObserver(measureFxCanvas).observe(heroArtWrap);
       }
+      if ('ResizeObserver' in window && swordStage) {
+        new ResizeObserver(measureSwordCanvas).observe(swordStage);
+      }
       measureFxCanvas();
+      measureSwordCanvas();
 
       // Pause rAF & timers when tab hidden or animated sections are offscreen
       function needsRaf() {
@@ -2919,6 +3114,7 @@
             }
 
             drawHeroFx(now, dt, 0.12 + smoothedVoice * 0.26 + breeze * 0.44);
+            drawSwordFx(now, dt);
           }
 
           if (orbitVisible) {
@@ -2940,6 +3136,7 @@
           }
         } else if (heroVisible) {
           drawHeroFx(now, 0, 0.16);
+          drawSwordFx(now, 0);
         }
 
         if (needsRaf()) {
@@ -2953,10 +3150,13 @@
         renderBambooStalk(orbitSlots[i], orbitJoints[i], orbitMetrics, false);
       }
 
-      // Seed 3 serene mid-air drifting leaves & 1 gentle tea-surface ripple on first paint
+      // Seed initial serene drifting leaves, tea ripple & iconic Bìxié Shénléi golden bolts on first paint
       for (let i = 0; i < 3; i++) spawnTeaLeaves(0.3, true);
       spawnTeaRipple(0.28, false);
+      spawnBixieBolt(0.85, reducedMotion);
+      spawnBixieBolt(0.55, reducedMotion);
       drawHeroFx(performance.now(), 0, 0.16);
+      drawSwordFx(performance.now(), 0);
       syncOrbitTimer();
       ensureRafRunning();
     })();
